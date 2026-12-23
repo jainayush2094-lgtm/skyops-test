@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16140F">
+<title>TEST · SkyOps</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb; --bg2:#ffffff; --bg3:#eef1f8; --text:#0f172a; --muted:#64748b;
+  --line:#e2e8f0; --shadow:0 2px 12px rgba(15,23,42,.07);
+  --blue:#2563eb; --teal:#0d9488; --amber:#d97706; --purple:#7c3aed;
+  --green:#16a34a; --red:#dc2626; --pink:#db2777; --cyan:#0891b2;
+  --blue-s:#dbeafe; --teal-s:#ccfbf1; --amber-s:#fef3c7; --purple-s:#ede9fe;
+  --green-s:#dcfce7; --red-s:#fee2e2; --pink-s:#fce7f3; --cyan-s:#cffafe;
+}
+html[data-theme="dark"]{
+  --bg:#0b1020; --bg2:#141b31; --bg3:#1c2440; --text:#e8edf7; --muted:#8b96b3;
+  --line:#26304f; --shadow:0 2px 14px rgba(0,0,0,.35);
+  --blue:#5b8def; --teal:#2dd4bf; --amber:#fbbf24; --purple:#a78bfa;
+  --green:#4ade80; --red:#f87171; --pink:#f472b6; --cyan:#22d3ee;
+  --blue-s:#1a2a52; --teal-s:#0f3a38; --amber-s:#3d2f0e; --purple-s:#2b2150;
+  --green-s:#123322; --red-s:#3d1520; --pink-s:#3a1530; --cyan-s:#0e3340;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;width:100%;padding:11px 12px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--bg2);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+.hide{display:none!important}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--line);
+  padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.logo{font-weight:900;font-size:18px;letter-spacing:1px;
+  background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hspacer{flex:1}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;
+  justify-content:center;font-size:17px;border:1px solid var(--line)}
+.userchip{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;background:var(--purple-s);color:var(--purple)}
+.backbtn{font-size:14px;font-weight:700;color:var(--blue);padding:6px 4px}
+
+/* ---- login ---- */
+.login-wrap{max-width:380px;margin:12vh auto;padding:24px}
+.login-card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
+.login-card h1{font-size:26px;margin-bottom:2px}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:14px}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;
+  padding:12px 18px;border-radius:11px;transition:opacity .15s}
+.btn:active{opacity:.7}
+.btn-block{width:100%}
+.btn-blue{background:var(--blue);color:#fff}.btn-green{background:var(--green);color:#08210f}
+html[data-theme="light"] .btn-green{color:#fff}
+.btn-red{background:var(--red);color:#fff}.btn-amber{background:var(--amber);color:#231802}
+html[data-theme="light"] .btn-amber{color:#fff}
+.btn-ghost{background:var(--bg3);border:1px solid var(--line)}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+
+/* ---- home ---- */
+.page{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.notif{border-radius:14px;padding:13px 15px;margin-bottom:10px;font-size:13.5px;font-weight:600;
+  display:flex;align-items:center;gap:10px;border:1px solid var(--line);cursor:pointer}
+.notif .nico{font-size:19px}
+.notif-amber{background:var(--amber-s);color:var(--amber)}
+.notif-blue{background:var(--blue-s);color:var(--blue)}
+.notif-red{background:var(--red-s);color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.mod{position:relative;border-radius:18px;padding:18px 16px;border:1px solid var(--line);background:var(--bg2);
+  box-shadow:var(--shadow);cursor:pointer;transition:transform .1s}
+.mod:active{transform:scale(.97)}
+.mod .mico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px}
+.mod h3{font-size:15px}
+.mod p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.mod .badge{position:absolute;top:12px;right:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mod.soon{opacity:.45;cursor:default}
+.mod.soon .tag{position:absolute;top:12px;right:12px;font-size:9.5px;font-weight:800;color:var(--muted);
+  border:1px solid var(--line);padding:3px 7px;border-radius:999px}
+.c-blue .mico{background:var(--blue-s);color:var(--blue)} .c-teal .mico{background:var(--teal-s);color:var(--teal)}
+.c-amber .mico{background:var(--amber-s);color:var(--amber)} .c-purple .mico{background:var(--purple-s);color:var(--purple)}
+.c-green .mico{background:var(--green-s);color:var(--green)} .c-red .mico{background:var(--red-s);color:var(--red)}
+.c-pink .mico{background:var(--pink-s);color:var(--pink)} .c-cyan .mico{background:var(--cyan-s);color:var(--cyan)}
+
+/* ---- lists & cards ---- */
+.tabs{display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto}
+.tab{padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg3);
+  border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:15px;padding:14px 15px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card.tap{cursor:pointer}
+.row{display:flex;align-items:center;gap:8px}
+.row .sp{flex:1}
+.title{font-weight:800;font-size:15px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.chip{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.3px}
+.ch-amber{background:var(--amber-s);color:var(--amber)} .ch-blue{background:var(--blue-s);color:var(--blue)}
+.ch-green{background:var(--green-s);color:var(--green)} .ch-red{background:var(--red-s);color:var(--red)}
+.ch-purple{background:var(--purple-s);color:var(--purple)} .ch-teal{background:var(--teal-s);color:var(--teal)}
+.ch-gray{background:var(--bg3);color:var(--muted)}
+.searchbar{position:sticky;top:60px;z-index:10;padding:2px 0 12px;background:var(--bg)}
+.empty{text-align:center;color:var(--muted);padding:44px 10px;font-size:14px}
+
+/* ---- order detail ---- */
+.itemline{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.itemline:last-child{border-bottom:none}
+.itemline .nm{flex:1;font-size:14px;font-weight:600}
+.itemline .u{font-size:11px;color:var(--muted)}
+.qtybox{width:74px;text-align:center;padding:8px 6px}
+.oosbtn{font-size:10px;font-weight:800;padding:5px 8px;border-radius:8px;background:var(--bg3);border:1px solid var(--line);color:var(--muted)}
+.oosbtn.on{background:var(--red-s);color:var(--red);border-color:var(--red)}
+/* ---- chat ---- */
+.chatwrap{max-width:760px;margin:0 auto;padding:12px 12px 90px}
+.bubwrap{display:flex;flex-direction:column}
+.bubble{max-width:78%;padding:9px 13px;border-radius:16px;margin:3px 0;font-size:14px;width:fit-content;word-break:break-word}
+.b-me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.b-them{background:var(--bg2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble img{max-width:230px;border-radius:10px;display:block;cursor:pointer}
+.bt{font-size:10px;color:var(--muted);margin:0 4px 8px}
+.bt-me{align-self:flex-end}.bt-them{align-self:flex-start}
+.chatbar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:40;justify-content:center}
+.chatbar .inner{display:flex;gap:8px;width:100%;max-width:736px}
+.timeline{margin-top:8px}
+.tl{display:flex;gap:10px;padding:7px 0;font-size:12.5px}
+.tl .dot{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}
+.tl .t{color:var(--muted);font-size:11px}
+
+/* ---- modal ---- */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:92vh;
+  overflow-y:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+.modal h2{font-size:18px;margin-bottom:4px}
+.pick{max-height:210px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;margin-top:6px}
+.pick div{padding:11px 13px;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick div:active{background:var(--bg3)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);
+  padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:200;box-shadow:var(--shadow);max-width:90vw}
+.spin{border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;width:30px;height:30px;
+  margin:60px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  body{background:#fff!important;padding:0!important}
+  @page{size:A4;margin:12mm}
+}
+.ps{font-family:'Montserrat',Arial,sans-serif;color:#000;font-size:11.5pt}
+.ps h1{font-family:'Cormorant Garamond',serif;font-size:22pt;margin:0;letter-spacing:3px}
+.ps .phead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+.ps .pmeta{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-bottom:10px;font-size:11pt}
+.ps .pnote{border:2px solid #000;padding:7px 10px;margin:8px 0 12px;font-weight:600}
+.ps table{width:100%;border-collapse:collapse;font-size:10.5pt}
+.ps th,.ps td{border:1px solid #000;padding:5px 6px;text-align:left;vertical-align:top}
+.ps th{background:#eee;font-weight:700}
+.ps td.n,.ps th.n{text-align:center;width:60px}
+.ps tr{page-break-inside:avoid}
+.ps .psign{display:flex;justify-content:space-between;margin-top:34px;font-size:10.5pt}
+.ps .psign div{border-top:1px solid #000;padding-top:4px;width:30%;text-align:center}
+.ps .pfoot{margin-top:14px;font-size:8.5pt;color:#444}
+/* ================= AMAZZA THEME — le luxe silencieux ================= */
+:root{
+  --bg:#F3EFE5; --bg2:#FFFDF8; --glass:rgba(255,253,248,.78); --bg3:#EAE4D4; --text:#272320; --muted:#8A8275;
+  --line:#DFD7C5; --shadow:0 4px 22px rgba(39,35,32,.06);
+  --gold:#C5A23E; --gold-deep:#9A7E2C; --gold-soft:#D9BE6A;
+  --blue:#71829A; --teal:#6F9490; --amber:#A9853B; --purple:#8B7E9B;
+  --green:#7E9370; --red:#B06A5A; --pink:#A97E8D; --cyan:#6E93A3;
+  --blue-s:#E7EAEE; --teal-s:#E4ECEA; --amber-s:#EFE7D1; --purple-s:#EAE6EF;
+  --green-s:#E7ECE0; --red-s:#F1E2DD; --pink-s:#F0E4E8; --cyan-s:#E2ECF0;
+}
+html[data-theme="dark"]{
+  --bg:#16140F; --bg2:#231F16; --glass:rgba(32,28,19,.78); --bg3:#272216; --text:#F0EBDD; --muted:#9b9281;
+  --line:#3A331F; --shadow:0 6px 24px rgba(0,0,0,.45);
+  --gold:#D9BE6A; --gold-deep:#C5A23E; --gold-soft:#E7D391;
+  --blue:#96A6BC; --teal:#8FB3AD; --amber:#CBA95C; --purple:#A79ABA;
+  --green:#9AAE8B; --red:#C4826F; --pink:#C39AA8; --cyan:#8FB2C2;
+  --blue-s:#242A33; --teal-s:#1F2C2A; --amber-s:#322A14; --purple-s:#2A2433;
+  --green-s:#242B1E; --red-s:#33211A; --pink-s:#2F2226; --cyan-s:#1F2B31;
+}
+body{font-family:'Montserrat',-apple-system,'Segoe UI',sans-serif;letter-spacing:.1px}
+h1,h2,.logo,.login-card h1{font-family:'Cormorant Garamond',serif;font-weight:600}
+.logo{background:none;-webkit-background-clip:unset;background-clip:unset;color:var(--gold-deep);
+  letter-spacing:4px;font-size:21px}
+.login-card h1{letter-spacing:5px;font-size:34px}
+.modal h2{font-size:23px;letter-spacing:.5px}
+header{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+  background:var(--glass);border-bottom:1px solid var(--line)}
+.login-card,.modal{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.mod{border-radius:18px}
+.mod .mico{width:40px;height:40px;border-radius:13px}
+.mod h3{font-weight:600;font-size:14.5px;letter-spacing:.2px}
+.title{font-weight:600}
+label{font-weight:600;letter-spacing:.6px}
+.chip{font-weight:600;letter-spacing:.5px}
+.tab{font-weight:600}
+.tab.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+html[data-theme="dark"] .tab.on{background:var(--gold);border-color:var(--gold);color:#16140F}
+.btn{font-weight:600;letter-spacing:.3px;border-radius:12px}
+.btn-blue{background:var(--text);color:var(--bg)}
+html[data-theme="dark"] .btn-blue{background:var(--gold);color:#16140F}
+.btn-green{background:var(--green);color:#fff}
+html[data-theme="dark"] .btn-green{background:var(--green);color:#16140F}
+.btn-amber{background:var(--amber);color:#fff}
+html[data-theme="dark"] .btn-amber{background:var(--amber);color:#16140F}
+.btn-red{background:var(--red);color:#fff}
+html[data-theme="dark"] .btn-red{background:var(--red);color:#16140F}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.userchip{background:transparent;border:1px solid var(--gold);color:var(--gold-deep)}
+html[data-theme="dark"] .userchip{color:var(--gold)}
+.notif{font-weight:500;border-radius:15px}
+.tl .dot{background:var(--gold)}
+.spin{border-top-color:var(--gold)}
+.b-me{background:var(--text);color:var(--bg)}
+html[data-theme="dark"] .b-me{background:var(--gold);color:#16140F}
+.chatbar{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:var(--glass)}
+.backbtn{color:var(--gold-deep);font-weight:600}
+html[data-theme="dark"] .backbtn{color:var(--gold)}
+.mod.soon .tag{font-weight:600}
+.icode{font-size:9.5px;color:var(--muted);letter-spacing:.5px;font-weight:600}
+.notecard{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--amber-s);
+  border:1px solid var(--amber);border-left:4px solid var(--amber);font-size:13.5px;font-weight:500;word-break:break-word}
+.tdchk{width:27px;height:27px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg3);
+  color:var(--green);font-weight:800;font-size:14px;flex-shrink:0}
+.tdchk.on{background:var(--green-s);border-color:var(--green)}
+.notecard .nlbl{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--amber);display:block;margin-bottom:3px}
+/* compact home — all modules visible without scrolling */
+.grid{gap:10px;margin-top:12px}
+.mod{padding:13px 12px;border-radius:15px}
+.mod .mico{width:34px;height:34px;border-radius:11px;margin-bottom:8px}
+.mod h3{font-size:13px}
+.mod p{font-size:10.5px;margin-top:2px}
+.notif{padding:11px 13px;font-size:12.5px;border-radius:13px;margin-bottom:8px}
+.notif .nico svg{width:16px;height:16px}
+/* dispatched month folding */
+.mdet{margin-bottom:8px}
+.mdet summary{cursor:pointer;font-weight:600;font-size:13px;letter-spacing:.6px;
+  color:var(--gold-deep);padding:11px 6px;list-style:none;user-select:none}
+html[data-theme="dark"] .mdet summary{color:var(--gold)}
+.mdet summary::-webkit-details-marker{display:none}
+.mdet summary::before{content:"▸  "}
+.mdet[open] summary::before{content:"▾  "}
+</style>
+</head>
+<body>
+
+<header id="hdr" class="hide">
+  <button class="backbtn hide" id="backBtn" onclick="goHome()">‹ Home</button>
+  <div class="logo" id="hdrTitle">SKYOPS</div>
+  <div class="hspacer"></div>
+  <span class="userchip" id="userChip"></span>
+  <button class="iconbtn" id="themeBtn" title="Theme"></button>
+  <button class="iconbtn" onclick="logout()" title="Logout"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+</header>
+
+<div id="testBar" style="background:#b91c1c;color:#fff;text-align:center;font-weight:700;font-size:12px;letter-spacing:.6px;padding:7px 10px">TEST COPY · NOT THE REAL SKYOPS · DO NOT ENTER REAL WORK HERE</div>
+<div id="app"></div>
+<div id="modalHost"></div>
+<div id="printArea"></div>
+
+<script>
+/* ================= CONFIG — PASTE YOUR SUPABASE KEYS ================= */
+const SUPABASE_URL = "https://olocrafxytrdajcejgsm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
+/* ===================================================================== */
+
+const APP_VERSION = "31";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const app = $("app");
+let me = null;          // my profile row
+let profiles = [];      // all team members
+let customers = [];
+let items = [];
+let view = "home";      // home | orders | customers | items | team
+let ordersTab = "PENDING";
+let rtChannel = null;
+
+/* ---------- minimal line icons (Amazza style) ---------- */
+const ICONS={
+pkg:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/>',
+check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+bank:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+undo:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+trend:'<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
+chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+store:'<path d="M2 7l2-4h16l2 4"/><path d="M2 7h20v3a3 3 0 0 1-5 2.24A3 3 0 0 1 12 12a3 3 0 0 1-5 .24A3 3 0 0 1 2 10z"/><path d="M4 13v8h16v-8"/><path d="M9 21v-5h6v5"/>',
+tag:'<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+alert:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+truck:'<rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+clip:'<path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+todo:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
+function icn(n,s=18){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px">${ICONS[n]||""}</svg>`;}
+
+/* number inputs: ignore mouse-wheel so quantities never change by accident */
+document.addEventListener("wheel",()=>{const a=document.activeElement;if(a&&a.type==="number")a.blur();},{passive:true});
+
+/* ---------- theme ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("skyopstest_theme",t);
+  $("themeBtn").innerHTML = icn(t==="dark"?"sun":"moon",17);
+  document.querySelector('meta[name="theme-color"]').content = t==="dark"?"#16140F":"#F3EFE5";}
+$("themeBtn").onclick = ()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+setTheme(localStorage.getItem("skyopstest_theme")||"dark");
+
+/* ---------- helpers ---------- */
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let busyLock=false;
+function lock(){if(busyLock){toast("Please wait — saving…");return true;}busyLock=true;return false;}
+function unlock(){busyLock=false;}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+function fmtDT(s){if(!s)return"";const d=new Date(s);
+  return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});}
+function fmtD(s){if(!s)return"—";return new Date(s+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"2-digit"});}
+function isUrgent(o){if(!o.due_date||o.status!=="PENDING")return false;
+  const due=new Date(o.due_date+"T23:59"),lim=new Date();lim.setDate(lim.getDate()+1);lim.setHours(23,59,59);return due<=lim;}
+const isOwner = ()=> me?.role==="owner";
+const isAdmin = ()=> me?.role==="owner"||me?.role==="manager";
+const hasPower = p => isAdmin() || me?.powers?.[p]===true;
+const pname = id => profiles.find(p=>p.id===id)?.name || "—";
+function closeModal(){if(history.state&&history.state.t==="modal")history.back();else $("modalHost").innerHTML="";}
+/* stop browser autofill ("Saved info") popping up on app fields; login keeps its own settings */
+function noAutofill(root){
+  (root||document).querySelectorAll("input:not([type=password]):not([type=email]):not([type=file]),textarea").forEach(el=>{
+    if(el.dataset.naf)return;el.dataset.naf="1";
+    el.setAttribute("autocomplete","off");
+    if(!el.name)el.setAttribute("name","f"+Math.random().toString(36).slice(2,9));
+    el.setAttribute("autocorrect","off");el.setAttribute("data-lpignore","true");el.setAttribute("data-form-type","other");
+    // picker/search boxes become type=search: browsers skip personal-info autofill on these
+    if(el.tagName==="INPUT"&&el.type==="text"&&/(Item|Cust|Search)$/.test(el.id||""))el.type="search";
+  });
+}
+new MutationObserver(()=>noAutofill()).observe(document.documentElement,{childList:true,subtree:true});
+function modal(html){$("modalHost").innerHTML=
+  `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+  if(!(history.state&&history.state.t==="modal"))history.pushState({t:"modal"},"");}
+async function log(orderId,action){await sb.from("order_logs").insert({order_id:orderId,action,actor:me.id,actor_name:me.name});}
+
+/* ---------- auth ---------- */
+async function init(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){renderLogin();return;}
+  await boot();
+}
+function renderLogin(){
+  $("hdr").classList.add("hide");
+  app.innerHTML=`<div class="login-wrap"><div class="login-card">
+    <h1>SKY<span style="color:var(--gold)">OPS</span></h1>
+    <p>Sky Impex team app — sign in</p>
+    <label>Email</label><input id="lEmail" type="email" autocomplete="username">
+    <label>Password</label><input id="lPass" type="password" autocomplete="current-password">
+    <div style="height:18px"></div>
+    <button class="btn btn-blue btn-block" onclick="doLogin()">Sign In</button>
+    <p id="lErr" style="color:var(--red);margin-top:12px"></p>
+    <p class="sub" style="text-align:center;margin-top:14px;font-size:11px">v${APP_VERSION}</p>
+  </div></div>`;
+}
+async function doLogin(){
+  $("lErr").textContent="";
+  const {error} = await sb.auth.signInWithPassword({email:$("lEmail").value.trim(),password:$("lPass").value});
+  if(error){$("lErr").textContent=error.message;return;}
+  await boot();
+}
+async function logout(){if(!confirm("Logout from SKYOPS TEST?"))return;await sb.auth.signOut();location.reload();}
+
+async function boot(){
+  app.innerHTML=`<div class="spin"></div>`;
+  const {data:{user}} = await sb.auth.getUser();
+  const [{data:prof},{data:profs},{data:cust},{data:its}] = await Promise.all([
+    sb.from("profiles").select("*").eq("id",user.id).single(),
+    sb.from("profiles").select("*").order("name"),
+    sb.from("customers").select("*").order("name"),
+    sb.from("items").select("*").order("name"),
+  ]);
+  if(!prof){app.innerHTML=`<div class="empty">Profile not found. Ask admin.</div>`;return;}
+  if(prof.active===false){   // v31: switched OFF in Team
+    $("hdr").classList.add("hide");
+    app.innerHTML=`<div class="empty">Your login is switched off.<br>Please contact the owner.<div style="height:16px"></div>
+      <button class="btn btn-ghost btn-sm" onclick="sb.auth.signOut().finally(()=>location.reload())">Logout</button></div>`;return;}
+  me=prof; profiles=profs||[]; customers=cust||[]; items=its||[];
+  $("hdr").classList.remove("hide");
+  $("userChip").textContent = me.name+" · "+me.role.toUpperCase();
+  subscribeRealtime();
+  if(isAdmin()){spawnRecurring().then(()=>{if(view==="home")renderHome();});cleanupOldPhotos();}
+  history.replaceState(null,"",location.pathname+location.search);
+  view="home";renderView();
+}
+function subscribeRealtime(){
+  if(rtChannel) sb.removeChannel(rtChannel);
+  rtChannel = sb.channel("skyops")
+    .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{ if(view==="home")renderHome(); if(view==="orders")renderOrders(); })
+    .on("postgres_changes",{event:"*",schema:"public",table:"tasks"},()=>{ if(view==="home")renderHome(); if(view==="tasks")renderTasks(); })
+    .on("postgres_changes",{event:"*",schema:"public",table:"grns"},()=>{ if(view==="home")renderHome(); if(view==="grn")renderGRN(); })
+    .on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>{ if(view==="home")renderHome(); if(view==="payments")renderPayments(); })
+    .on("postgres_changes",{event:"*",schema:"public",table:"returns"},()=>{ if(view==="home")renderHome(); if(view==="returns")renderReturns(); })
+    .on("postgres_changes",{event:"*",schema:"public",table:"low_stock"},()=>{ if(view==="home")renderHome(); if(view==="lowstock")renderLowStock(); })
+    .on("postgres_changes",{event:"*",schema:"public",table:"messages"},p=>{
+      if(view==="chat"&&chatWith&&p.eventType==="INSERT"&&p.new&&
+         ((p.new.sender===chatWith&&p.new.recipient===me.id)||(p.new.sender===me.id&&p.new.recipient===chatWith))){appendBubble(p.new);return;}
+      if(view==="chat")renderChat(); else if(view==="home")renderHome(); })
+    .subscribe();
+}
+
+/* ---------- navigation ---------- */
+function renderView(){$("backBtn").classList.toggle("hide",view==="home");
+  window.scrollTo(0,0);
+  ({home:renderHome,orders:renderOrders,customers:renderCustomers,items:renderItems,team:renderTeam,tasks:renderTasks,grn:renderGRN,payments:renderPayments,returns:renderReturns,lowstock:renderLowStock,chat:renderChat,todos:renderTodos})[view]();}
+function nav(v){view=v;
+  if(v!=="home"&&!(history.state&&history.state.t==="view"&&history.state.v===v))history.pushState({t:"view",v},"","#"+v);
+  renderView();}
+function goHome(){if(history.state)history.back();else{view="home";renderView();}}
+window.addEventListener("popstate",e=>{
+  if($("modalHost").innerHTML){$("modalHost").innerHTML="";return;}
+  if(view==="chat"&&chatWith&&!(e.state&&e.state.t==="thread")){
+    chatWith=null;
+    const s=e.state;view=(s&&s.t==="view")?s.v:"home";
+    renderView();return;}
+  const s=e.state;
+  view=(s&&s.t==="view")?s.v:(s&&s.t==="thread")?"chat":"home";
+  renderView();
+});
+
+/* ================= HOME ================= */
+let homeHTML="";
+async function renderHome(){
+  $("hdrTitle").textContent="SKYOPS";
+  // paint instantly from last known state; numbers refresh silently below
+  app.innerHTML = homeHTML || `<div class="spin"></div>`;
+  // v29: only OPEN orders and only the fields used below; old orders stay in the database.
+  // All requests start together instead of waiting for one another.
+  const safe=q=>Promise.resolve(q).catch(()=>({data:null}));
+  const [{data:ords},{data:tks},{data:tds},{data:anyOrd},{data:gp},{data:pp},{data:rr},{data:ls},{data:um},rsm] = await Promise.all([
+    sb.from("orders").select("id,status,due_date,invoice_done,dispatcher,pack_permission").in("status",["PENDING","PACKED"]),
+    sb.from("tasks").select("id,assignee,due_at").eq("status","OPEN"),
+    sb.from("todos").select("id").eq("done",false).neq("kind","H"),
+    sb.from("orders").select("id").limit(1),   // can this user see any order at all? (shows/hides the Orders tile)
+    safe(sb.from("grns").select("id,verified,zoho_entered").eq("zoho_entered",false)),
+    safe(sb.from("payments").select("id").eq("zoho_entered",false)),
+    safe(sb.from("returns").select("id,status,assigned_to").neq("status","CLOSED")),
+    safe(sb.from("low_stock").select("id,urgency").eq("status","OPEN")),
+    safe(sb.from("messages").select("id").eq("recipient",me.id).is("read_at",null)),
+    isOwner()?findRestockMatches().catch(()=>[]):[],
+  ]);
+  const myTodos=(tds||[]).length;
+  const O = ords||[], T = tks||[];
+  const now = new Date();
+  const myTasks = T.filter(t=>t.assignee===me.id);
+  const myOverdue = myTasks.filter(t=>t.due_at&&new Date(t.due_at)<now);
+  const teamOverdue = T.filter(t=>t.due_at&&new Date(t.due_at)<now);
+  const pending = O.filter(o=>o.status==="PENDING");
+  const urgent = pending.filter(isUrgent);
+  const packed = O.filter(o=>o.status==="PACKED");
+  const needsAdmin = packed.filter(o=>!o.invoice_done||!o.dispatcher);
+  const myDispatch = packed.filter(o=>o.dispatcher===me.id);
+
+  let notifs="";
+  if(isAdmin()&&needsAdmin.length)
+    notifs+=`<div class="notif notif-amber" onclick="ordersTab='PACKED';nav('orders')"><span class="nico">${icn("receipt",18)}</span>
+      ${needsAdmin.length} packed order${needsAdmin.length>1?"s":""} need invoice / dispatcher assignment</div>`;
+  if(myDispatch.length)
+    notifs+=`<div class="notif notif-blue" onclick="ordersTab='PACKED';nav('orders')"><span class="nico">${icn("truck",18)}</span>
+      You have ${myDispatch.length} order${myDispatch.length>1?"s":""} to dispatch</div>`;
+  if(urgent.length)
+    notifs+=`<div class="notif notif-red" onclick="ordersTab='PENDING';nav('orders')"><span class="nico">${icn("alert",18)}</span>
+      ${urgent.length} URGENT order${urgent.length>1?"s":""} due within 1 day</div>`;
+  if(myOverdue.length)
+    notifs+=`<div class="notif notif-red" onclick="tasksTab='MY';nav('tasks')"><span class="nico">${icn("clock",18)}</span>
+      ${myOverdue.length} of your task${myOverdue.length>1?"s are":" is"} OVERDUE</div>`;
+  else if(myTasks.length)
+    notifs+=`<div class="notif notif-blue" onclick="tasksTab='MY';nav('tasks')"><span class="nico">${icn("check",18)}</span>
+      You have ${myTasks.length} open task${myTasks.length>1?"s":""}</div>`;
+  if(isAdmin()&&teamOverdue.length)
+    notifs+=`<div class="notif notif-amber" onclick="tasksTab='ALL';nav('tasks')"><span class="nico">${icn("users",18)}</span>
+      ${teamOverdue.length} team task${teamOverdue.length>1?"s":""} overdue</div>`;
+
+  // GRN + payments pending counts (RLS trims these to what each user may see)
+  const grnPend=(gp||[]).length, grnVerify=(gp||[]).filter(g=>!g.verified).length, payPend=(pp||[]).length;
+  if(isOwner()&&grnVerify)
+    notifs+=`<div class="notif notif-blue" onclick="grnTab='PENDING';nav('grn')"><span class="nico">${icn("inbox",18)}</span>
+      ${grnVerify} goods-received entr${grnVerify>1?"ies":"y"} to verify</div>`;
+  if(isAdmin()&&payPend)
+    notifs+=`<div class="notif notif-amber" onclick="payTab='PENDING';nav('payments')"><span class="nico">${icn("bank",18)}</span>
+      ${payPend} payment${payPend>1?"s":""} pending Zoho entry</div>`;
+
+  // returns + low stock counts (RLS trims per user)
+  const retUnver=(rr||[]).filter(r=>r.status==="UNVERIFIED").length;
+  const retMine=(rr||[]).filter(r=>r.status==="UNVERIFIED"&&r.assigned_to===me.id).length;
+  const retVerified=(rr||[]).filter(r=>r.status==="VERIFIED").length;
+  const lsOpen=(ls||[]).length, lsHigh=(ls||[]).filter(x=>x.urgency==="HIGH").length;
+  if(isAdmin()&&retUnver)
+    notifs+=`<div class="notif notif-red" onclick="retTab='UNVERIFIED';nav('returns')"><span class="nico">${icn("undo",18)}</span>
+      ${retUnver} return${retUnver>1?"s":""} UNVERIFIED — assign a verifier</div>`;
+  if(!isAdmin()&&hasPower("returns_manage")&&retUnver)
+    notifs+=`<div class="notif notif-amber" onclick="retTab='UNVERIFIED';nav('returns')"><span class="nico">${icn("search",18)}</span>
+      ${retUnver} return${retUnver>1?"s":""} waiting for verification</div>`;
+  else if(!isAdmin()&&retMine)
+    notifs+=`<div class="notif notif-amber" onclick="retTab='UNVERIFIED';nav('returns')"><span class="nico">${icn("search",18)}</span>
+      ${retMine} return${retMine>1?"s":""} assigned to you for verification</div>`;
+  if(isAdmin()&&retVerified)
+    notifs+=`<div class="notif notif-blue" onclick="retTab='VERIFIED';nav('returns')"><span class="nico">${icn("undo",18)}</span>
+      ${retVerified} verified return${retVerified>1?"s":""} awaiting your action</div>`;
+  if(isAdmin()&&lsOpen)
+    notifs+=`<div class="notif ${lsHigh?"notif-red":"notif-amber"}" onclick="lsTab='OPEN';nav('lowstock')"><span class="nico">${icn("trend",18)}</span>
+      ${lsOpen} low-stock item${lsOpen>1?"s":""} to review${lsHigh?` (${lsHigh} HIGH)`:""}</div>`;
+  if(isOwner()){
+    restockMatches=rsm||[];
+    if(restockMatches.length)
+      notifs+=`<div class="notif notif-blue" onclick="openRestock()"><span class="nico">${icn("inbox",18)}</span>
+        ${restockMatches.length} low-stock item${restockMatches.length>1?"s":""} received in verified goods — tap to resolve</div>`;
+  }
+
+  const unread=(um||[]).length;
+  if(unread)
+    notifs+=`<div class="notif notif-blue" onclick="nav('chat')"><span class="nico">${icn("chat",18)}</span>
+      ${unread} new message${unread>1?"s":""}</div>`;
+
+  const permReq=pending.filter(o=>o.pack_permission==="REQUESTED");
+  if(isAdmin()&&permReq.length)
+    notifs+=`<div class="notif notif-amber" onclick="ordersTab='PENDING';nav('orders')"><span class="nico">${icn("clock",18)}</span>
+      ${permReq.length} order${permReq.length>1?"s":""} awaiting pack permission</div>`;
+
+  const mods=[
+    {v:"orders",c:"c-blue",i:"pkg",t:"Orders",d:"New → Packed → Dispatched",b:pending.length,show:hasPower("orders_add")||hasPower("orders_pack")||isAdmin()||(anyOrd||[]).length>0},
+    {v:"tasks",c:"c-green",i:"check",t:"Tasks",d:"Assign & track work",b:isAdmin()?T.length:myTasks.length,show:true},
+    {v:"todos",c:"c-purple",i:"todo",t:"My To-Do",d:"Private — only you",b:myTodos,show:true},
+    {v:"grn",c:"c-cyan",i:"inbox",t:"Goods Received",d:"Cartons in → Zoho tick",b:isAdmin()?grnPend:0,show:isAdmin()||hasPower("grn_add")},
+    {v:"payments",c:"c-pink",i:"bank",t:"Payments",d:"Collections → Zoho tick",b:isAdmin()?payPend:0,show:isAdmin()||hasPower("payments_add")},
+    {v:"returns",c:"c-red",i:"undo",t:"Returns / Damage",d:"Verify → good / bad",b:isAdmin()?(retUnver+retVerified):(hasPower("returns_manage")?retUnver:retMine),show:isAdmin()||hasPower("returns_add")||hasPower("returns_manage")},
+    {v:"lowstock",c:"c-amber",i:"trend",t:"Low Stock",d:"5-second floor signal",b:isAdmin()?lsOpen:0,show:true},
+    {v:"chat",c:"c-pink",i:"chat",t:"Chat",d:"Private line to admin",b:unread,show:true},
+    {v:"customers",c:"c-teal",i:"store",t:"Customers",d:customers.length+" parties",show:true},
+    {v:"items",c:"c-amber",i:"tag",t:"Items",d:items.length+" items · admin",show:isOwner()},
+    {v:"team",c:"c-purple",i:"users",t:"Team",d:"Roles & powers",show:isOwner()},
+  ];
+  homeHTML=`<div class="page">${notifs}
+    <div class="grid">
+      ${mods.filter(m=>m.show).map(m=>`<div class="mod ${m.c}" onclick="nav('${m.v}')">
+        ${m.b?`<span class="badge">${m.b}</span>`:""}
+        <div class="mico">${icn(m.i,19)}</div><h3>${m.t}</h3><p>${m.d}</p></div>`).join("")}
+    </div>
+    <div class="sub" style="text-align:center;margin-top:22px;font-size:11px;letter-spacing:.8px">SKYOPS TEST v${APP_VERSION}</div></div>`;
+  if(view==="home") app.innerHTML=homeHTML;
+}
+
+/* ================= ORDERS ================= */
+async function renderOrders(){
+  $("hdrTitle").textContent="Orders";
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:10px">
+      <div class="tabs" style="margin:0">
+        ${["PENDING","PACKED","DISPATCHED"].map(s=>`<button class="tab ${ordersTab===s?"on":""}"
+          onclick="ordersTab='${s}';renderOrders()">${s[0]+s.slice(1).toLowerCase()}</button>`).join("")}
+      </div><div class="sp"></div>
+      ${hasPower("orders_add")?`<button class="btn btn-blue btn-sm" onclick="openOrderForm()">＋ New</button>`:""}
+    </div>
+    <div class="searchbar"><input id="ordSearch" placeholder="Search party, order #, item or code…" value="${esc(ordSearch)}" oninput="ordSearch=this.value;ordSearchInput()"></div>
+    <div id="ordList"><div class="spin"></div></div></div>`;
+
+  let q=sb.from("orders").select("*, customers(name), order_items(item_name,item_id)").eq("status",ordersTab);
+  if(ordersTab==="DISPATCHED"){
+    q=q.order("dispatched_at",{ascending:false});
+    q=q.limit(isAdmin()?dispLim+1:20);      // staff privacy: only the last 20 dispatched; v31: owner/manager load in pages
+  } else q=q.order("created_at",{ascending:false});
+  const {data:ords,error}=await q;
+  if(error){$("ordList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  ordCache=ords||[];
+  dispMore=ordersTab==="DISPATCHED"&&isAdmin()&&ordCache.length>dispLim;
+  if(dispMore)ordCache=ordCache.slice(0,dispLim);
+  if(dispSearching())await findDispatched(); else drawOrders();
+}
+let ordSearch="", ordCache=[];
+/* v31: Dispatched loads 60 at a time; search looks through ALL old orders in the database */
+const DISP_STEP=60, DISP_HITS=100;
+let dispLim=DISP_STEP, dispMore=false, dispHits=null, dispTimer=null, dispSeq=0;
+const dispSearching=()=>ordersTab==="DISPATCHED"&&isAdmin()&&ordSearch.trim().length>0;
+function ordSearchInput(){
+  clearTimeout(dispTimer);
+  if(!dispSearching()){dispSeq++;dispHits=null;drawOrders();return;}
+  dispTimer=setTimeout(findDispatched,300);
+}
+async function moreDispatched(b){b.disabled=true;b.textContent="Loading…";dispLim+=DISP_STEP;const y=window.scrollY;await renderOrders();window.scrollTo(0,y);}
+async function findDispatched(){
+  const s=ordSearch.trim(), low=s.toLowerCase(), seq=++dispSeq;
+  if(!dispSearching())return;
+  const like="%"+s.replace(/[\\%_]/g,"\\$&")+"%", cols="*, customers(name), order_items(item_name,item_id)";
+  const base=(c=cols)=>sb.from("orders").select(c).eq("status","DISPATCHED").order("dispatched_at",{ascending:false}).limit(DISP_HITS);
+  const inner="*, customers(name), order_items!inner(item_name,item_id)";
+  const jobs=[base(inner).ilike("order_items.item_name",like)];
+  const cust=customers.filter(c=>(c.name||"").toLowerCase().includes(low)).map(c=>c.id).slice(0,150);
+  if(cust.length)jobs.push(base().in("customer_id",cust));
+  const no=s.replace(/^#/,"");if(/^\d{1,9}$/.test(no))jobs.push(base().eq("order_no",Number(no)));
+  const coded=items.filter(i=>(i.code||"").toLowerCase()===low).map(i=>i.id);
+  if(coded.length)jobs.push(base(inner).in("order_items.item_id",coded));
+  const res=await Promise.all(jobs);
+  if(seq!==dispSeq||!dispSearching()||!$("ordList"))return;   // a newer search is running, or the screen changed
+  const bad=res.find(r=>r.error);
+  if(bad){$("ordList").innerHTML=`<div class="empty">${esc(bad.error.message)}</div>`;return;}
+  const m=new Map();
+  res.slice().reverse().forEach(r=>(r.data||[]).forEach(o=>m.set(o.id,o)));
+  dispHits=[...m.values()].sort((a,b)=>String(b.dispatched_at||"").localeCompare(String(a.dispatched_at||"")));
+  drawOrders();
+}
+function drawOrders(){
+  if(!$("ordList"))return;
+  const s=ordSearch.trim().toLowerCase();
+  const itemHit=o=>(o.order_items||[]).some(l=>(l.item_name||"").toLowerCase().includes(s)
+    ||((items.find(x=>x.id===l.item_id)?.code||"").toLowerCase()===s));
+  const inDb=dispSearching()&&dispHits;
+  const ords=inDb?dispHits.slice(0,DISP_HITS):s?ordCache.filter(o=>(o.customers?.name||"").toLowerCase().includes(s)||String(o.order_no).includes(s)||itemHit(o)):ordCache.slice();
+  if(!ords.length){$("ordList").innerHTML=`<div class="empty">${s?"No match":"No "+ordersTab.toLowerCase()+" orders"}</div>`;return;}
+
+  if(ordersTab==="DISPATCHED"&&isAdmin()){
+    // fold by month so the list never becomes unmanageable
+    const groups={};
+    ords.forEach(o=>{const d=new Date(o.dispatched_at||o.created_at);
+      const k=d.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+      (groups[k]=groups[k]||[]).push(o);});
+    const keys=Object.keys(groups), part=k=>!s&&dispMore&&k===keys[keys.length-1]?"+":"";
+    $("ordList").innerHTML=(inDb?`<div class="sub" style="margin:0 2px 8px">${dispHits.length>=DISP_HITS?`Latest ${DISP_HITS} matches. Type more to narrow down.`:`${ords.length} match${ords.length!==1?"es":""} in all dispatched orders`}</div>`:"")+keys.map((k,i)=>`
+      <details class="mdet" ${(i===0||s)?"open":""}>
+        <summary>${k} · ${groups[k].length}${part(k)} order${groups[k].length>1?"s":""}</summary>
+        ${groups[k].map(orderCard).join("")}
+      </details>`).join("")+(!s&&dispMore?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="moreDispatched(this)">Show older orders</button>`:"");
+    return;
+  }
+  ords.sort((a,b)=>(isUrgent(b)-isUrgent(a)));
+  $("ordList").innerHTML=ords.map(orderCard).join("")
+    +(ordersTab==="DISPATCHED"&&!isAdmin()?`<div class="sub" style="text-align:center;padding:10px">Showing the last 20 dispatched orders</div>`:"");
+}
+function matchedItems(o){
+  const s=(ordSearch||"").trim().toLowerCase();if(!s||!o.order_items)return "";
+  if((o.customers?.name||"").toLowerCase().includes(s)||String(o.order_no).includes(s))return "";
+  const hits=o.order_items.filter(l=>(l.item_name||"").toLowerCase().includes(s)
+    ||((items.find(x=>x.id===l.item_id)?.code||"").toLowerCase()===s)).map(l=>l.item_name);
+  return hits.length?`<div class="sub" style="color:var(--gold-deep);margin-top:3px">Contains: ${esc(hits.slice(0,3).join(", "))}${hits.length>3?` +${hits.length-3} more`:""}</div>`:"";
+}
+function billChip(o,tappable=true){
+  const tap=(tappable&&isAdmin())?` style="cursor:pointer" onclick="event.stopPropagation();toggleBillSent('${o.id}',${!o.bill_sent})"`:"";
+  return o.bill_sent?`<span class="chip ch-green"${tap}>BILL SENT ✓</span>`:`<span class="chip ch-red"${tap}>BILL NOT SENT</span>`;
+}
+async function toggleBillSent(id,val,fromDetail){
+  if(!val&&!confirm("Mark the bill as NOT sent?"))return;
+  const {error}=await sb.from("orders").update(val?{bill_sent:true,bill_sent_by:me.id,bill_sent_at:new Date().toISOString()}
+    :{bill_sent:false,bill_sent_by:null,bill_sent_at:null}).eq("id",id);
+  if(error){toast(error.message);return;}
+  await log(id,val?"BILL SENT TO CUSTOMER":"BILL MARKED NOT SENT");
+  for(const o of [...ordCache,...(dispHits||[])].filter(x=>x.id===id)){o.bill_sent=val;o.bill_sent_by=val?me.id:null;o.bill_sent_at=val?new Date().toISOString():null;}
+  toast(val?"Bill sent ✓":"Marked not sent");
+  if(fromDetail)openOrder(id);
+  const y=window.scrollY;drawOrders();window.scrollTo(0,y);
+}
+function orderCard(o){
+  return `<div class="card tap" onclick="openOrder('${o.id}')">
+      <div class="row">
+        <span class="title">#${o.order_no} · ${esc(o.customers?.name)}</span><div class="sp"></div>
+        ${isUrgent(o)?`<span class="chip ch-red">URGENT</span>`:""}
+        ${o.status==="PENDING"&&o.pack_permission==="REQUESTED"?`<span class="chip ch-amber">PERM?</span>`:""}
+        ${o.status==="PENDING"&&o.pack_permission==="PERMITTED"?`<span class="chip ch-teal">PERMITTED</span>`:""}
+        ${o.status==="PACKED"?(o.invoice_done?`<span class="chip ch-green">INVOICE ✓</span>`:`<span class="chip ch-amber">NO INVOICE</span>`):""}
+        ${o.status==="DISPATCHED"?billChip(o):""}
+      </div>
+      <div class="sub">Due ${fmtD(o.due_date)} · by ${esc(pname(o.created_by))}
+        ${o.cartons?` · ${o.cartons} ctn`:""}
+        ${o.status==="PACKED"?` · ${o.dispatcher?esc(pname(o.dispatcher)):"<b style='color:var(--red)'>no dispatcher</b>"}`:""}
+        ${o.status==="DISPATCHED"?` · dispatched ${fmtDT(o.dispatched_at)}`:""}
+      </div>
+      ${matchedItems(o)}
+      ${o.note?`<div class="notecard" style="margin-top:8px;padding:8px 11px;font-size:12.5px"><span class="nlbl">NOTE</span>${esc(o.note.length>90?o.note.slice(0,90)+"…":o.note)}</div>`:""}
+    </div>`;
+}
+
+/* ---- new / edit order form ---- */
+let formLines=[], editOrderId=null;
+function openOrderForm(existing){
+  editOrderId = existing?.id||null;
+  formLines = existing?existing.lines.map(l=>({item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty})):[];
+  modal(`<h2>${editOrderId?"Edit Order":"New Order"}</h2>
+    <label>Customer</label>
+    <input id="fCust" placeholder="Search customer…" oninput="pickCust()" value="${existing?esc(existing.customers.name):""}">
+    <input type="hidden" id="fCustId" value="${existing?.customer_id||""}">
+    <div class="pick hide" id="custPick"></div>
+    <label>Due date</label><input id="fDue" type="date" value="${existing?.due_date||""}">
+    <label>Items</label>
+    <input id="fItem" placeholder="Search item to add…" oninput="pickItem()">
+    <div class="pick hide" id="itemPick"></div>
+    <div id="fLines" style="margin-top:8px"></div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="addCustomItem()">＋ Custom item</button>
+    <label>Note (optional)</label><textarea id="fNote" rows="2">${esc(existing?.note||"")}</textarea>
+    <div style="height:16px"></div>
+    <button class="btn btn-blue btn-block" onclick="saveOrder()">${editOrderId?"Save Changes":"Save Order"}</button>`);
+  drawLines();
+}
+function pickCust(){
+  const q=$("fCust").value.toLowerCase();$("fCustId").value="";
+  const box=$("custPick");
+  if(q.length<1){box.classList.add("hide");return;}
+  const m=customers.filter(c=>c.name.toLowerCase().includes(q)).slice(0,25);
+  box.innerHTML=m.map(c=>`<div onclick="selCust('${c.id}')">${esc(c.name)}
+    <span class="chip ${c.type==="wholesale"?"ch-purple":"ch-teal"}" style="float:right">${c.type[0].toUpperCase()}</span></div>`).join("")||`<div>No match</div>`;
+  box.classList.remove("hide");
+}
+function selCust(id){const c=customers.find(x=>x.id===id);$("fCust").value=c.name;$("fCustId").value=id;$("custPick").classList.add("hide");}
+function pickItem(){
+  const q=$("fItem").value.toLowerCase();const box=$("itemPick");
+  if(q.length<1){box.classList.add("hide");return;}
+  const m=items.filter(i=>i.name.toLowerCase().includes(q)).slice(0,25);
+  box.innerHTML=m.map(i=>{const added=formLines.some(l=>l.item_id===i.id);
+    return `<div onclick="addLine('${i.id}')" style="${added?"background:var(--green-s)":""}">${added?`<b style="color:var(--green)">✓</b> `:""}${esc(i.name)} <span class="u" style="color:var(--muted)">· ${esc(i.unit)}</span> ${i.code?`<span class="icode">${esc(i.code)}</span>`:""}</div>`;}).join("")||`<div>No match — use Custom item</div>`;
+  box.classList.remove("hide");
+}
+function addLine(itemId){
+  const idx=formLines.findIndex(l=>l.item_id===itemId);
+  if(idx>=0){formLines.splice(idx,1);}          // tap again = remove
+  else{const i=items.find(x=>x.id===itemId);
+    formLines.push({item_id:i.id,item_name:i.name,unit:i.unit,qty:1});}
+  pickItem();drawLines();                        // list stays open, tick updates
+}
+async function addCustomItem(){
+  const name=prompt("Custom item name:");if(!name?.trim())return;
+  const unit=prompt("Unit (PCS / PACKET / SET / BOX…):","PCS")||"PCS";
+  const {data,error}=await sb.from("items").insert({name:name.trim().toUpperCase(),unit:unit.trim().toUpperCase(),is_custom:true,created_by:me.id}).select().single();
+  if(error){toast("Error: "+error.message);return;}
+  items.push(data);items.sort((a,b)=>a.name.localeCompare(b.name));
+  formLines.push({item_id:data.id,item_name:data.name,unit:data.unit,qty:1});drawLines();
+}
+function drawLines(){
+  $("fLines").innerHTML=formLines.map((l,i)=>`<div class="itemline">
+    <span class="nm">${esc(l.item_name)} <span class="u">(${esc(l.unit)})</span> ${codeOf(l.item_id)}</span>
+    <input class="qtybox" type="number" min="0.01" step="any" value="${l.qty}" onchange="formLines[${i}].qty=parseFloat(this.value)||1">
+    <button class="btn-sm" style="color:var(--red);font-size:17px" onclick="formLines.splice(${i},1);drawLines();pickItem()">✕</button>
+  </div>`).join("")||`<div class="sub" style="padding:6px 0">No items yet</div>`;
+}
+async function saveOrder(){
+  if(lock())return;
+  try{
+  const custId=$("fCustId").value, due=$("fDue").value||null, note=$("fNote").value.trim();
+  if(!custId){toast("Select a customer");return;}
+  if(!formLines.length){toast("Add at least one item");return;}
+  if(formLines.some(l=>!(l.qty>0))){toast("Check quantities");return;}
+  toast("Saving…");
+  if(editOrderId){
+    const {error}=await sb.from("orders").update({customer_id:custId,due_date:due,note}).eq("id",editOrderId);
+    if(error){toast(error.message);return;}
+    const {data:prevLines}=await sb.from("order_items").select("item_id,qty_packed,out_of_stock").eq("order_id",editOrderId);
+    const prev={};(prevLines||[]).forEach(l=>{if(l.item_id)prev[l.item_id]={qty_packed:l.qty_packed,out_of_stock:l.out_of_stock};});
+    await sb.from("order_items").delete().eq("order_id",editOrderId);
+    await sb.from("order_items").insert(formLines.map(l=>({order_id:editOrderId,item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty,
+      qty_packed:prev[l.item_id]?.qty_packed??null,out_of_stock:prev[l.item_id]?.out_of_stock??false})));
+    await log(editOrderId,"ORDER EDITED");
+    toast("Order updated");openOrder(editOrderId);
+  }else{
+    const {data:o,error}=await sb.from("orders").insert({customer_id:custId,due_date:due,note,created_by:me.id}).select().single();
+    if(error){toast(error.message);return;}
+    await sb.from("order_items").insert(formLines.map(l=>({order_id:o.id,item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty})));
+    await log(o.id,"ORDER CREATED");
+    toast("Order #"+o.order_no+" saved");closeModal();renderOrders();
+  }
+  }finally{unlock();}
+}
+
+/* ---- order detail ---- */
+async function openOrder(id){
+  const [{data:o},{data:lines},{data:logs},{data:cms},{data:ophotos}]=await Promise.all([
+    sb.from("orders").select("*, customers(name)").eq("id",id).single(),
+    sb.from("order_items").select("*").eq("order_id",id).order("item_name"),
+    sb.from("order_logs").select("*").eq("order_id",id).order("at"),
+    sb.from("comments").select("*").eq("entity","order").eq("entity_id",id).order("created_at"),
+    sb.from("order_photos").select("*").eq("order_id",id).order("created_at"),
+  ]);
+  if(!o){toast("Order not found");return;}
+  o.lines=lines||[];
+  const canEdit = (o.status==="PENDING" && (isAdmin()||o.created_by===me.id))
+               || (o.status==="PACKED" && isOwner());
+  const packPermitted = o.pack_permission==="PERMITTED" || isAdmin();
+  const canPack = o.status==="PENDING" && hasPower("orders_pack") && packPermitted;
+  const canCorrect = o.status==="PACKED" && isOwner();
+  const canRequest = o.status==="PENDING" && hasPower("orders_pack") && !isAdmin() && !o.pack_permission;
+  const waitingPerm = o.status==="PENDING" && !isAdmin() && hasPower("orders_pack") && o.pack_permission==="REQUESTED";
+  const canAdminPacked = o.status==="PACKED" && isAdmin();
+  const canDispatch = o.status==="PACKED" && (o.dispatcher===me.id||isAdmin());
+  const stCh={PENDING:"ch-amber",PACKED:"ch-blue",DISPATCHED:"ch-green",CANCELLED:"ch-red"}[o.status];
+  printOrderData=o;
+
+  modal(`
+    <div class="row"><h2>Order #${o.order_no}</h2><div class="sp"></div>
+      <button class="btn btn-ghost btn-sm" onclick="printOrder()">Print</button>
+      <span class="chip ${stCh}">${o.status}</span>${isUrgent(o)?`<span class="chip ch-red">URGENT</span>`:""}
+      ${o.status==="PENDING"&&o.pack_permission==="REQUESTED"?`<span class="chip ch-amber">PERMISSION REQUESTED</span>`:""}
+      ${o.status==="PENDING"&&o.pack_permission==="PERMITTED"?`<span class="chip ch-teal">PACK PERMITTED</span>`:""}</div>
+    <div class="sub">${esc(o.customers.name)} · Due ${fmtD(o.due_date)} · by ${esc(pname(o.created_by))}${o.cartons?` · ${o.cartons} cartons`:""}</div>
+    ${o.note?`<div class="notecard"><span class="nlbl">ORDER NOTE</span>${esc(o.note)}</div>`:""}
+    <label>Items ${canPack?"— enter packed qty":canCorrect?"— correct packed qty":""}</label>
+    <div>${o.lines.map(l=>`<div class="itemline">
+      <span class="nm">${esc(l.item_name)} <span class="u">(${esc(l.unit)})</span> ${codeOf(l.item_id)}
+        ${l.out_of_stock?`<span class="chip ch-red" style="margin-left:4px">OOS</span>`:""}</span>
+      <span class="u">×${l.qty}</span>
+      ${(canPack||canCorrect)?`<input class="qtybox" type="number" min="0" step="any" id="pk_${l.id}" placeholder="packed" value="${l.qty_packed??""}" oninput="packDraftSave('${o.id}')">
+        <button class="oosbtn ${l.out_of_stock?"on":""}" id="oos_${l.id}" onclick="this.classList.toggle('on');packDraftSave('${o.id}')">OOS</button>`
+        :(o.status!=="PENDING"?`<span class="chip ${l.qty_packed>=l.qty?"ch-green":"ch-amber"}">pk ${l.qty_packed??0}</span>`:"")}
+    </div>`).join("")}</div>
+
+    ${canAdminPacked?`
+      <label>Admin actions</label>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn ${o.invoice_done?"btn-green":"btn-amber"} btn-sm" onclick="toggleInvoice('${o.id}',${!o.invoice_done})">
+          ${o.invoice_done?"✓ Invoice made":"Mark invoice made"}</button>
+      </div>
+      <select id="dispSel" onchange="setDispatcher('${o.id}',this.value)">
+        <option value="">— assign dispatcher —</option>
+        ${profiles.filter(p=>p.active).map(p=>`<option value="${p.id}" ${o.dispatcher===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}
+      </select>`:""}
+
+    ${(canPack||canCorrect)?`<label>Cartons packed (optional)</label>
+      <input id="pkCartons" type="number" min="0" inputmode="numeric" placeholder="e.g. 8" value="${o.cartons??""}" oninput="packDraftSave('${o.id}')">`:""}
+    ${o.perm_requested_at?`<div class="sub" style="margin-top:8px">Pack permission requested by ${esc(pname(o.perm_requested_by))} · ${fmtDT(o.perm_requested_at)}</div>`:""}
+    ${o.permitted_at?`<div class="sub">Packing permitted by ${esc(pname(o.permitted_by))} · ${fmtDT(o.permitted_at)}</div>`:""}
+    <div style="height:14px"></div>
+    ${canRequest?`<button class="btn btn-amber btn-block" onclick="requestPack('${o.id}')">Request permission to pack</button>`:""}
+    ${waitingPerm?`<div class="notif notif-amber" style="cursor:default"><span class="nico">${icn("clock",18)}</span>Waiting for owner's permission to pack</div>`:""}
+    ${isAdmin()&&o.status==="PENDING"&&o.pack_permission!=="PERMITTED"?`<button class="btn btn-blue btn-block" onclick="permitPack('${o.id}')">${o.pack_permission==="REQUESTED"?"Permit packing — requested by "+esc(pname(o.perm_requested_by)):"Permit packing"}</button><div style="height:8px"></div>`:""}
+    ${canPack?`<button class="btn btn-blue btn-block" onclick="markPacked('${o.id}')">Save & Mark PACKED</button>`:""}
+    ${canCorrect?`<button class="btn btn-blue btn-block" onclick="saveCorrections('${o.id}')">Save packed-qty corrections</button><div style="height:8px"></div>`:""}
+    ${canDispatch?`<div style="height:8px"></div>
+      <button class="btn btn-green btn-block" onclick="markDispatched('${o.id}')">Mark DISPATCHED</button>`:""}
+    ${o.status==="DISPATCHED"?`<div class="row" style="margin:6px 0 4px"><span class="sub" style="flex:1">Bill to customer</span>${billChip(o,false)}</div>
+      ${o.bill_sent?`<div class="sub" style="margin-bottom:6px">Sent by ${esc(pname(o.bill_sent_by))} · ${fmtDT(o.bill_sent_at)}</div>`:""}
+      ${isAdmin()?(o.bill_sent
+        ?`<button class="btn btn-ghost btn-block" onclick="toggleBillSent('${o.id}',false,true)">Undo: mark bill not sent</button>`
+        :`<button class="btn btn-green btn-block" onclick="toggleBillSent('${o.id}',true,true)">Mark bill SENT to customer</button>`):""}`:""}
+    ${(isOwner()||(o.status==="PENDING"&&o.created_by===me.id))?`<div style="height:8px"></div>
+      <button class="btn btn-red btn-block" onclick="delOrder('${o.id}','${o.order_no}')">Delete Order</button>`:""}
+    ${canEdit?`<div style="height:8px"></div><div class="row">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick='openOrderForm(${JSON.stringify({id:o.id,customer_id:o.customer_id,customers:{name:o.customers.name},due_date:o.due_date,note:o.note,lines:o.lines.map(l=>({item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty}))}).replace(/'/g,"&#39;")})'>Edit</button>
+      ${o.status==="PENDING"?`<button class="btn btn-red btn-sm" style="flex:1" onclick="cancelOrder('${o.id}')">Cancel Order</button>`:""}</div>`:""}
+
+    <label>Photos</label>
+    <div id="ordPhotos" style="display:flex;flex-wrap:wrap;gap:8px">
+      ${(ophotos||[]).map(p=>`<div style="position:relative" id="op_${p.id}">
+        <div id="opi_${p.id}" style="width:92px;height:92px;border-radius:10px;background:var(--bg3);border:1px solid var(--line)"></div>
+        ${(isOwner()||p.created_by===me.id)?`<button onclick="delOrderPhoto('${p.id}','${p.path}','${o.id}')" style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px">✕</button>`:""}
+      </div>`).join("")}
+      <button class="btn btn-ghost" style="width:92px;height:92px;flex-direction:column;gap:4px;font-size:11px" onclick="$('ordPhotoFile').click()">${icn("camera",22)}Add photo</button>
+    </div>
+    <input type="file" id="ordPhotoFile" accept="image/*" class="hide" onchange="addOrderPhoto('${o.id}',this)">
+    ${commentsHTML(cms,"order",o.id)}
+    <label>Timeline (full log)</label>
+    <div class="timeline">${(logs||[]).map(l=>`<div class="tl"><div class="dot"></div>
+      <div><b>${esc(l.action)}</b> — ${esc(l.actor_name)}<div class="t">${fmtDT(l.at)}</div></div></div>`).join("")||`<div class="sub">No logs</div>`}
+    </div>`);
+  if(canPack||canCorrect)packDraftRestore(o.id);
+  if((ophotos||[]).length){
+    sb.storage.from("photos").createSignedUrls(ophotos.map(p=>p.path),3600).then(({data})=>{
+      (data||[]).forEach((d,i)=>{const el=$("opi_"+ophotos[i].id);
+        if(el&&d?.signedUrl)el.outerHTML=`<img src="${d.signedUrl}" loading="lazy" onclick="window.open('${d.signedUrl}')" style="width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer">`;
+        else if(el)el.innerHTML=`<div class="sub" style="padding:30px 6px;text-align:center;font-size:10px">expired</div>`;});
+    }).catch(()=>{});
+  }
+}
+let printOrderData=null;
+function printOrder(){
+  const o=printOrderData;if(!o){toast("Open the order again");return;}
+  const showPacked=o.status!=="PENDING";
+  const rows=o.lines.map((l,i)=>{
+    const code=items.find(x=>x.id===l.item_id)?.code||"";
+    return `<tr><td class="n">${i+1}</td><td>${esc(l.item_name)}${l.out_of_stock?" <b>(OOS)</b>":""}</td>
+      <td>${esc(code)}</td><td>${esc(l.unit)}</td><td class="n">${l.qty}</td>
+      <td class="n">${showPacked?(l.qty_packed??""):""}</td></tr>`;}).join("");
+  const totalOrdered=o.lines.reduce((s,l)=>s+Number(l.qty||0),0);
+  const totalPacked=o.lines.reduce((s,l)=>s+Number(l.qty_packed||0),0);
+  $("printArea").innerHTML=`<div class="ps">
+    <div class="phead"><h1>SKY IMPEX</h1><div style="text-align:right"><b style="font-size:15pt">Order #${o.order_no}</b><br>${o.status}</div></div>
+    <div class="pmeta">
+      <div><b>Party:</b> ${esc(o.customers?.name||"")}</div>
+      <div><b>Order date:</b> ${fmtD(String(o.created_at).slice(0,10))}</div>
+      <div><b>Created by:</b> ${esc(pname(o.created_by))}</div>
+      <div><b>Due date:</b> ${fmtD(o.due_date)}</div>
+      ${showPacked?`<div><b>Packed by:</b> ${esc(pname(o.packed_by))}</div><div><b>Cartons:</b> ${o.cartons??""}</div>`:`<div><b>Cartons:</b> ________</div><div></div>`}
+    </div>
+    ${o.note?`<div class="pnote">NOTE: ${esc(o.note)}</div>`:""}
+    <table><thead><tr><th class="n">#</th><th>Item</th><th>Code</th><th>Unit</th><th class="n">Ordered</th><th class="n">Packed</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><th colspan="4" style="text-align:right">Total (${o.lines.length} items)</th><th class="n">${totalOrdered}</th><th class="n">${showPacked?totalPacked:""}</th></tr></tfoot>
+    </table>
+    <div class="psign"><div>Packed by</div><div>Checked by</div><div>Dispatched by</div></div>
+    <div class="pfoot">Printed ${new Date().toLocaleString("en-IN")} by ${esc(me.name)} · SKYOPS TEST v${APP_VERSION}</div>
+  </div>`;
+  setTimeout(()=>window.print(),80);
+}
+async function requestPack(id){
+  await sb.from("orders").update({pack_permission:"REQUESTED",perm_requested_by:me.id,perm_requested_at:new Date().toISOString()}).eq("id",id);
+  await log(id,"PACK PERMISSION REQUESTED");
+  toast("Request sent to owner");openOrder(id);
+}
+async function permitPack(id){
+  await sb.from("orders").update({pack_permission:"PERMITTED",permitted_by:me.id,permitted_at:new Date().toISOString()}).eq("id",id);
+  await log(id,"PACKING PERMITTED");
+  toast("Packing permitted ✓");openOrder(id);
+}
+async function toggleInvoice(id,val){
+  await sb.from("orders").update({invoice_done:val}).eq("id",id);
+  await log(id,val?"INVOICE MADE":"INVOICE UNMARKED");openOrder(id);
+}
+async function setDispatcher(id,uid){
+  await sb.from("orders").update({dispatcher:uid||null}).eq("id",id);
+  await log(id,uid?("DISPATCHER SET: "+pname(uid)):"DISPATCHER CLEARED");
+  toast(uid?"Dispatcher: "+pname(uid):"Dispatcher cleared");openOrder(id);
+}
+/* silent auto-draft: every typed qty is saved on the phone instantly */
+function packDraftSave(orderId){
+  try{
+    const q={},oo={};
+    document.querySelectorAll("[id^='pk_']").forEach(el=>{q[el.id.slice(3)]=el.value;});
+    document.querySelectorAll("[id^='oos_']").forEach(el=>{oo[el.id.slice(4)]=el.classList.contains("on");});
+    const c=$("pkCartons")?$("pkCartons").value:"";
+    localStorage.setItem("skyopstest_draft_"+orderId,JSON.stringify({q,o:oo,c,t:Date.now()}));
+  }catch(e){}
+}
+function packDraftRestore(orderId){
+  try{
+    const raw=localStorage.getItem("skyopstest_draft_"+orderId);if(!raw)return;
+    const d=JSON.parse(raw);let any=false;
+    Object.entries(d.q||{}).forEach(([id,v])=>{const el=$("pk_"+id);if(el&&v!==""){el.value=v;any=true;}});
+    Object.entries(d.o||{}).forEach(([id,v])=>{const el=$("oos_"+id);if(el&&v){el.classList.add("on");any=true;}});
+    if(d.c&&$("pkCartons")){$("pkCartons").value=d.c;any=true;}
+    if(any)toast("Draft restored — your entered quantities are back");
+  }catch(e){}
+}
+function packDraftClear(orderId){try{localStorage.removeItem("skyopstest_draft_"+orderId);}catch(e){}}
+
+function packedRows(lines){
+  return (lines||[]).map(l=>{
+    const inp=$("pk_"+l.id), oos=$("oos_"+l.id);
+    return {id:l.id,order_id:l.order_id,item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty,
+      qty_packed:inp&&inp.value!==""?parseFloat(inp.value):null,
+      out_of_stock:oos?.classList.contains("on")||false};
+  });
+}
+async function saveCorrections(id){
+  if(lock())return;
+  try{
+  toast("Saving…");
+  const {data:lines}=await sb.from("order_items").select("*").eq("order_id",id);
+  await sb.from("order_items").upsert(packedRows(lines));   // one call for all lines
+  const ctn2=$("pkCartons")&&$("pkCartons").value!==""?parseInt($("pkCartons").value):null;
+  await sb.from("orders").update({cartons:ctn2}).eq("id",id);
+  await log(id,"PACKED QTY CORRECTED BY OWNER");
+  packDraftClear(id);
+  toast("Corrections saved ✓");openOrder(id);
+  }finally{unlock();}
+}
+async function markPacked(id){
+  if(lock())return;
+  try{
+  toast("Saving…");
+  const {data:lines}=await sb.from("order_items").select("*").eq("order_id",id);
+  await sb.from("order_items").upsert(packedRows(lines));   // one call for all lines
+  const ctn=$("pkCartons")&&$("pkCartons").value!==""?parseInt($("pkCartons").value):null;
+  await sb.from("orders").update({status:"PACKED",cartons:ctn,packed_by:me.id,packed_at:new Date().toISOString()}).eq("id",id);
+  await log(id,"MARKED PACKED"+(ctn?` (${ctn} CARTONS)`:""));
+  packDraftClear(id);
+  // OOS lines → auto-feed the Low Stock review list
+  try{
+    const oosLines=[];
+    for(const l of lines){const b=$("oos_"+l.id);if(b?.classList.contains("on"))oosLines.push(l);}
+    if(oosLines.length){
+      const names=oosLines.map(l=>l.item_name);
+      const {data:openLs}=await sb.from("low_stock").select("item_name").eq("status","OPEN").in("item_name",names);
+      const already=new Set((openLs||[]).map(x=>x.item_name));
+      const fresh=oosLines.filter(l=>!already.has(l.item_name));
+      if(fresh.length) await sb.from("low_stock").insert(fresh.map(l=>({item_name:l.item_name,item_id:l.item_id,
+        urgency:"HIGH",source:"PACKING",order_id:id,created_by:me.id})));
+    }
+  }catch(e){}
+  toast("Order packed ✓");closeModal();ordersTab="PACKED";renderOrders();
+  }finally{unlock();}
+}
+async function markDispatched(id){
+  if(!confirm("Mark this order as DISPATCHED?"))return;
+  await sb.from("orders").update({status:"DISPATCHED",dispatched_by:me.id,dispatched_at:new Date().toISOString()}).eq("id",id);
+  await log(id,"MARKED DISPATCHED");
+  toast("Dispatched ✓ Order cycle closed");closeModal();ordersTab="DISPATCHED";renderOrders();
+}
+async function delOrder(id,no){
+  if(!confirm(`Permanently delete Order #${no}? This removes its items, timeline and comments for everyone.`))return;
+  await sb.from("comments").delete().eq("entity","order").eq("entity_id",id);
+  const {error}=await sb.from("orders").delete().eq("id",id);
+  if(error){toast(error.message);return;}
+  toast("Order #"+no+" deleted");closeModal();renderOrders();
+}
+async function cancelOrder(id){
+  if(!confirm("Cancel this order?"))return;
+  await sb.from("orders").update({status:"CANCELLED"}).eq("id",id);
+  await log(id,"ORDER CANCELLED");toast("Order cancelled");closeModal();renderOrders();
+}
+
+/* ================= CUSTOMERS ================= */
+let custFilter="all";
+function renderCustomers(){
+  $("hdrTitle").textContent="Customers";
+  const canManage=hasPower("customers_manage");
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:8px">
+      <div class="tabs" style="margin:0">
+        ${["all","wholesale","retail"].map(f=>`<button class="tab ${custFilter===f?"on":""}"
+          onclick="custFilter='${f}';renderCustomers()">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}
+      </div><div class="sp"></div>
+      ${canManage?`<button class="btn btn-blue btn-sm" onclick="custForm()">＋ Add</button>`:""}
+    </div>
+    <div class="searchbar"><input id="cSearch" placeholder="Search ${customers.length} customers…" oninput="drawCust()"></div>
+    <div id="cList"></div></div>`;
+  drawCust();
+}
+function drawCust(){
+  const q=($("cSearch")?.value||"").toLowerCase();
+  const canManage=hasPower("customers_manage");
+  const list=customers.filter(c=>(custFilter==="all"||c.type===custFilter)&&c.name.toLowerCase().includes(q));
+  $("cList").innerHTML=list.map(c=>`<div class="card">
+    <div class="row"><span class="title" style="font-size:14px">${esc(c.name)}</span><div class="sp"></div>
+      <span class="chip ${c.type==="wholesale"?"ch-purple":"ch-teal"}" ${canManage?`style="cursor:pointer" onclick="toggleCustType('${c.id}')"`:""}>${c.type.toUpperCase()}</span>
+      ${canManage?`<button class="btn-sm" onclick="custForm('${c.id}')">${icn("edit",15)}</button>
+      <button class="btn-sm" style="color:var(--red)" onclick="delCust('${c.id}')">${icn("trash",15)}</button>`:""}
+    </div></div>`).join("")||`<div class="empty">No customers found</div>`;
+}
+function custForm(id){
+  const c=id?customers.find(x=>x.id===id):null;
+  modal(`<h2>${c?"Edit":"Add"} Customer</h2>
+    <label>Name</label><input id="cfName" value="${esc(c?.name||"")}">
+    <label>Type</label><select id="cfType">
+      <option value="wholesale" ${c?.type!=="retail"?"selected":""}>Wholesale</option>
+      <option value="retail" ${c?.type==="retail"?"selected":""}>Retail</option></select>
+    <div style="height:16px"></div>
+    <button class="btn btn-blue btn-block" onclick="saveCust('${id||""}')">Save</button>`);
+}
+async function saveCust(id){
+  const name=$("cfName").value.trim(), type=$("cfType").value;
+  if(!name){toast("Enter name");return;}
+  let error;
+  if(id) ({error}=await sb.from("customers").update({name,type}).eq("id",id));
+  else ({error}=await sb.from("customers").insert({name,type,created_by:me.id}));
+  if(error){toast(error.message.includes("duplicate")?"Customer already exists":error.message);return;}
+  const {data}=await sb.from("customers").select("*").order("name");customers=data||[];
+  closeModal();toast("Saved");renderCustomers();
+}
+async function toggleCustType(id){
+  const c=customers.find(x=>x.id===id);
+  await sb.from("customers").update({type:c.type==="wholesale"?"retail":"wholesale"}).eq("id",id);
+  c.type=c.type==="wholesale"?"retail":"wholesale";drawCust();
+}
+async function delCust(id){
+  const c=customers.find(x=>x.id===id);
+  if(!confirm(`Delete "${c.name}"?`))return;
+  const {error}=await sb.from("customers").delete().eq("id",id);
+  if(error){toast("Cannot delete — customer has orders");return;}
+  customers=customers.filter(x=>x.id!==id);drawCust();toast("Deleted");
+}
+
+/* ================= ITEMS (owner only) ================= */
+function renderItems(){
+  $("hdrTitle").textContent="Items";
+  if(!isOwner()){app.innerHTML=`<div class="empty">Admin only</div>`;return;}
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:8px"><div class="sp"></div>
+      <button class="btn btn-amber btn-sm" onclick="itemForm()">＋ Add Item</button></div>
+    <div class="searchbar"><input id="iSearch" placeholder="Search ${items.length} items…" oninput="drawItems()"></div>
+    <div id="iList"></div></div>`;
+  drawItems();
+}
+function drawItems(){
+  const q=($("iSearch")?.value||"").toLowerCase();
+  const list=items.filter(i=>i.name.toLowerCase().includes(q));
+  $("iList").innerHTML=list.slice(0,300).map(i=>`<div class="card" style="padding:11px 14px">
+    <div class="row"><span class="title" style="font-size:13.5px">${esc(i.name)}${i.code?` <span class="icode">${esc(i.code)}</span>`:""}</span>
+      ${i.is_custom?`<span class="chip ch-pink" style="background:var(--pink-s);color:var(--pink)">CUSTOM</span>`:""}
+      <div class="sp"></div><span class="chip ch-amber">${esc(i.unit)}</span>
+      <button class="btn-sm" onclick="itemForm('${i.id}')">${icn("edit",15)}</button>
+      <button class="btn-sm" style="color:var(--red)" onclick="delItem('${i.id}')">${icn("trash",15)}</button>
+    </div></div>`).join("")||`<div class="empty">No items found</div>`;
+}
+function itemForm(id){
+  const i=id?items.find(x=>x.id===id):null;
+  const units=["PCS","PACKET","SET","BOX","DOZEN","PAIR","MTR","ROLL","KG"];
+  modal(`<h2>${i?"Edit":"Add"} Item</h2>
+    <label>Name</label><input id="ifName" value="${esc(i?.name||"")}">
+    <label>Item code (optional)</label><input id="ifCode" value="${esc(i?.code||"")}" placeholder="e.g. B74">
+    <label>Unit</label>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      ${units.map(u=>`<button class="tab" onclick="$('ifUnit').value='${u}'">${u}</button>`).join("")}
+    </div>
+    <input id="ifUnit" value="${esc(i?.unit||"PCS")}" placeholder="or type custom unit">
+    <div style="height:16px"></div>
+    <button class="btn btn-amber btn-block" onclick="saveItem('${id||""}')">Save</button>`);
+}
+async function saveItem(id){
+  const name=$("ifName").value.trim().toUpperCase(), unit=($("ifUnit").value.trim()||"PCS").toUpperCase(),
+        code=$("ifCode").value.trim().toUpperCase()||null;
+  if(!name){toast("Enter name");return;}
+  let error;
+  if(id) ({error}=await sb.from("items").update({name,unit,code}).eq("id",id));
+  else ({error}=await sb.from("items").insert({name,unit,code,created_by:me.id}));
+  if(error){toast(error.message.includes("duplicate")?"Item already exists":error.message);return;}
+  const {data}=await sb.from("items").select("*").order("name");items=data||[];
+  closeModal();toast("Saved");renderItems();
+}
+async function delItem(id){
+  const i=items.find(x=>x.id===id);
+  if(!confirm(`Delete "${i.name}"?`))return;
+  const {error}=await sb.from("items").delete().eq("id",id);
+  if(error){toast("Cannot delete — item used in orders");return;}
+  items=items.filter(x=>x.id!==id);drawItems();toast("Deleted");
+}
+
+/* ================= TEAM (owner only) ================= */
+const POWER_DEFS=[
+  ["orders_add","Add / edit orders"],
+  ["orders_pack","Pack orders (view + mark packed)"],
+  ["customers_manage","Manage customers"],
+  ["tasks_manage","Create / assign tasks"],
+  ["grn_add","Enter goods received"],
+  ["payments_add","Collect payments"],
+  ["returns_add","Add returns"],
+  ["returns_manage","Verify returns / godown damage"],
+];
+function renderTeam(){
+  $("hdrTitle").textContent="Team";
+  if(!isOwner()){app.innerHTML=`<div class="empty">Admin only</div>`;return;}
+  app.innerHTML=`<div class="page">
+    <div class="sub" style="margin-bottom:12px">Add new logins in Supabase → Authentication → Add User. They appear here automatically. Owner/Manager have all powers by default.</div>
+    ${profiles.map(p=>`<div class="card">
+      <div class="row"><span class="title">${esc(p.name)||"(no name)"}</span><div class="sp"></div>
+        <span class="chip ${p.role==="owner"?"ch-purple":p.role==="manager"?"ch-blue":"ch-gray"}">${p.role.toUpperCase()}</span>
+        <span class="chip ${p.active?"ch-green":"ch-red"}" style="cursor:pointer" onclick="toggleActive('${p.id}')">${p.active?"ACTIVE":"OFF"}</span>
+      </div>
+      <label>Telegram ID (for notifications)</label>
+      <div class="row">
+        <input id="tg_${p.id}" value="${esc(p.telegram_chat_id||"")}" placeholder="numeric ID from @userinfobot" inputmode="numeric" style="flex:1">
+        <button class="btn btn-ghost btn-sm" onclick="saveTg('${p.id}')">Save</button>
+      </div>
+      ${p.id!==me.id?`
+      <label>Role</label>
+      <select onchange="setRole('${p.id}',this.value)">
+        ${["staff","manager","owner"].map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${r}</option>`).join("")}
+      </select>`:""}
+      ${p.role==="staff"?`<label>Module powers</label>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        ${POWER_DEFS.map(([k,lbl])=>`<button class="tab ${p.powers?.[k]?"on":""}"
+          onclick="togglePower('${p.id}','${k}')">${lbl}</button>`).join("")}
+      </div>`:""}
+    </div>`).join("")}</div>`;
+}
+async function saveTg(id){
+  const v=$("tg_"+id).value.trim();
+  const {error}=await sb.from("profiles").update({telegram_chat_id:v||null}).eq("id",id);
+  if(error){toast(error.message);return;}
+  await refreshProfiles();toast(v?"Telegram linked":"Telegram unlinked");
+}
+async function setRole(id,role){
+  await sb.from("profiles").update({role}).eq("id",id);
+  await refreshProfiles();toast("Role updated");renderTeam();
+}
+async function togglePower(id,key){
+  const p=profiles.find(x=>x.id===id);
+  const powers={...(p.powers||{}),[key]:!p.powers?.[key]};
+  await sb.from("profiles").update({powers}).eq("id",id);
+  await refreshProfiles();renderTeam();
+}
+async function toggleActive(id){
+  const p=profiles.find(x=>x.id===id);
+  if(p.id===me.id){toast("Cannot deactivate yourself");return;}
+  await sb.from("profiles").update({active:!p.active}).eq("id",id);
+  await refreshProfiles();renderTeam();
+}
+async function refreshProfiles(){const {data}=await sb.from("profiles").select("*").order("name");profiles=data||[];}
+
+/* ================= TASKS (Phase 1B) ================= */
+let tasksTab="MY";
+const PRIO_CH={LOW:"ch-gray",NORMAL:"ch-blue",HIGH:"ch-amber",URGENT:"ch-red"};
+const isOverdue=t=>t.status==="OPEN"&&t.due_at&&new Date(t.due_at)<new Date();
+
+async function renderTasks(){
+  $("hdrTitle").textContent="Tasks";
+  const canManage=hasPower("tasks_manage");
+  const tabs=[["MY","My Tasks"]];
+  if(canManage) tabs.push(["ALL","Board"],["RECUR","Recurring"]);
+  tabs.push(["DONE","Done"]);
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:10px">
+      <div class="tabs" style="margin:0">
+        ${tabs.map(([k,l])=>`<button class="tab ${tasksTab===k?"on":""}"
+          onclick="tasksTab='${k}';renderTasks()">${l}</button>`).join("")}
+      </div><div class="sp"></div>
+      ${canManage?`<button class="btn btn-green btn-sm" onclick="${tasksTab==="RECUR"?"tplForm()":"taskForm()"}">＋ New</button>`:""}
+    </div>
+    <div id="tkList"><div class="spin"></div></div></div>`;
+  if(tasksTab==="RECUR"){renderTemplates();return;}
+
+  let q=sb.from("tasks").select("*, orders(order_no)");
+  if(tasksTab==="MY") q=q.eq("assignee",me.id).eq("status","OPEN");
+  if(tasksTab==="ALL") q=q.eq("status","OPEN");
+  if(tasksTab==="DONE") q=q.eq("status","DONE").order("done_at",{ascending:false}).limit(60);
+  const {data:tks,error}=await q;
+  if(error){$("tkList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  let list=tks||[];
+  if(tasksTab!=="DONE") list.sort((a,b)=>(isOverdue(b)-isOverdue(a))||
+    (["URGENT","HIGH","NORMAL","LOW"].indexOf(a.priority)-["URGENT","HIGH","NORMAL","LOW"].indexOf(b.priority)));
+
+  if(tasksTab==="ALL"){
+    // board grouped by person
+    const groups={};
+    list.forEach(t=>{const k=t.assignee||"none";(groups[k]=groups[k]||[]).push(t);});
+    $("tkList").innerHTML=Object.keys(groups).map(k=>`
+      <div class="sub" style="font-weight:800;margin:14px 0 8px;font-size:13px;color:var(--purple)">
+        ${k==="none"?"Unassigned":esc(pname(k))} — ${groups[k].length} open
+        ${groups[k].some(isOverdue)?`<span class="chip ch-red" style="margin-left:6px">${groups[k].filter(isOverdue).length} OVERDUE</span>`:""}
+      </div>${groups[k].map(taskCard).join("")}`).join("")||`<div class="empty">No open tasks</div>`;
+  } else {
+    $("tkList").innerHTML=list.map(taskCard).join("")||`<div class="empty">${tasksTab==="MY"?"No tasks for you":"Nothing here"}</div>`;
+  }
+}
+function taskCard(t){
+  return `<div class="card tap" onclick="openTask('${t.id}')">
+    <div class="row"><span class="title" style="font-size:14px">${esc(t.title)}</span><div class="sp"></div>
+      <span class="chip ${PRIO_CH[t.priority]}">${t.priority}</span>
+      ${isOverdue(t)?`<span class="chip ch-red">OVERDUE</span>`:""}
+      ${t.status==="DONE"?`<span class="chip ch-green">DONE ✓</span>`:""}
+    </div>
+    <div class="sub">${t.assignee?esc(pname(t.assignee)):"Unassigned"}
+      ${t.due_at?" · due "+fmtDT(t.due_at):""}
+      ${t.orders?` · <b style="color:var(--blue)">Order #${t.orders.order_no}</b>`:""}
+      ${t.template_id?" · recurring":""}${t.proof_photo?" · photo":""}
+    </div></div>`;
+}
+
+async function taskForm(){
+  const {data:openOrders}=await sb.from("orders").select("id,order_no,customers(name)")
+    .in("status",["PENDING","PACKED"]).order("order_no",{ascending:false}).limit(40);
+  modal(`<h2>New Task</h2>
+    <label>Title</label><input id="tTitle" placeholder="e.g. Clean rack B, count Amazza stock…">
+    <label>Details (optional)</label><textarea id="tDetails" rows="2"></textarea>
+    <label>Assign to</label>
+    <select id="tAssignee">${profiles.filter(p=>p.active).map(p=>
+      `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
+    <label>Priority</label>
+    <div class="row" id="tPrioRow" style="gap:6px">
+      ${["LOW","NORMAL","HIGH","URGENT"].map(p=>`<button class="tab ${p==="NORMAL"?"on":""}" data-p="${p}"
+        onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${p}</button>`).join("")}
+    </div>
+    <label>Due date & time (optional)</label><input id="tDue" type="datetime-local">
+    <label>Link to order (optional)</label>
+    <select id="tOrder"><option value="">— none —</option>
+      ${(openOrders||[]).map(o=>`<option value="${o.id}">#${o.order_no} · ${esc(o.customers?.name)}</option>`).join("")}</select>
+    <div style="height:16px"></div>
+    <button class="btn btn-green btn-block" onclick="saveTask()">Assign Task</button>`);
+}
+async function saveTask(){
+  if(lock())return;
+  try{
+  const title=$("tTitle").value.trim();
+  if(!title){toast("Enter a title");return;}
+  const prio=document.querySelector("#tPrioRow .on")?.dataset.p||"NORMAL";
+  const {error}=await sb.from("tasks").insert({
+    title, details:$("tDetails").value.trim(), assignee:$("tAssignee").value,
+    priority:prio, due_at:$("tDue").value?new Date($("tDue").value).toISOString():null,
+    order_id:$("tOrder").value||null, created_by:me.id});
+  if(error){toast(error.message);return;}
+  toast("Task assigned");closeModal();renderTasks();
+  }finally{unlock();}
+}
+
+async function openTask(id){
+  const [{data:t},{data:cms}]=await Promise.all([
+    sb.from("tasks").select("*, orders(order_no)").eq("id",id).single(),
+    sb.from("comments").select("*").eq("entity","task").eq("entity_id",id).order("created_at"),
+  ]);
+  if(!t){toast("Task not found");return;}
+  const mine=t.assignee===me.id;
+  const canManage=isAdmin()||t.created_by===me.id;
+  let photoUrl=null;
+  if(t.proof_photo){
+    const {data}=await sb.storage.from("photos").createSignedUrl(t.proof_photo,3600);
+    photoUrl=data?.signedUrl;
+  }
+  modal(`<div class="row"><h2>${esc(t.title)}</h2><div class="sp"></div>
+      <span class="chip ${PRIO_CH[t.priority]}">${t.priority}</span>
+      ${t.status==="DONE"?`<span class="chip ch-green">DONE</span>`:isOverdue(t)?`<span class="chip ch-red">OVERDUE</span>`:""}</div>
+    <div class="sub">${t.assignee?esc(pname(t.assignee)):"Unassigned"} · by ${esc(pname(t.created_by))}
+      ${t.due_at?" · due "+fmtDT(t.due_at):""}
+      ${t.orders?` · <span style="color:var(--blue);font-weight:700;cursor:pointer" onclick="openOrder('${t.order_id}')">Order #${t.orders.order_no} ›</span>`:""}</div>
+    ${t.details?`<div class="card" style="margin-top:10px;padding:10px 12px;font-size:13px">${esc(t.details)}</div>`:""}
+    ${photoUrl?`<label>Proof photo</label><img src="${photoUrl}" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+      ${(isOwner()||t.created_by===me.id)?`<button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="deletePhoto('tasks','proof_photo','${t.id}','${t.proof_photo}',openTask)">Delete photo</button>`:""}`:""}
+    ${t.status==="DONE"?`<div class="sub" style="margin-top:10px">✓ Done by ${esc(pname(t.done_by))} · ${fmtDT(t.done_at)}</div>`:""}
+    ${commentsHTML(cms,"task",t.id)}
+    <div style="height:16px"></div>
+    ${t.status==="OPEN"&&(mine||canManage)?`
+      <button class="btn btn-green btn-block" onclick="markDone('${t.id}',false)">✓ Mark Done</button>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost btn-block" onclick="markDone('${t.id}',true)">${icn("camera",16)}&nbsp; Done with photo proof</button>`:""}
+    ${t.status==="DONE"&&canManage?`<button class="btn btn-amber btn-block" onclick="reopenTask('${t.id}')">↩ Reopen</button>`:""}
+    ${canManage?`<div style="height:8px"></div>
+      <button class="btn btn-red btn-block" onclick="delTask('${t.id}')">Delete Task</button>`:""}
+    <input type="file" id="proofFile" accept="image/*" capture="environment" class="hide" onchange="proofPicked('${t.id}',this)">`);
+}
+async function markDone(id,withPhoto){
+  if(withPhoto){$("proofFile").click();return;}
+  await sb.from("tasks").update({status:"DONE",done_by:me.id,done_at:new Date().toISOString()}).eq("id",id);
+  toast("Task done ✓");closeModal();renderTasks();
+}
+async function proofPicked(id,input){
+  const file=input.files[0];if(!file)return;
+  toast("Compressing photo…");
+  try{
+    const blob=await compressImage(file);
+    const path=`tasks/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+    const {error}=await sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"});
+    if(error){toast("Upload failed: "+error.message);return;}
+    await sb.from("tasks").update({status:"DONE",done_by:me.id,done_at:new Date().toISOString(),proof_photo:path}).eq("id",id);
+    toast(`Done ✓ photo ${(blob.size/1024).toFixed(0)} KB`);closeModal();renderTasks();
+  }catch(e){toast("Photo error: "+e.message);}
+}
+async function reopenTask(id){
+  await sb.from("tasks").update({status:"OPEN",done_by:null,done_at:null}).eq("id",id);
+  toast("Reopened");closeModal();renderTasks();
+}
+async function delTask(id){
+  if(!confirm("Delete this task?"))return;
+  const {data:t}=await sb.from("tasks").select("proof_photo").eq("id",id).single();
+  if(t?.proof_photo) await sb.storage.from("photos").remove([t.proof_photo]).catch(()=>{});
+  await sb.from("tasks").delete().eq("id",id);
+  toast("Deleted");closeModal();renderTasks();
+}
+
+/* ---- recurring templates ---- */
+async function renderTemplates(){
+  const {data:tpls,error}=await sb.from("task_templates").select("*").order("next_due");
+  if(error){$("tkList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  $("tkList").innerHTML=`<div class="sub" style="margin-bottom:10px">Templates auto-create a task on their due date (checked whenever an admin opens the app) — like your ledger recurring entries.</div>`+
+    ((tpls||[]).map(t=>`<div class="card">
+      <div class="row"><span class="title" style="font-size:14px">${esc(t.title)}</span><div class="sp"></div>
+        <span class="chip ch-teal">${t.freq}</span>
+        <span class="chip ${t.active?"ch-green":"ch-red"}" style="cursor:pointer" onclick="toggleTpl('${t.id}',${!t.active})">${t.active?"ON":"OFF"}</span>
+        <button class="btn-sm" style="color:var(--red)" onclick="delTpl('${t.id}')">${icn("trash",15)}</button></div>
+      <div class="sub">${t.assignee?esc(pname(t.assignee)):"Unassigned"} · next: ${fmtD(t.next_due)} · ${t.priority}</div>
+    </div>`).join("")||`<div class="empty">No recurring tasks yet</div>`);
+}
+function tplForm(){
+  modal(`<h2>New Recurring Task</h2>
+    <label>Title</label><input id="rTitle" placeholder="e.g. Weekly godown cleaning">
+    <label>Details (optional)</label><textarea id="rDetails" rows="2"></textarea>
+    <label>Assign to</label>
+    <select id="rAssignee">${profiles.filter(p=>p.active).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
+    <label>Repeat</label>
+    <select id="rFreq"><option>DAILY</option><option selected>WEEKLY</option><option>MONTHLY</option></select>
+    <label>Priority</label>
+    <select id="rPrio"><option>LOW</option><option selected>NORMAL</option><option>HIGH</option><option>URGENT</option></select>
+    <label>First due date</label><input id="rNext" type="date" value="${new Date().toISOString().slice(0,10)}">
+    <div style="height:16px"></div>
+    <button class="btn btn-green btn-block" onclick="saveTpl()">Save Template</button>`);
+}
+async function saveTpl(){
+  const title=$("rTitle").value.trim();
+  if(!title){toast("Enter a title");return;}
+  const {error}=await sb.from("task_templates").insert({title,details:$("rDetails").value.trim(),
+    assignee:$("rAssignee").value,freq:$("rFreq").value,priority:$("rPrio").value,
+    next_due:$("rNext").value,created_by:me.id});
+  if(error){toast(error.message);return;}
+  toast("Template saved");closeModal();renderTasks();
+}
+async function toggleTpl(id,val){await sb.from("task_templates").update({active:val}).eq("id",id);renderTemplates();}
+async function delTpl(id){if(!confirm("Delete template? (existing tasks stay)"))return;
+  await sb.from("task_templates").update({active:false}).eq("id",id);
+  await sb.from("task_templates").delete().eq("id",id);renderTemplates();}
+
+async function spawnRecurring(){
+  try{
+    const today=new Date().toISOString().slice(0,10);
+    const {data:tpls}=await sb.from("task_templates").select("*").eq("active",true).lte("next_due",today);
+    for(const t of (tpls||[])){
+      await sb.from("tasks").insert({title:t.title,details:t.details,assignee:t.assignee,
+        priority:t.priority,due_at:t.next_due+"T18:00:00+05:30",template_id:t.id,created_by:me.id});
+      const nd=new Date(t.next_due+"T00:00");
+      const step=()=>{if(t.freq==="DAILY")nd.setDate(nd.getDate()+1);
+        else if(t.freq==="WEEKLY")nd.setDate(nd.getDate()+7);else nd.setMonth(nd.getMonth()+1);};
+      do{step();}while(nd<=new Date());
+      await sb.from("task_templates").update({next_due:nd.toISOString().slice(0,10)}).eq("id",t.id);
+    }
+  }catch(e){}
+}
+
+/* ================= GOODS RECEIVED (Phase 2) ================= */
+let grnTab="PENDING", grnLines=[];
+async function renderGRN(){
+  $("hdrTitle").textContent="Goods Received";
+  const hadFocus=document.activeElement&&document.activeElement.id==="grnSearch";
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:10px">
+      <div class="tabs" style="margin:0">
+        ${[["PENDING","Pending Zoho"],["DONE","Entered ✓"]].map(([k,l])=>`<button class="tab ${grnTab===k?"on":""}"
+          onclick="grnTab='${k}';renderGRN()">${l}</button>`).join("")}
+      </div><div class="sp"></div>
+      ${hasPower("grn_add")?`<button class="btn btn-blue btn-sm" onclick="grnForm()">＋ New GRN</button>`:""}
+    </div>
+    <div class="searchbar"><input id="grnSearch" type="search" autocomplete="off" placeholder="${isOwner()?"Search supplier, item, GRN #, note…":"Search item, GRN #, note…"}" value="${esc(grnSearch)}" oninput="grnSearch=this.value;grnSearchInput()"></div>
+    <div id="grnList"><div class="spin"></div></div></div>`;
+  // v23: keep typing focus if a realtime refresh rebuilt the page mid-search
+  if(hadFocus){const s=$("grnSearch");s.focus();s.setSelectionRange(s.value.length,s.value.length);}
+  grnFull=false;
+  const {data:grns,error}=await sb.from("grns").select("*, grn_items(*)")
+    .eq("zoho_entered",grnTab==="DONE").order("created_at",{ascending:false}).limit(GRN_LIM);
+  if(error){$("grnList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  grnCache=await grnWithSup(grns||[]);
+  if(grnSearch.trim()) await grnLoadAll();
+  drawGRNs();
+}
+/* v23: GRN search */
+const GRN_LIM=80;
+let grnSearch="", grnCache=[], grnFull=false, grnTimer=null;
+function grnSearchInput(){ clearTimeout(grnTimer); grnTimer=setTimeout(async()=>{ await grnLoadAll(); drawGRNs(); },180); }
+async function grnLoadAll(){
+  // first 80 load fast; once a search is typed, pull the full history of this tab so old GRNs are findable
+  if(grnFull || grnCache.length<GRN_LIM) return;
+  const tab=grnTab;
+  const data=await fetchAll(()=>sb.from("grns").select("*, grn_items(*)")
+    .eq("zoho_entered",tab==="DONE").order("created_at",{ascending:false}).order("id"));
+  if(data && tab===grnTab){ grnCache=await grnWithSup(data); grnFull=true; }
+}
+/* v31: the server sends at most 1,000 rows per request, so read long lists page by page */
+async function fetchAll(makeQuery,max=20000){
+  const out=[];
+  for(let from=0;from<max;from+=1000){
+    const {data,error}=await makeQuery().range(from,from+999);
+    if(error)return out.length?out:null;
+    out.push(...(data||[]));
+    if(!data||data.length<1000)break;
+  }
+  return out;
+}
+/* v31: supplier names live in a private table that only the owner can read */
+async function grnWithSup(list){
+  if(!isOwner()||!list.length)return list;
+  const rows=list.length<=100
+    ?(await sb.from("grn_private").select("grn_id,supplier").in("grn_id",list.map(g=>g.id))).data
+    :await fetchAll(()=>sb.from("grn_private").select("grn_id,supplier").order("grn_id"));
+  const m=new Map((rows||[]).map(r=>[r.grn_id,r.supplier]));
+  list.forEach(g=>{if(m.has(g.id))g.supplier=m.get(g.id);});
+  return list;
+}
+async function saveGrnSup(id){
+  const v=$("gSupEdit").value.trim();
+  const {error}=await sb.from("grn_private").upsert({grn_id:id,supplier:v});
+  if(error){toast(error.message);return;}
+  const g=grnCache.find(x=>x.id===id);if(g)g.supplier=v;
+  toast("Supplier saved ✓");drawGRNs();
+}
+function grnHay(g){
+  const codes=g.grn_items.map(l=>(items.find(i=>i.id===l.item_id)||{}).code||"");
+  return ["#"+g.grn_no, String(g.grn_no), g.supplier||"", g.note||"", pname(g.created_by)||"", fmtD(g.grn_date),
+    ...g.grn_items.map(l=>l.item_name||""), ...codes].join(" \u0001 ").toLowerCase();
+}
+function grnMark(text,words){
+  // escaped text with search words highlighted
+  if(!words.length) return esc(text);
+  const re=new RegExp("("+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+  return String(text).split(re).map((p,i)=>i%2?`<mark style="background:var(--amber-s,#fde68a);color:inherit;border-radius:3px;padding:0 1px">${esc(p)}</mark>`:esc(p)).join("");
+}
+function drawGRNs(){
+  if(!$("grnList"))return;
+  const q=grnSearch.trim().toLowerCase();
+  const exactNo=/^#\s*\d+$/.test(q)?parseInt(q.replace(/\D/g,"")):null; // "#45" = exactly GRN 45
+  const words=q?q.replace(/^#/,"").split(/\s+/).filter(Boolean):[];
+  const list=exactNo!==null?grnCache.filter(g=>g.grn_no===exactNo)
+    :words.length?grnCache.filter(g=>{const h=grnHay(g);return words.every(w=>h.includes(w));}):grnCache;
+  let html=list.map(g=>{
+    // when searching, show the item lines that matched so you can see why it came up
+    const hitLines=words.length?g.grn_items.filter(l=>{
+      const t=((l.item_name||"")+" "+((items.find(i=>i.id===l.item_id)||{}).code||"")).toLowerCase();
+      return words.some(w=>t.includes(w));}):[];
+    return `
+    <div class="card tap" onclick="openGRN('${g.id}')">
+      <div class="row"><span class="title">GRN #${g.grn_no} · ${fmtD(g.grn_date)}</span><div class="sp"></div>
+        ${g.verified?`<span class="chip ch-blue">VERIFIED</span>`:`<span class="chip ch-amber">UNVERIFIED</span>`}
+        ${g.zoho_entered?`<span class="chip ch-green">ZOHO ✓</span>`:`<span class="chip ch-red">NOT IN ZOHO</span>`}
+      </div>
+      <div class="sub">${g.cartons} carton${g.cartons!==1?"s":""} · ${g.grn_items.length} item line${g.grn_items.length!==1?"s":""}
+        ${g.supplier?" · from "+grnMark(g.supplier,words):""} · by ${grnMark(pname(g.created_by)||"",words)}</div>
+      ${hitLines.length?`<div class="sub" style="margin-top:4px">${hitLines.slice(0,4).map(l=>`${grnMark(l.item_name,words)} ×${l.qty}`).join(" · ")}${hitLines.length>4?` · +${hitLines.length-4} more`:""}</div>`:""}
+      ${words.length&&g.note&&words.some(w=>g.note.toLowerCase().includes(w))?`<div class="sub" style="margin-top:4px">📝 ${grnMark(g.note,words)}</div>`:""}
+    </div>`;}).join("");
+  if(!html) html = words.length
+    ? `<div class="empty">No GRN matches “${esc(grnSearch.trim())}” in ${grnTab==="DONE"?"Entered ✓":"Pending Zoho"}.<br>Try the other tab.</div>`
+    : `<div class="empty">No entries here</div>`;
+  else if(words.length) html=`<div class="sub" style="margin:0 2px 8px">${list.length} match${list.length!==1?"es":""}</div>`+html;
+  $("grnList").innerHTML=html;
+}
+function grnForm(){
+  grnLines=[];
+  modal(`<h2>New Goods Received</h2>
+    <label>Date</label><input id="gDate" type="date" value="${new Date().toISOString().slice(0,10)}">
+    <label>Number of cartons</label><input id="gCartons" type="number" min="0" inputmode="numeric" placeholder="e.g. 12">
+    ${isOwner()?`<label>Supplier (only you can see this)</label><input id="gSupplier" placeholder="Supplier name">`:""}
+    <label>Items</label>
+    <input id="gItem" placeholder="Search item to add…" oninput="pickGrnItem()">
+    <div class="pick hide" id="grnItemPick"></div>
+    <div id="gLines" style="margin-top:8px"></div>
+    <label>Note (optional)</label><textarea id="gNote" rows="2"></textarea>
+    <div style="height:16px"></div>
+    <button class="btn btn-blue btn-block" onclick="saveGRN()">Save GRN</button>`);
+  drawGrnLines();
+}
+function pickGrnItem(){
+  const q=$("gItem").value.toLowerCase();const box=$("grnItemPick");
+  if(q.length<1){box.classList.add("hide");return;}
+  const m=items.filter(i=>i.name.toLowerCase().includes(q)).slice(0,25);
+  box.innerHTML=m.map(i=>{const added=grnLines.some(l=>l.item_id===i.id);
+    return `<div onclick="addGrnLine('${i.id}')" style="${added?"background:var(--green-s)":""}">${added?`<b style="color:var(--green)">✓</b> `:""}${esc(i.name)} <span style="color:var(--muted)">· ${esc(i.unit)}</span> ${i.code?`<span class="icode">${esc(i.code)}</span>`:""}</div>`;}).join("")||`<div>No match</div>`;
+  box.classList.remove("hide");
+}
+function addGrnLine(itemId){
+  const idx=grnLines.findIndex(l=>l.item_id===itemId);
+  if(idx>=0){grnLines.splice(idx,1);}
+  else{const i=items.find(x=>x.id===itemId);
+    grnLines.push({item_id:i.id,item_name:i.name,unit:i.unit,qty:1});}
+  pickGrnItem();drawGrnLines();
+}
+function drawGrnLines(){
+  $("gLines").innerHTML=grnLines.map((l,i)=>`<div class="itemline">
+    <span class="nm">${esc(l.item_name)} <span class="u">(${esc(l.unit)})</span></span>
+    <input class="qtybox" type="number" min="0.01" step="any" value="${l.qty}" onchange="grnLines[${i}].qty=parseFloat(this.value)||1">
+    <button class="btn-sm" style="color:var(--red);font-size:17px" onclick="grnLines.splice(${i},1);drawGrnLines();pickGrnItem()">✕</button>
+  </div>`).join("")||`<div class="sub" style="padding:6px 0">No items yet</div>`;
+}
+async function saveGRN(){
+  if(lock())return;
+  try{
+  const cartons=parseInt($("gCartons").value)||0;
+  if(!grnLines.length){toast("Add at least one item");return;}
+  if(grnLines.some(l=>!(l.qty>0))){toast("Check quantities");return;}
+  const {data:g,error}=await sb.from("grns").insert({grn_date:$("gDate").value,cartons,
+    note:$("gNote").value.trim(),created_by:me.id}).select().single();
+  if(error){toast(error.message);return;}
+  await sb.from("grn_items").insert(grnLines.map(l=>({grn_id:g.id,item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty})));
+  const sup=$("gSupplier")?.value.trim();
+  let supErr=null;
+  if(sup)supErr=(await sb.from("grn_private").upsert({grn_id:g.id,supplier:sup})).error;
+  toast(supErr?"GRN #"+g.grn_no+" saved, but the supplier name was not. Open the GRN and add it.":"GRN #"+g.grn_no+" saved — sent to admin");closeModal();renderGRN();
+  }finally{unlock();}
+}
+async function openGRN(id){
+  const {data:g}=await sb.from("grns").select("*, grn_items(*)").eq("id",id).single();
+  if(!g){toast("Not found");return;}
+  await grnWithSup([g]);
+  modal(`<div class="row"><h2>GRN #${g.grn_no}</h2><div class="sp"></div>
+      ${g.verified?`<span class="chip ch-blue">VERIFIED</span>`:`<span class="chip ch-amber">UNVERIFIED</span>`}
+      ${g.zoho_entered?`<span class="chip ch-green">ZOHO ✓</span>`:`<span class="chip ch-red">NOT IN ZOHO</span>`}</div>
+    <div class="sub">${fmtD(g.grn_date)} · ${g.cartons} cartons · by ${esc(pname(g.created_by))}</div>
+    ${isOwner()?`<label>Supplier (only you can see this)</label><div class="row"><input id="gSupEdit" value="${esc(g.supplier||"")}" placeholder="Supplier name" style="flex:1">
+      <button class="btn btn-ghost btn-sm" onclick="saveGrnSup('${g.id}')">Save</button></div>`:""}
+    ${g.note?`<div class="card" style="margin-top:10px;padding:10px 12px;font-size:13px">${esc(g.note)}</div>`:""}
+    <label>Items received</label>
+    <div>${g.grn_items.map(l=>`<div class="itemline">
+      <span class="nm">${esc(l.item_name)} <span class="u">(${esc(l.unit)})</span></span>
+      <span class="chip ch-blue">×${l.qty}</span></div>`).join("")}</div>
+    ${g.verified?`<div class="sub" style="margin-top:8px">✓ Verified by ${esc(pname(g.verified_by))} · ${fmtDT(g.verified_at)}</div>`:""}
+    ${g.zoho_entered?`<div class="sub">✓ Zoho entry by ${esc(pname(g.zoho_by))} · ${fmtDT(g.zoho_at)}</div>`:""}
+    <div style="height:16px"></div>
+    ${isOwner()&&!g.verified?`<button class="btn btn-blue btn-block" onclick="verifyGRN('${g.id}')">✓ Mark Verified</button><div style="height:8px"></div>`:""}
+    ${isOwner()&&!g.zoho_entered?`<button class="btn btn-green btn-block" onclick="zohoGRN('${g.id}')">✓ Entered in Zoho</button>`:""}
+    ${isOwner()?`<div style="height:8px"></div><button class="btn btn-red btn-block" onclick="delGRN('${g.id}')">Delete GRN</button>`:""}`);
+}
+async function verifyGRN(id){
+  await sb.from("grns").update({verified:true,verified_by:me.id,verified_at:new Date().toISOString()}).eq("id",id);
+  toast("Verified ✓");openGRN(id);
+}
+async function zohoGRN(id){
+  await sb.from("grns").update({zoho_entered:true,zoho_by:me.id,zoho_at:new Date().toISOString()}).eq("id",id);
+  toast("Marked entered in Zoho ✓");closeModal();renderGRN();
+}
+async function delGRN(id){
+  if(!confirm("Delete this GRN?"))return;
+  await sb.from("grns").delete().eq("id",id);toast("Deleted");closeModal();renderGRN();
+}
+
+/* ================= PAYMENTS (Phase 2) ================= */
+let payTab="PENDING";
+async function renderPayments(){
+  $("hdrTitle").textContent="Payments";
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:10px">
+      <div class="tabs" style="margin:0">
+        ${[["PENDING","Pending Entry"],["DONE","Entered ✓"]].map(([k,l])=>`<button class="tab ${payTab===k?"on":""}"
+          onclick="payTab='${k}';renderPayments()">${l}</button>`).join("")}
+      </div><div class="sp"></div>
+      ${hasPower("payments_add")?`<button class="btn btn-green btn-sm" onclick="payForm()">＋ Collect</button>`:""}
+    </div>
+    <div class="searchbar"><input id="paySearch" placeholder="Search party name…" value="${esc(paySearch)}" oninput="paySearch=this.value;drawPays()"></div>
+    <div id="payList"><div class="spin"></div></div></div>`;
+  const {data:pays,error}=await sb.from("payments").select("*, customers(name)")
+    .eq("zoho_entered",payTab==="DONE").order("created_at",{ascending:false}).limit(200);
+  if(error){$("payList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  payCache=pays||[];drawPays();
+}
+let paySearch="", payCache=[];
+function drawPays(){
+  if(!$("payList"))return;
+  const s=paySearch.trim().toLowerCase();
+  const pays=s?payCache.filter(p=>(p.customers?.name||"").toLowerCase().includes(s)):payCache;
+  const MODE_CH={CASH:"ch-green",ONLINE:"ch-blue",CHEQUE:"ch-purple"};
+  $("payList").innerHTML=pays.map(p=>`
+    <div class="card tap" onclick="openPay('${p.id}')">
+      <div class="row"><span class="title">₹${Number(p.amount).toLocaleString("en-IN")} · ${esc(p.customers?.name)}</span><div class="sp"></div>
+        <span class="chip ${MODE_CH[p.mode]}">${p.mode}</span>
+        ${p.zoho_entered?`<span class="chip ch-green">ZOHO ✓</span>`:`<span class="chip ch-amber">PENDING</span>`}
+      </div>
+      <div class="sub">${fmtDT(p.created_at)} · by ${esc(pname(p.created_by))}${p.photo?" · photo":""}</div>
+    </div>`).join("")||`<div class="empty">No payments here</div>`;
+}
+let payPhotoBlob=null;
+function payForm(){
+  payPhotoBlob=null;
+  modal(`<h2>Payment Collected</h2>
+    <label>Customer</label>
+    <input id="pCust" placeholder="Search customer…" oninput="pickPayCust()">
+    <input type="hidden" id="pCustId">
+    <div class="pick hide" id="payCustPick"></div>
+    <label>Amount (₹)</label><input id="pAmt" type="number" min="1" inputmode="decimal" placeholder="0">
+    <label>Mode</label>
+    <div class="row" id="pModeRow" style="gap:6px">
+      ${["CASH","ONLINE","CHEQUE"].map((m,i)=>`<button class="tab ${i===0?"on":""}" data-m="${m}"
+        onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${m}</button>`).join("")}
+    </div>
+    <label>Photo (optional — e.g. cheque)</label>
+    <button class="btn btn-ghost btn-sm" onclick="$('pFile').click()" id="pPhotoBtn">${icn("camera",15)}&nbsp; Add photo</button>
+    <input type="file" id="pFile" accept="image/*" capture="environment" class="hide" onchange="payPhotoPicked(this)">
+    <label>Note (optional)</label><textarea id="pNote" rows="2"></textarea>
+    <div style="height:16px"></div>
+    <button class="btn btn-green btn-block" onclick="savePay()">Save — send to admin</button>`);
+}
+function pickPayCust(){
+  const q=$("pCust").value.toLowerCase();$("pCustId").value="";
+  const box=$("payCustPick");
+  if(q.length<1){box.classList.add("hide");return;}
+  const m=customers.filter(c=>c.name.toLowerCase().includes(q)).slice(0,25);
+  box.innerHTML=m.map(c=>`<div onclick="selPayCust('${c.id}')">${esc(c.name)}</div>`).join("")||`<div>No match</div>`;
+  box.classList.remove("hide");
+}
+function selPayCust(id){const c=customers.find(x=>x.id===id);$("pCust").value=c.name;$("pCustId").value=id;$("payCustPick").classList.add("hide");}
+async function payPhotoPicked(input){
+  const file=input.files[0];if(!file)return;
+  toast("Compressing photo…");
+  try{payPhotoBlob=await compressImage(file);
+    $("pPhotoBtn").textContent=`Photo ready · ${(payPhotoBlob.size/1024).toFixed(0)} KB`;
+  }catch(e){toast("Photo error");}
+}
+async function savePay(){
+  if(lock())return;
+  try{
+  const custId=$("pCustId").value, amt=parseFloat($("pAmt").value);
+  if(!custId){toast("Select a customer");return;}
+  if(!(amt>0)){toast("Enter amount");return;}
+  const mode=document.querySelector("#pModeRow .on")?.dataset.m||"CASH";
+  let photoPath=null;
+  if(payPhotoBlob){
+    photoPath=`payments/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+    const {error:upErr}=await sb.storage.from("photos").upload(photoPath,payPhotoBlob,{contentType:"image/jpeg"});
+    if(upErr){toast("Photo upload failed: "+upErr.message);return;}
+  }
+  const {error}=await sb.from("payments").insert({customer_id:custId,amount:amt,mode,
+    photo:photoPath,note:$("pNote").value.trim(),created_by:me.id});
+  if(error){toast(error.message);return;}
+  toast("Payment saved — sent to admin");closeModal();renderPayments();
+  }finally{unlock();}
+}
+async function openPay(id){
+  const {data:p}=await sb.from("payments").select("*, customers(name)").eq("id",id).single();
+  if(!p){toast("Not found");return;}
+  let photoUrl=null;
+  if(p.photo){const {data}=await sb.storage.from("photos").createSignedUrl(p.photo,3600);photoUrl=data?.signedUrl;}
+  modal(`<div class="row"><h2>₹${Number(p.amount).toLocaleString("en-IN")}</h2><div class="sp"></div>
+      <span class="chip ch-purple">${p.mode}</span>
+      ${p.zoho_entered?`<span class="chip ch-green">ZOHO ✓</span>`:`<span class="chip ch-amber">PENDING ENTRY</span>`}</div>
+    <div class="sub">${esc(p.customers.name)} · ${fmtDT(p.created_at)} · collected by ${esc(pname(p.created_by))}</div>
+    ${p.note?`<div class="card" style="margin-top:10px;padding:10px 12px;font-size:13px">${esc(p.note)}</div>`:""}
+    ${photoUrl?`<label>Photo</label><img src="${photoUrl}" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+      ${isAdmin()?`<button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="deletePhoto('payments','photo','${p.id}','${p.photo}',openPay)">Delete photo</button>`:""}`:""}
+    ${p.zoho_entered?`<div class="sub" style="margin-top:8px">✓ Entered in Zoho Books by ${esc(pname(p.zoho_by))} · ${fmtDT(p.zoho_at)}</div>`:""}
+    <div style="height:16px"></div>
+    ${isAdmin()&&!p.zoho_entered?`<button class="btn btn-green btn-block" onclick="zohoPay('${p.id}')">✓ Entered in Zoho Books</button>`:""}
+    ${isOwner()?`<div style="height:8px"></div><button class="btn btn-red btn-block" onclick="delPay('${p.id}')">Delete</button>`:""}`);
+}
+async function zohoPay(id){
+  await sb.from("payments").update({zoho_entered:true,zoho_by:me.id,zoho_at:new Date().toISOString()}).eq("id",id);
+  toast("Entered in Zoho ✓");closeModal();renderPayments();
+}
+async function delPay(id){
+  if(!confirm("Delete this payment record?"))return;
+  const {data:p}=await sb.from("payments").select("photo").eq("id",id).single();
+  if(p?.photo) await sb.storage.from("photos").remove([p.photo]).catch(()=>{});
+  await sb.from("payments").delete().eq("id",id);
+  toast("Deleted");closeModal();renderPayments();
+}
+
+/* ================= RETURNS / DAMAGE (Phase 3A) ================= */
+let retTab="UNVERIFIED", retLines=[], retPhotoBlob=null;
+async function renderReturns(){
+  $("hdrTitle").textContent="Returns / Damage";
+  const canAdd=hasPower("returns_add")||hasPower("returns_manage");
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div class="tabs" style="margin:0">
+        ${[["UNVERIFIED","Unverified"],["VERIFIED","Verified"],["CLOSED","Closed"]].map(([k,l])=>`<button class="tab ${retTab===k?"on":""}"
+          onclick="retTab='${k}';renderReturns()">${l}</button>`).join("")}
+      </div><div class="sp"></div>
+      ${canAdd?`<button class="btn btn-red btn-sm" onclick="retForm('RETURN')">＋ Return</button>`:""}
+      ${hasPower("returns_manage")?`<button class="btn btn-ghost btn-sm" onclick="retForm('GODOWN_DAMAGE')">＋ Godown damage</button>`:""}
+    </div>
+    <div id="retList"><div class="spin"></div></div></div>`;
+  const {data:rets,error}=await sb.from("returns").select("*, customers(name), return_items(*)")
+    .eq("status",retTab).order("created_at",{ascending:false}).limit(80);
+  if(error){$("retList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  $("retList").innerHTML=(rets||[]).map(r=>{
+    const bad=r.return_items.reduce((s,l)=>s+Number(l.qty_bad||0),0);
+    const good=r.return_items.reduce((s,l)=>s+Number(l.qty_good||0),0);
+    return `<div class="card tap" onclick="openReturn('${r.id}')">
+      <div class="row"><span class="title">#${r.ret_no} · ${r.kind==="GODOWN_DAMAGE"?"Godown damage":esc(r.customers?.name||"")}</span><div class="sp"></div>
+        ${r.kind==="GODOWN_DAMAGE"?`<span class="chip ch-purple">GODOWN</span>`:""}
+        ${r.status==="UNVERIFIED"?`<span class="chip ch-amber">UNVERIFIED</span>`:
+          r.status==="VERIFIED"?`<span class="chip ch-blue">VERIFIED</span>`:`<span class="chip ch-green">CLOSED</span>`}
+      </div>
+      <div class="sub">${r.return_items.length} item line${r.return_items.length!==1?"s":""}
+        ${r.status!=="UNVERIFIED"?` · <b style="color:var(--green)">good ${good}</b> / <b style="color:var(--red)">bad ${bad}</b>`:""}
+        ${r.assigned_to&&r.status==="UNVERIFIED"?` · verifier: ${esc(pname(r.assigned_to))}`:""}
+        · by ${esc(pname(r.created_by))} · ${fmtDT(r.created_at)}${r.photo?" · photo":""}</div>
+    </div>`;}).join("")||`<div class="empty">No ${retTab.toLowerCase()} entries</div>`;
+}
+function retForm(kind){
+  retLines=[];retPhotoBlob=null;
+  modal(`<h2>${kind==="RETURN"?"New Return":"Godown Damage"}</h2>
+    ${kind==="RETURN"?`
+    <label>Customer (returned from)</label>
+    <input id="rCust" placeholder="Search customer…" oninput="pickRetCust()">
+    <input type="hidden" id="rCustId">
+    <div class="pick hide" id="retCustPick"></div>`:`
+    <div class="sub" style="margin-top:8px">Items damaged inside the godown (not returned by a customer). Saved directly as verified — all quantities counted as bad condition.</div>`}
+    <label>Items</label>
+    <input id="rItem" placeholder="Search item to add…" oninput="pickRetItem()">
+    <div class="pick hide" id="retItemPick"></div>
+    <div id="rLines" style="margin-top:8px"></div>
+    ${kind==="GODOWN_DAMAGE"?`<label>Photo (optional)</label>
+    <button class="btn btn-ghost btn-sm" id="rPhotoBtn" onclick="$('rFile').click()">${icn("camera",15)}&nbsp; Add photo</button>
+    <input type="file" id="rFile" accept="image/*" capture="environment" class="hide" onchange="retPhotoPicked(this)">`:""}
+    <label>Note (optional)</label><textarea id="rNote" rows="2"></textarea>
+    <div style="height:16px"></div>
+    <button class="btn btn-red btn-block" onclick="saveReturn('${kind}')">Save</button>`);
+  drawRetLines();
+}
+function pickRetCust(){
+  const q=$("rCust").value.toLowerCase();$("rCustId").value="";
+  const box=$("retCustPick");
+  if(q.length<1){box.classList.add("hide");return;}
+  const m=customers.filter(c=>c.name.toLowerCase().includes(q)).slice(0,25);
+  box.innerHTML=m.map(c=>`<div onclick="selRetCust('${c.id}')">${esc(c.name)}</div>`).join("")||`<div>No match</div>`;
+  box.classList.remove("hide");
+}
+function selRetCust(id){const c=customers.find(x=>x.id===id);$("rCust").value=c.name;$("rCustId").value=id;$("retCustPick").classList.add("hide");}
+function pickRetItem(){
+  const q=$("rItem").value.toLowerCase();const box=$("retItemPick");
+  if(q.length<1){box.classList.add("hide");return;}
+  const m=items.filter(i=>i.name.toLowerCase().includes(q)).slice(0,25);
+  box.innerHTML=m.map(i=>`<div onclick="addRetLine('${i.id}')">${esc(i.name)} <span style="color:var(--muted)">· ${esc(i.unit)}</span></div>`).join("")||`<div>No match</div>`;
+  box.classList.remove("hide");
+}
+function addRetLine(itemId){
+  const i=items.find(x=>x.id===itemId);
+  if(!retLines.some(l=>l.item_id===itemId))
+    retLines.push({item_id:i.id,item_name:i.name,unit:i.unit,qty:1});
+  $("rItem").value="";$("retItemPick").classList.add("hide");drawRetLines();
+}
+function drawRetLines(){
+  $("rLines").innerHTML=retLines.map((l,i)=>`<div class="itemline">
+    <span class="nm">${esc(l.item_name)} <span class="u">(${esc(l.unit)})</span></span>
+    <input class="qtybox" type="number" min="0.01" step="any" value="${l.qty}" onchange="retLines[${i}].qty=parseFloat(this.value)||1">
+    <button class="btn-sm" style="color:var(--red);font-size:17px" onclick="retLines.splice(${i},1);drawRetLines()">✕</button>
+  </div>`).join("")||`<div class="sub" style="padding:6px 0">No items yet</div>`;
+}
+async function retPhotoPicked(input){
+  const file=input.files[0];if(!file)return;
+  toast("Compressing photo…");
+  try{retPhotoBlob=await compressImage(file);
+    $("rPhotoBtn").textContent=`Photo ready · ${(retPhotoBlob.size/1024).toFixed(0)} KB`;
+  }catch(e){toast("Photo error");}
+}
+async function saveReturn(kind){
+  if(lock())return;
+  try{
+  if(!retLines.length){toast("Add at least one item");return;}
+  if(retLines.some(l=>!(l.qty>0))){toast("Check quantities");return;}
+  const custId=kind==="RETURN"?$("rCustId").value:null;
+  if(kind==="RETURN"&&!custId){toast("Select the customer");return;}
+  let photoPath=null;
+  if(retPhotoBlob){
+    photoPath=`returns/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+    const {error:upErr}=await sb.storage.from("photos").upload(photoPath,retPhotoBlob,{contentType:"image/jpeg"});
+    if(upErr){toast("Photo upload failed");return;}
+  }
+  const godown=kind==="GODOWN_DAMAGE";
+  const {data:r,error}=await sb.from("returns").insert({kind,customer_id:custId,note:$("rNote").value.trim(),
+    photo:photoPath,created_by:me.id,
+    ...(godown?{status:"VERIFIED",verified_by:me.id,verified_at:new Date().toISOString()}:{})}).select().single();
+  if(error){toast(error.message);return;}
+  await sb.from("return_items").insert(retLines.map(l=>({return_id:r.id,item_id:l.item_id,item_name:l.item_name,
+    unit:l.unit,qty:l.qty,...(godown?{qty_bad:l.qty,qty_good:0}:{})})));
+  toast(godown?"Godown damage #"+r.ret_no+" saved — admin notified":"Return #"+r.ret_no+" saved — sent to admin");
+  closeModal();retTab=godown?"VERIFIED":"UNVERIFIED";renderReturns();
+  }finally{unlock();}
+}
+async function openReturn(id){
+  const [{data:r},{data:cms}]=await Promise.all([
+    sb.from("returns").select("*, customers(name), return_items(*)").eq("id",id).single(),
+    sb.from("comments").select("*").eq("entity","return").eq("entity_id",id).order("created_at"),
+  ]);
+  if(!r){toast("Not found");return;}
+  const canVerify=r.status==="UNVERIFIED"&&(r.assigned_to===me.id||hasPower("returns_manage"));
+  let photoUrl=null;
+  if(r.photo){const {data}=await sb.storage.from("photos").createSignedUrl(r.photo,3600);photoUrl=data?.signedUrl;}
+  modal(`<div class="row"><h2>#${r.ret_no} ${r.kind==="GODOWN_DAMAGE"?"· Godown damage":""}</h2><div class="sp"></div>
+      ${r.status==="UNVERIFIED"?`<span class="chip ch-amber">UNVERIFIED</span>`:
+        r.status==="VERIFIED"?`<span class="chip ch-blue">VERIFIED</span>`:`<span class="chip ch-green">CLOSED</span>`}</div>
+    <div class="sub">${r.kind==="RETURN"?"From "+esc(r.customers?.name)+" · ":""}by ${esc(pname(r.created_by))} · ${fmtDT(r.created_at)}</div>
+    ${r.note?`<div class="card" style="margin-top:10px;padding:10px 12px;font-size:13px">${esc(r.note)}</div>`:""}
+
+    <label>Items ${canVerify?"— enter good / bad quantities":""}</label>
+    <div>${r.return_items.map(l=>`<div class="itemline" style="flex-wrap:wrap">
+      <span class="nm" style="min-width:100%">${esc(l.item_name)} <span class="u">(${esc(l.unit)}) · returned ×${l.qty}</span></span>
+      ${canVerify?`
+        <span class="u" style="color:var(--green);font-weight:800">GOOD</span>
+        <input class="qtybox" type="number" min="0" step="any" id="good_${l.id}" value="${Number(l.qty_good)||0}">
+        <span class="u" style="color:var(--red);font-weight:800">BAD</span>
+        <input class="qtybox" type="number" min="0" step="any" id="bad_${l.id}" value="${l.qty_bad||0}">`
+      :(r.status!=="UNVERIFIED"?`
+        <span class="chip ch-green">good ${l.qty_good}</span><span class="chip ch-red">bad ${l.qty_bad}</span>`:"")}
+    </div>`).join("")}</div>
+
+    ${canVerify?`
+      <label>Discrepancy note (optional)</label><textarea id="vNote" rows="2">${esc(r.verify_note||"")}</textarea>
+      <label>Photo of damaged items (optional)</label>
+      <button class="btn btn-ghost btn-sm" id="vPhotoBtn" onclick="$('vFile').click()">${icn("camera",15)}&nbsp; ${r.photo?"Replace photo":"Add photo"}</button>
+      <input type="file" id="vFile" accept="image/*" capture="environment" class="hide" onchange="verPhotoPicked(this)">`:""}
+    ${photoUrl?`<label>Photo</label><img src="${photoUrl}" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+      ${isAdmin()?`<button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="deletePhoto('returns','photo','${r.id}','${r.photo}',openReturn)">Delete photo</button>`:""}`:""}
+    ${r.verify_note&&!canVerify?`<div class="card" style="margin-top:10px;padding:10px 12px;font-size:13px">${esc(r.verify_note)}</div>`:""}
+    ${r.verified_at?`<div class="sub" style="margin-top:8px">✓ Verified by ${esc(pname(r.verified_by))} · ${fmtDT(r.verified_at)}</div>`:""}
+    ${r.closed_at?`<div class="sub">✓ Closed by ${esc(pname(r.closed_by))} · ${fmtDT(r.closed_at)}</div>`:""}
+    ${commentsHTML(cms,"return",r.id)}
+
+    ${isAdmin()&&r.status==="UNVERIFIED"?`
+      <label>Assign verifier</label>
+      <select onchange="assignVerifier('${r.id}',this.value)">
+        <option value="">— choose employee —</option>
+        ${profiles.filter(p=>p.active).map(p=>`<option value="${p.id}" ${r.assigned_to===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}
+      </select>`:""}
+    <div style="height:16px"></div>
+    ${canVerify?`<button class="btn btn-blue btn-block" onclick="verifyReturn('${r.id}')">Save Verification</button>`:""}
+    ${isAdmin()&&r.status==="VERIFIED"?`<button class="btn btn-green btn-block" onclick="closeReturn('${r.id}')">✓ Mark Closed (action taken)</button>`:""}
+    ${isOwner()?`<div style="height:8px"></div><button class="btn btn-red btn-block" onclick="delReturn('${r.id}')">Delete</button>`:""}`);
+}
+let verPhotoBlob=null;
+async function verPhotoPicked(input){
+  const file=input.files[0];if(!file)return;
+  toast("Compressing photo…");
+  try{verPhotoBlob=await compressImage(file);
+    $("vPhotoBtn").textContent=`Photo ready · ${(verPhotoBlob.size/1024).toFixed(0)} KB`;
+  }catch(e){toast("Photo error");}
+}
+async function assignVerifier(id,uid){
+  await sb.from("returns").update({assigned_to:uid||null}).eq("id",id);
+  toast(uid?"Verifier: "+pname(uid):"Verifier cleared");
+}
+async function verifyReturn(id){
+  const {data:r}=await sb.from("returns").select("*, return_items(*)").eq("id",id).single();
+  let mismatch=false;
+  const rows=r.return_items.map(l=>{
+    const g=parseFloat($("good_"+l.id)?.value)||0, b=parseFloat($("bad_"+l.id)?.value)||0;
+    if(g+b!==Number(l.qty))mismatch=true;
+    return {id:l.id,return_id:l.return_id,item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty,qty_good:g,qty_bad:b};
+  });
+  const note=$("vNote").value.trim();
+  if(mismatch&&!note){toast("Good + bad ≠ returned qty — please note the discrepancy");return;}
+  toast("Saving…");
+  await sb.from("return_items").upsert(rows);   // one call for all lines
+  let photoPath=r.photo;
+  if(verPhotoBlob){
+    photoPath=`returns/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+    await sb.storage.from("photos").upload(photoPath,verPhotoBlob,{contentType:"image/jpeg"});
+    if(r.photo)await sb.storage.from("photos").remove([r.photo]).catch(()=>{});
+    verPhotoBlob=null;
+  }
+  await sb.from("returns").update({status:"VERIFIED",verify_note:note,photo:photoPath,
+    verified_by:me.id,verified_at:new Date().toISOString()}).eq("id",id);
+  toast("Verified ✓ — back with admin");closeModal();retTab="VERIFIED";renderReturns();
+}
+async function closeReturn(id){
+  await sb.from("returns").update({status:"CLOSED",closed_by:me.id,closed_at:new Date().toISOString()}).eq("id",id);
+  toast("Closed ✓");closeModal();retTab="CLOSED";renderReturns();
+}
+async function delReturn(id){
+  if(!confirm("Delete this entry?"))return;
+  const {data:r}=await sb.from("returns").select("photo").eq("id",id).single();
+  if(r?.photo)await sb.storage.from("photos").remove([r.photo]).catch(()=>{});
+  await sb.from("returns").delete().eq("id",id);
+  toast("Deleted");closeModal();renderReturns();
+}
+
+/* ================= LOW STOCK (Phase 3A) ================= */
+let lsTab="OPEN";
+async function renderLowStock(){
+  $("hdrTitle").textContent="Low Stock";
+  app.innerHTML=`<div class="page">
+    <div class="row" style="margin-bottom:10px">
+      <div class="tabs" style="margin:0">
+        ${[["OPEN","Open"],["ORDERED","Ordered"],["RESOLVED","Resolved"]].map(([k,l])=>`<button class="tab ${lsTab===k?"on":""}"
+          onclick="lsTab='${k}';renderLowStock()">${l}</button>`).join("")}
+      </div><div class="sp"></div>
+      <button class="btn btn-amber btn-sm" onclick="lsForm()">＋ Log</button>
+    </div>
+    <div class="searchbar"><input id="lsSearch" placeholder="Search item…" value="${esc(lsSearch)}" oninput="lsSearch=this.value;drawLs()"></div>
+    <div id="lsList"><div class="spin"></div></div></div>`;
+  const {data:ls,error}=await sb.from("low_stock").select("*, orders(order_no)")
+    .eq("status",lsTab).order("created_at",{ascending:false}).limit(200);
+  if(error){$("lsList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  lsCache=ls||[];drawLs();
+}
+let lsSearch="", lsCache=[];
+function drawLs(){
+  if(!$("lsList"))return;
+  const s=lsSearch.trim().toLowerCase();
+  const U_CH={LOW:"ch-gray",MEDIUM:"ch-amber",HIGH:"ch-red"};
+  let list=s?lsCache.filter(x=>x.item_name.toLowerCase().includes(s)):lsCache.slice();
+  if(lsTab==="OPEN")list.sort((a,b)=>["HIGH","MEDIUM","LOW"].indexOf(a.urgency)-["HIGH","MEDIUM","LOW"].indexOf(b.urgency));
+  $("lsList").innerHTML=list.map(x=>`
+    <div class="card">
+      <div class="row"><span class="title" style="font-size:14px">${esc(x.item_name)}</span><div class="sp"></div>
+        <span class="chip ${U_CH[x.urgency]}">${x.urgency}</span>
+        ${x.source==="PACKING"?`<span class="chip ch-blue">FROM PACKING${x.orders?" #"+x.orders.order_no:""}</span>`:""}
+      </div>
+      <div class="sub">${x.qty_left?"~ "+esc(x.qty_left)+" left · ":""}by ${esc(pname(x.created_by))} · ${fmtDT(x.created_at)}
+        ${x.ordered_at?" · ordered "+fmtDT(x.ordered_at):""}${x.resolved_at?" · resolved "+fmtDT(x.resolved_at):""}</div>
+      ${isAdmin()?`<div class="row" style="margin-top:9px;gap:8px">
+        ${x.status==="OPEN"?`<button class="btn btn-blue btn-sm" style="flex:1" onclick="lsStatus('${x.id}','ORDERED')">Mark Ordered</button>`:""}
+        ${x.status!=="RESOLVED"?`<button class="btn btn-green btn-sm" style="flex:1" onclick="lsStatus('${x.id}','RESOLVED')">Resolved</button>`:""}
+        ${isOwner()?`<button class="btn btn-ghost btn-sm" onclick="lsDel('${x.id}')">${icn("trash",15)}</button>`:""}
+      </div>`:""}
+    </div>`).join("")||`<div class="empty">Nothing here</div>`;
+}
+function lsForm(){
+  modal(`<h2>Log Low Stock</h2>
+    <div class="sub">5-second signal — name, rough qty, urgency, done.</div>
+    <label>Item</label>
+    <input id="lsItem" placeholder="Search or type item name…" oninput="pickLsItem()">
+    <input type="hidden" id="lsItemId">
+    <div class="pick hide" id="lsItemPick"></div>
+    <label>Roughly how much left? (optional)</label>
+    <input id="lsQty" placeholder="e.g. 5 pcs, half box">
+    <label>Urgency</label>
+    <div class="row" id="lsUrgRow" style="gap:6px">
+      ${["LOW","MEDIUM","HIGH"].map(u=>`<button class="tab ${u==="MEDIUM"?"on":""}" data-u="${u}"
+        onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${u}</button>`).join("")}
+    </div>
+    <div style="height:16px"></div>
+    <button class="btn btn-amber btn-block" onclick="saveLs()">Log It</button>`);
+}
+function pickLsItem(){
+  const q=$("lsItem").value.toLowerCase();$("lsItemId").value="";
+  const box=$("lsItemPick");
+  if(q.length<1){box.classList.add("hide");return;}
+  const m=items.filter(i=>i.name.toLowerCase().includes(q)).slice(0,20);
+  box.innerHTML=m.map(i=>`<div onclick="selLsItem('${i.id}')">${esc(i.name)}</div>`).join("")||`<div>Not in master — will save as typed</div>`;
+  box.classList.remove("hide");
+}
+function selLsItem(id){const i=items.find(x=>x.id===id);$("lsItem").value=i.name;$("lsItemId").value=id;$("lsItemPick").classList.add("hide");}
+async function saveLs(){
+  const name=$("lsItem").value.trim().toUpperCase();
+  if(!name){toast("Enter item name");return;}
+  // duplicate guard: warn if same item already has an OPEN log
+  const {data:dup}=await sb.from("low_stock").select("id").eq("status","OPEN").ilike("item_name",name).limit(1);
+  if(dup?.length&&!confirm("Already logged and still open. Log again anyway?"))return;
+  const urg=document.querySelector("#lsUrgRow .on")?.dataset.u||"MEDIUM";
+  const {error}=await sb.from("low_stock").insert({item_name:name,item_id:$("lsItemId").value||null,
+    qty_left:$("lsQty").value.trim(),urgency:urg,created_by:me.id});
+  if(error){toast(error.message);return;}
+  toast("Logged ✓");closeModal();renderLowStock();
+}
+/* ---- received goods -> low stock suggestions (owners only) ---- */
+let restockMatches=[];
+async function findRestockMatches(){
+  const since=new Date(Date.now()-90*24*3600*1000).toISOString();
+  const [{data:ls},{data:gs}]=await Promise.all([
+    sb.from("low_stock").select("id,item_name,item_id,urgency,status,created_at,restock_dismissed_at").in("status",["OPEN","ORDERED"]),
+    sb.from("grns").select("id,grn_no,grn_date,verified_at,grn_items(item_id,item_name,qty,unit)").eq("verified",true).gte("verified_at",since),
+  ]);
+  const out=[];
+  (ls||[]).forEach(x=>{
+    const after=x.restock_dismissed_at&&x.restock_dismissed_at>x.created_at?x.restock_dismissed_at:x.created_at;
+    const nm=(x.item_name||"").trim().toUpperCase();
+    let best=null;
+    (gs||[]).forEach(g=>{
+      if(!g.verified_at||g.verified_at<=after)return;          // only goods verified AFTER the shortage was logged
+      (g.grn_items||[]).forEach(l=>{
+        const hit=(x.item_id&&l.item_id===x.item_id)||(l.item_name||"").trim().toUpperCase()===nm;
+        if(hit&&(!best||g.verified_at>best.g.verified_at))best={g,l};
+      });
+    });
+    if(best)out.push({ls:x,grn:best.g,line:best.l});
+  });
+  return out;
+}
+function openRestock(){
+  const m=restockMatches;
+  if(!m.length){toast("Nothing to review");return;}
+  modal(`<h2>Received stock</h2>
+    <div class="sub" style="margin-bottom:10px">These low-stock items arrived in verified goods-received entries. Resolve the ones that are restocked; tap Keep if the quantity received was not enough.</div>
+    ${m.map(r=>`<div class="card" id="rs_${r.ls.id}" style="padding:11px 14px">
+      <div class="row"><span class="title" style="font-size:14px">${esc(r.ls.item_name)}</span><div class="sp"></div>
+        <span class="chip ${r.ls.urgency==="HIGH"?"ch-red":r.ls.urgency==="MEDIUM"?"ch-amber":"ch-gray"}">${r.ls.urgency}</span>
+        <span class="chip ch-gray">${r.ls.status}</span></div>
+      <div class="sub">Received ×${r.line.qty} ${esc(r.line.unit||"")} in GRN #${r.grn.grn_no} · verified ${fmtDT(r.grn.verified_at)}</div>
+      <div class="row" style="margin-top:9px;gap:8px">
+        <button class="btn btn-green btn-sm" style="flex:1" onclick="restockAct('${r.ls.id}',true)">Resolve</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="restockAct('${r.ls.id}',false)">Keep in low stock</button>
+      </div></div>`).join("")}
+    ${m.length>1?`<button class="btn btn-green btn-block" style="margin-top:6px" onclick="restockAll()">Resolve all ${m.length}</button>`:""}`);
+}
+async function restockAct(id,resolve){
+  const now=new Date().toISOString();
+  const patch=resolve?{status:"RESOLVED",resolved_by:me.id,resolved_at:now}:{restock_dismissed_at:now};
+  const {error}=await sb.from("low_stock").update(patch).eq("id",id);
+  if(error){toast(error.message);return;}
+  restockMatches=restockMatches.filter(r=>r.ls.id!==id);
+  $("rs_"+id)?.remove();
+  toast(resolve?"Resolved ✓":"Kept in low stock");
+  if(!restockMatches.length){closeModal();renderHome();}
+}
+async function restockAll(){
+  if(!confirm(`Resolve all ${restockMatches.length} items?`))return;
+  const ids=restockMatches.map(r=>r.ls.id);
+  const {error}=await sb.from("low_stock").update({status:"RESOLVED",resolved_by:me.id,resolved_at:new Date().toISOString()}).in("id",ids);
+  if(error){toast(error.message);return;}
+  restockMatches=[];toast("All resolved ✓");closeModal();renderHome();
+}
+
+async function lsStatus(id,status){
+  const patch={status};
+  if(status==="ORDERED"){patch.ordered_by=me.id;patch.ordered_at=new Date().toISOString();}
+  if(status==="RESOLVED"){patch.resolved_by=me.id;patch.resolved_at=new Date().toISOString();}
+  const y=window.scrollY;
+  await sb.from("low_stock").update(patch).eq("id",id);
+  await renderLowStock();window.scrollTo(0,y);
+}
+async function lsDel(id){
+  if(!confirm("Delete this log?"))return;
+  const y=window.scrollY;
+  await sb.from("low_stock").delete().eq("id",id);
+  await renderLowStock();window.scrollTo(0,y);
+}
+
+/* ================= CHAT (Phase 3B) ================= */
+let chatWith=null, chatPhotoBlob=null, chatDocFile=null;
+function chatPartners(){return me.role==="owner"
+  ? profiles.filter(p=>p.active&&p.id!==me.id)
+  : profiles.filter(p=>p.role==="owner"&&p.active);}
+function codeOf(itemId){const i=items.find(x=>x.id===itemId);return i?.code?`<span class="icode">${esc(i.code)}</span>`:"";}
+function enterThread(id){chatWith=id;history.pushState({t:"thread"},"");renderChat();}
+async function renderChat(){
+  $("hdrTitle").textContent="Chat";
+  if(chatWith){await openThread();return;}
+  const partners=chatPartners();
+  if(!partners.length){app.innerHTML=`<div class="empty">No admin account set up yet</div>`;return;}
+  if(!isOwner()&&partners.length===1){chatWith=partners[0].id;await openThread();return;}
+  // owner: one thread per employee, unread counts + last message preview
+  const {data:msgs}=await sb.from("messages").select("*").order("created_at",{ascending:false}).limit(500);
+  const byUser={};
+  (msgs||[]).forEach(m=>{
+    const other=m.sender===me.id?m.recipient:m.sender;
+    if(!byUser[other])byUser[other]={last:m,unread:0};
+    if(m.recipient===me.id&&!m.read_at)byUser[other].unread++;
+  });
+  const emps=partners;
+  app.innerHTML=`<div class="page">
+    <div class="sub" style="margin-bottom:10px">${isOwner()?"Private 1-to-1 threads — only you and that employee can read them.":"Private threads with each owner — pick who to message."} Photos auto-delete after 50 days.</div>
+    ${emps.map(p=>{const t=byUser[p.id];return `
+    <div class="card tap" onclick="enterThread('${p.id}')">
+      <div class="row"><span class="title">${esc(p.name)}</span><div class="sp"></div>
+        ${t?.unread?`<span class="badge" style="position:static">${t.unread}</span>`:""}</div>
+      <div class="sub">${t?esc((t.last.body||t.last.file_name||"Photo").slice(0,60))+" · "+fmtDT(t.last.created_at):"No messages yet"}</div>
+    </div>`;}).join("")||`<div class="empty">No team members yet</div>`}</div>`;
+}
+let chatThreadLoaded=null;
+function bubbleHTML(m,urls,furls){
+  const mine=m.sender===me.id;
+  return `<div class="bubble ${mine?"b-me":"b-them"}" id="m_${m.id}">
+      ${m.photo?(urls[m.id]?`<img src="${urls[m.id]}" loading="lazy" onclick="window.open('${urls[m.id]}')">`:`<i id="ph_${m.id}">loading photo…</i>`):""}
+      ${m.file?(furls[m.id]?`<a href="${furls[m.id]}" target="_blank" style="display:inline-flex;gap:6px;align-items:center;text-decoration:underline;color:inherit;font-weight:600">${icn("file",15)}${esc(m.file_name||"File")}</a>`:`<i id="fl_${m.id}">${esc(m.file_name||"file")}…</i>`):""}
+      ${m.body?esc(m.body):""}</div>
+    <div class="bt ${mine?"bt-me":"bt-them"}" id="bt_${m.id}">${fmtDT(m.created_at)}${mine&&m.read_at?" · seen":""}${m.photo&&me.role==="owner"?` · <span style="color:var(--red);cursor:pointer" onclick="deletePhoto('messages','photo','${m.id}','${m.photo}',null)">delete photo</span>`:""}${m.file&&me.role==="owner"?` · <span style="color:var(--red);cursor:pointer" onclick="delChatFile('${m.id}','${m.file}')">delete file</span>`:""}${me.role==="owner"?` · <span style="color:var(--red);cursor:pointer" onclick="deleteMsg('${m.id}',${m.photo?`'${m.photo}'`:"null"},${m.file?`'${m.file}'`:"null"})">delete</span>`:""}</div>`;
+}
+async function fillAttachmentUrls(msgs){
+  const pm=msgs.filter(m=>m.photo), fm=msgs.filter(m=>m.file);
+  await Promise.all([
+    pm.length?sb.storage.from("photos").createSignedUrls(pm.map(m=>m.photo),3600).then(({data})=>{
+      (data||[]).forEach((d,i)=>{const el=$("ph_"+pm[i].id);if(d?.signedUrl&&el)el.outerHTML=`<img src="${d.signedUrl}" loading="lazy" onclick="window.open('${d.signedUrl}')">`;
+        else if(el)el.textContent="photo expired";});}).catch(()=>{}):null,
+    fm.length?sb.storage.from("files").createSignedUrls(fm.map(m=>m.file),3600).then(({data})=>{
+      (data||[]).forEach((d,i)=>{const el=$("fl_"+fm[i].id);if(d?.signedUrl&&el)el.outerHTML=`<a href="${d.signedUrl}" target="_blank" style="display:inline-flex;gap:6px;align-items:center;text-decoration:underline;color:inherit;font-weight:600">${icn("file",15)}${esc(fm[i].file_name||"File")}</a>`;
+        else if(el)el.textContent="file removed";});}).catch(()=>{}):null,
+  ]);
+}
+async function openThread(){
+  const other=profiles.find(p=>p.id===chatWith);
+  $("hdrTitle").textContent=other?other.name:"Chat";
+  const draft=$("msgIn")?$("msgIn").value:"";
+  const hadFocus=document.activeElement&&document.activeElement.id==="msgIn";
+  const firstOpen=chatThreadLoaded!==chatWith;
+  const nearBottom=firstOpen||(window.innerHeight+window.scrollY>=document.body.scrollHeight-160);
+  const {data:raw}=await sb.from("messages").select("*")
+    .or(`and(sender.eq.${me.id},recipient.eq.${chatWith}),and(sender.eq.${chatWith},recipient.eq.${me.id})`)
+    .order("created_at",{ascending:false}).limit(100);
+  const msgs=(raw||[]).reverse();
+  sb.from("messages").update({read_at:new Date().toISOString()})
+    .eq("recipient",me.id).eq("sender",chatWith).is("read_at",null).then(()=>{});
+  app.innerHTML=`<div class="chatwrap">
+    <div class="row" style="margin-bottom:6px">
+      ${(isOwner()||chatPartners().length>1)?`<button class="backbtn" onclick="history.back()">‹ All chats</button>`:""}
+      <div class="sp"></div>
+      ${isOwner()?`<button class="btn btn-ghost btn-sm" onclick="clearChat()">Clear chat</button>`:""}
+    </div>
+    <div class="bubwrap" id="bubs">
+      ${msgs.map(m=>bubbleHTML(m,{},{})).join("")||`<div class="empty" id="chatEmpty">Say hello</div>`}
+    </div></div>
+    <div class="chatbar"><div class="inner">
+      <button class="iconbtn" id="chatPhotoBtn" onclick="$('chatFile').click()">${icn("camera",18)}</button>
+      <input type="file" id="chatFile" accept="image/*" class="hide" onchange="chatPhotoPicked(this)">
+      <button class="iconbtn" id="chatDocBtn" onclick="$('chatDoc').click()">${icn("clip",17)}</button>
+      <input type="file" id="chatDoc" accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf" class="hide" onchange="chatDocPicked(this)">
+      <input type="text" id="msgIn" placeholder="Message…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="btn btn-blue btn-sm" onclick="sendMsg()">Send</button>
+    </div></div>`;
+  if(draft)$("msgIn").value=draft;
+  if(hadFocus)$("msgIn").focus();
+  if(nearBottom)window.scrollTo(0,document.body.scrollHeight);
+  chatThreadLoaded=chatWith;
+  fillAttachmentUrls(msgs);   // text is already on screen; links fill in a moment later
+}
+// append one message to an open thread without reloading everything
+function appendBubble(m){
+  const box=$("bubs");if(!box||$("m_"+m.id))return;
+  $("chatEmpty")?.remove();
+  box.insertAdjacentHTML("beforeend",bubbleHTML(m,{},{}));
+  window.scrollTo(0,document.body.scrollHeight);
+  if(m.photo||m.file)fillAttachmentUrls([m]);
+  if(m.recipient===me.id)sb.from("messages").update({read_at:new Date().toISOString()}).eq("id",m.id).then(()=>{});
+}
+async function clearChat(){
+  if(!confirm("Delete ALL messages in this chat, for both sides? Attached photos and files are removed from storage too. This cannot be undone."))return;
+  const pair=`and(sender.eq.${me.id},recipient.eq.${chatWith}),and(sender.eq.${chatWith},recipient.eq.${me.id})`;
+  const {data:ms}=await sb.from("messages").select("photo,file").or(pair);
+  const ph=(ms||[]).filter(m=>m.photo).map(m=>m.photo);
+  const fl=(ms||[]).filter(m=>m.file).map(m=>m.file);
+  if(ph.length)await sb.storage.from("photos").remove(ph).catch(()=>{});
+  if(fl.length)await sb.storage.from("files").remove(fl).catch(()=>{});
+  const {error}=await sb.from("messages").delete().or(pair);
+  if(error){toast(error.message);return;}
+  toast("Chat cleared");chatThreadLoaded=null;openThread();
+}
+async function chatPhotoPicked(input){
+  const file=input.files[0];if(!file)return;
+  toast("Compressing photo…");
+  try{chatPhotoBlob=await compressImage(file);
+    $("chatPhotoBtn").style.background="var(--green-s)";
+    toast(`Photo ready · ${(chatPhotoBlob.size/1024).toFixed(0)} KB — press Send`);
+  }catch(e){toast("Photo error");}
+}
+async function delChatFile(id,path){
+  if(!confirm("Delete this file permanently?"))return;
+  await sb.storage.from("files").remove([path]).catch(()=>{});
+  await sb.from("messages").update({file:null,file_name:null}).eq("id",id);
+  toast("File deleted");openThread();
+}
+async function deleteMsg(id,photo,file){
+  if(!confirm("Delete this message for everyone?"))return;
+  if(photo)await sb.storage.from("photos").remove([photo]).catch(()=>{});
+  if(file)await sb.storage.from("files").remove([file]).catch(()=>{});
+  const {error}=await sb.from("messages").delete().eq("id",id);
+  if(error){toast(error.message);return;}
+  toast("Message deleted");openThread();
+}
+function chatDocPicked(input){
+  const f=input.files[0];if(!f)return;
+  if(f.size>10*1024*1024){toast("File too big — max 10 MB");input.value="";return;}
+  chatDocFile=f;
+  $("chatDocBtn").style.background="var(--green-s)";
+  toast(`${f.name} ready · ${(f.size/1024).toFixed(0)} KB — press Send`);
+}
+async function sendMsg(){
+  if(lock())return;
+  try{
+  const body=$("msgIn").value.trim();
+  if(!body&&!chatPhotoBlob&&!chatDocFile)return;
+  $("msgIn").value="";               // clear right away — the sent text must not linger
+  let photoPath=null;
+  if(chatPhotoBlob){
+    photoPath=`chat/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+    const {error:upErr}=await sb.storage.from("photos").upload(photoPath,chatPhotoBlob,{contentType:"image/jpeg"});
+    if(upErr){toast("Photo upload failed");return;}
+    chatPhotoBlob=null;
+  }
+  let filePath=null,fileName=null;
+  if(chatDocFile){
+    const ext=(chatDocFile.name.split(".").pop()||"pdf").toLowerCase();
+    filePath=`chat/${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+    const {error:fErr}=await sb.storage.from("files").upload(filePath,chatDocFile,{contentType:chatDocFile.type||"application/pdf"});
+    if(fErr){toast("File upload failed: "+fErr.message);return;}
+    fileName=chatDocFile.name;chatDocFile=null;$("chatDocBtn").style.background="";
+  }
+  const {data:sent,error}=await sb.from("messages").insert({sender:me.id,recipient:chatWith,body,photo:photoPath,file:filePath,file_name:fileName}).select().single();
+  if(error){toast(error.message);$("msgIn").value=body;return;}
+  if(sent)appendBubble(sent);else openThread();
+  }finally{unlock();}
+}
+
+/* ================= RECORD COMMENTS (orders / tasks / returns) ================= */
+function commentsHTML(cms,entity,id){
+  return `<label>Comments — work talk stays on the record</label>
+    <div>${(cms||[]).map(c=>`<div class="tl"><div class="dot" style="background:var(--pink)"></div>
+      <div><b>${esc(c.author_name)}</b> ${esc(c.body)}<div class="t">${fmtDT(c.created_at)}</div></div></div>`).join("")
+      ||`<div class="sub" style="padding:4px 0">No comments yet</div>`}</div>
+    <div class="row" style="margin-top:8px">
+      <input id="cmInput" placeholder="Add a comment…" onkeydown="if(event.key==='Enter')postComment('${entity}','${id}')">
+      <button class="btn btn-ghost btn-sm" onclick="postComment('${entity}','${id}')">Send</button>
+    </div>`;
+}
+async function postComment(entity,id){
+  const body=$("cmInput").value.trim();if(!body)return;
+  const {error}=await sb.from("comments").insert({entity,entity_id:id,body,author:me.id,author_name:me.name});
+  if(error){toast(error.message);return;}
+  ({order:openOrder,task:openTask,return:openReturn})[entity](id);
+}
+
+/* ================= MY TO-DO v2 (private; headings with items) ================= */
+let todoCache=[];
+async function renderTodos(){
+  $("hdrTitle").textContent="My To-Do";
+  app.innerHTML=`<div class="page">
+    <div class="sub" style="margin-bottom:10px">Private list — nobody else can see this, not even other owners.</div>
+    <div class="row" style="margin-bottom:6px">
+      <input id="tdIn" placeholder="Add an item…" style="flex:1">
+      <button class="btn btn-blue btn-sm" onclick="addTodo(null)">＋ Item</button>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <input id="tdHead" placeholder="New heading (e.g. Godown, Bank, Amazza)…" style="flex:1">
+      <button class="btn btn-amber btn-sm" onclick="addHeading()">＋ Heading</button>
+    </div>
+    <div id="tdList"><div class="spin"></div></div></div>`;
+  const {data:tds,error}=await sb.from("todos").select("*").order("created_at");
+  if(error){$("tdList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  todoCache=tds||[];drawTodos();
+}
+function drawTodos(){
+  if(!$("tdList"))return;
+  const heads=todoCache.filter(t=>t.kind==="H");
+  const items=todoCache.filter(t=>t.kind!=="H");
+  const ungrouped=items.filter(t=>!t.parent||!heads.some(x=>x.id===t.parent));
+  const group=list=>[...list.filter(t=>!t.done),...list.filter(t=>t.done)].map(tdRow).join("");
+  const anyDone=items.some(t=>t.done);
+  $("tdList").innerHTML=
+    (ungrouped.length?`<div style="margin-bottom:14px">${group(ungrouped)}</div>`:"")+
+    heads.map(hd=>{const its=items.filter(t=>t.parent===hd.id);const done=its.filter(t=>t.done).length;
+      return `<div style="margin-bottom:16px">
+        <div class="row" style="padding:6px 4px 8px">
+          <span style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--gold-deep);cursor:pointer" onclick="renameHeading('${hd.id}')">${esc(hd.text)}</span>
+          <span class="chip ch-gray">${done}/${its.length}</span><div class="sp"></div>
+          <button class="btn-sm" style="color:var(--red)" onclick="delHeading('${hd.id}',${its.length})">${icn("trash",14)}</button>
+        </div>
+        ${group(its)||`<div class="sub" style="padding:2px 12px 8px">No items yet</div>`}
+        <div class="row" style="margin-top:6px">
+          <input id="tdIn_${hd.id}" placeholder="Add under ${esc(hd.text)}…" style="flex:1;padding:9px 12px;font-size:14px">
+          <button class="btn btn-ghost btn-sm" onclick="addTodo('${hd.id}')">＋</button>
+        </div></div>`;}).join("")+
+    (!ungrouped.length&&!heads.length?`<div class="empty">Nothing here yet — add an item or a heading</div>`:"")+
+    (anyDone?`<button class="btn btn-ghost btn-sm btn-block" style="margin-top:6px" onclick="clearDoneTodos()">Clear all completed</button>`:"");
+}
+let todoEditing=null;
+function tdRow(t){
+  if(todoEditing===t.id) return `<div class="card" style="padding:10px 14px;margin-bottom:8px;border-color:var(--gold)">
+    <div class="row">
+      <input id="tdEdit_${t.id}" value="${esc(t.text)}" style="flex:1;padding:9px 12px;font-size:14px">
+      <button class="btn btn-blue btn-sm" onclick="saveTodoEdit('${t.id}')">Save</button>
+      <button class="btn btn-ghost btn-sm" onclick="todoEditing=null;drawTodos()">✕</button>
+    </div></div>`;
+  return `<div class="card" style="padding:10px 14px;margin-bottom:8px">
+    <div class="row">
+      <button class="tdchk ${t.done?"on":""}" onclick="toggleTodo('${t.id}',${!t.done})">${t.done?"✓":""}</button>
+      <span style="flex:1;font-size:14px;cursor:pointer;${t.done?"text-decoration:line-through;color:var(--muted)":""}" onclick="todoEditing='${t.id}';drawTodos();$('tdEdit_${t.id}')?.focus()">${esc(t.text)}</span>
+      <button class="btn-sm" style="color:var(--muted)" onclick="todoEditing='${t.id}';drawTodos();$('tdEdit_${t.id}')?.focus()">${icn("edit",14)}</button>
+      <button class="btn-sm" style="color:var(--red)" onclick="delTodo('${t.id}')">✕</button>
+    </div></div>`;
+}
+async function saveTodoEdit(id){
+  const v=$("tdEdit_"+id)?.value.trim();if(!v){toast("Text cannot be empty");return;}
+  const t=todoCache.find(x=>x.id===id);if(t)t.text=v;
+  todoEditing=null;const y=window.scrollY;drawTodos();window.scrollTo(0,y);
+  await sb.from("todos").update({text:v}).eq("id",id);
+}
+async function addTodo(parent){
+  const inp=$(parent?"tdIn_"+parent:"tdIn");const v=inp?.value.trim();if(!v)return;
+  if(lock())return;
+  try{
+    const {data,error}=await sb.from("todos").insert({user_id:me.id,text:v,kind:"I",parent}).select().single();
+    if(error){toast(error.message);return;}
+    todoCache.push(data);inp.value="";
+    const y=window.scrollY;drawTodos();window.scrollTo(0,y);$(parent?"tdIn_"+parent:"tdIn")?.focus();
+  }finally{unlock();}
+}
+async function addHeading(){
+  const v=$("tdHead").value.trim();if(!v)return;
+  if(lock())return;
+  try{
+    const {data,error}=await sb.from("todos").insert({user_id:me.id,text:v,kind:"H"}).select().single();
+    if(error){toast(error.message);return;}
+    todoCache.push(data);$("tdHead").value="";drawTodos();
+  }finally{unlock();}
+}
+async function renameHeading(id){
+  const hd=todoCache.find(t=>t.id===id);const v=prompt("Rename heading:",hd.text);if(!v||!v.trim())return;
+  await sb.from("todos").update({text:v.trim()}).eq("id",id);hd.text=v.trim();drawTodos();
+}
+async function toggleTodo(id,val){
+  const t=todoCache.find(x=>x.id===id);if(t){t.done=val;}
+  const y=window.scrollY;drawTodos();window.scrollTo(0,y);          // instant, then save
+  await sb.from("todos").update({done:val,done_at:val?new Date().toISOString():null}).eq("id",id);
+}
+async function delTodo(id){
+  if(!confirm("Delete this to-do?"))return;
+  todoCache=todoCache.filter(t=>t.id!==id);
+  const y=window.scrollY;drawTodos();window.scrollTo(0,y);
+  await sb.from("todos").delete().eq("id",id);
+}
+async function delHeading(id,count){
+  if(!confirm(count?`Delete this heading and its ${count} item${count>1?"s":""}?`:"Delete this heading?"))return;
+  todoCache=todoCache.filter(t=>t.id!==id&&t.parent!==id);drawTodos();
+  await sb.from("todos").delete().eq("id",id);   // items cascade in the database
+}
+async function clearDoneTodos(){
+  if(!confirm("Remove all completed items?"))return;
+  todoCache=todoCache.filter(t=>!(t.kind!=="H"&&t.done));drawTodos();
+  await sb.from("todos").delete().eq("user_id",me.id).eq("done",true).neq("kind","H");
+}
+
+/* ---- manual photo delete (auto 30-day cleanup stays active) ---- */
+async function addOrderPhoto(orderId,input){
+  const file=input.files[0];if(!file)return;
+  if(lock())return;
+  try{
+    toast("Compressing photo…");
+    const blob=await compressImage(file);
+    const path=`orders/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+    const {error:upErr}=await sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"});
+    if(upErr){toast("Upload failed: "+upErr.message);return;}
+    const {error}=await sb.from("order_photos").insert({order_id:orderId,path,created_by:me.id});
+    if(error){toast(error.message);await sb.storage.from("photos").remove([path]).catch(()=>{});return;}
+    await log(orderId,"PHOTO ADDED");
+    toast(`Photo added · ${(blob.size/1024).toFixed(0)} KB`);
+  }catch(e){toast("Photo error");}
+  finally{unlock();}
+  openOrder(orderId);
+}
+async function delOrderPhoto(id,path,orderId){
+  if(!confirm("Delete this photo permanently?"))return;
+  await sb.storage.from("photos").remove([path]).catch(()=>{});
+  const {error}=await sb.from("order_photos").delete().eq("id",id);
+  if(error){toast(error.message);return;}
+  $("op_"+id)?.remove();toast("Photo deleted");
+}
+async function deletePhoto(table,col,id,path,reopen){
+  if(!confirm("Delete this photo permanently?"))return;
+  await sb.storage.from("photos").remove([path]).catch(()=>{});
+  await sb.from(table).update({[col]:null}).eq("id",id);
+  toast("Photo deleted");
+  if(reopen)reopen(id);else openThread();
+}
+
+/* ---- photo utils: compress ≤300 KB, auto-delete after 50 days ---- */
+async function compressImage(file,maxKB=300){
+  const img=await createImageBitmap(file);
+  let w=img.width,h=img.height;const maxDim=1600;
+  if(Math.max(w,h)>maxDim){const s=maxDim/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  canvas.getContext("2d").drawImage(img,0,0,w,h);
+  let q=0.85,blob;
+  for(let i=0;i<8;i++){
+    blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",q));
+    if(blob.size<=maxKB*1024)break;
+    q-=0.13;
+    if(q<0.35){canvas.width=Math.round(canvas.width*0.8);canvas.height=Math.round(canvas.height*0.8);
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);q=0.72;}
+  }
+  return blob;
+}
+async function cleanupOldPhotos(){
+  try{
+    const cutoff=Date.now()-50*24*3600*1000;   // v31: 50 days
+    for(const folder of ["tasks","payments","returns","chat","orders"]){
+      const {data:files}=await sb.storage.from("photos").list(folder,{limit:200,sortBy:{column:"created_at",order:"asc"}});
+      const old=(files||[]).filter(f=>{
+        const ts=parseInt(f.name.split("_")[0]);
+        return (isFinite(ts)?ts:new Date(f.created_at).getTime())<cutoff;
+      }).map(f=>folder+"/"+f.name);
+      if(old.length){
+        await sb.storage.from("photos").remove(old);
+        await sb.from("tasks").update({proof_photo:null}).in("proof_photo",old);
+        await sb.from("payments").update({photo:null}).in("photo",old);
+        await sb.from("returns").update({photo:null}).in("photo",old);
+        await sb.from("messages").update({photo:null}).in("photo",old);
+        await sb.from("order_photos").delete().in("path",old);
+      }
+    }
+  }catch(e){}
+}
+
+/* ---------- service worker ---------- */
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// Safety: this file may only run from the skyops-test address, never in place of the live app
+if(!location.pathname.startsWith("/skyops-test/"))
+  app.innerHTML='<div class="empty"><b>WRONG FOLDER</b><br>This is the TEST app. It belongs in the skyops-test repo. Put the live index.html and sw.js back in the skyops repo.</div>';
+else init();
+</script>
+</body>
+</html>
