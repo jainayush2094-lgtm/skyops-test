@@ -272,7 +272,7 @@ const SUPABASE_URL = "https://olocrafxytrdajcejgsm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
 /* ===================================================================== */
 
-const APP_VERSION = "31";
+const APP_VERSION = "32";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const app = $("app");
@@ -336,6 +336,18 @@ function isUrgent(o){if(!o.due_date||o.status!=="PENDING")return false;
 const isOwner = ()=> me?.role==="owner";
 const isAdmin = ()=> me?.role==="owner"||me?.role==="manager";
 const hasPower = p => isAdmin() || me?.powers?.[p]===true;
+/* v32: Books powers are never automatic, not even for managers. Only the owner has them by default. */
+const booksCan = p => isOwner() || me?.powers?.[p]===true;
+const openBooks = h => { location.href="books.html"+(h?"#"+h:""); };
+const PAY_MODE={CASH:"CASH",ONLINE:"ONLINE",UPI:"UPI",BANK:"BANK",CHEQUE:"CHEQUE"};
+async function showDues(cid,boxId){
+  const b=$(boxId);if(!b)return;b.innerHTML="";
+  if(!(booksCan("dues_view")||booksCan("books_view")))return;
+  const {data,error}=await sb.rpc("books_dues",{p_customer:cid});
+  if(error||!data||!$(boxId))return;
+  const d=Number(data.dues),o=Number(data.old),f=n=>"₹"+Math.abs(n).toLocaleString("en-IN");
+  $(boxId).innerHTML=`<div class="sub" style="margin-top:6px;font-size:13px;color:var(${o>0&&d>0?"--red":"--muted"})">${d>0?`Dues ${f(d)}${o>0?` · ${f(Math.min(o,d))} older than 30 days`:""}`:d<0?`Advance ${f(d)}`:"No dues"}</div>`;
+}
 const pname = id => profiles.find(p=>p.id===id)?.name || "—";
 function closeModal(){if(history.state&&history.state.t==="modal")history.back();else $("modalHost").innerHTML="";}
 /* stop browser autofill ("Saved info") popping up on app fields; login keeps its own settings */
@@ -454,7 +466,7 @@ async function renderHome(){
     sb.from("todos").select("id").eq("done",false).neq("kind","H"),
     sb.from("orders").select("id").limit(1),   // can this user see any order at all? (shows/hides the Orders tile)
     safe(sb.from("grns").select("id,verified,zoho_entered").eq("zoho_entered",false)),
-    safe(sb.from("payments").select("id").eq("zoho_entered",false)),
+    safe(sb.from("payments").select("id").eq("books_status","PENDING")),
     safe(sb.from("returns").select("id,status,assigned_to").neq("status","CLOSED")),
     safe(sb.from("low_stock").select("id,urgency").eq("status","OPEN")),
     safe(sb.from("messages").select("id").eq("recipient",me.id).is("read_at",null)),
@@ -498,8 +510,8 @@ async function renderHome(){
     notifs+=`<div class="notif notif-blue" onclick="grnTab='PENDING';nav('grn')"><span class="nico">${icn("inbox",18)}</span>
       ${grnVerify} goods-received entr${grnVerify>1?"ies":"y"} to verify</div>`;
   if(isAdmin()&&payPend)
-    notifs+=`<div class="notif notif-amber" onclick="payTab='PENDING';nav('payments')"><span class="nico">${icn("bank",18)}</span>
-      ${payPend} payment${payPend>1?"s":""} pending Zoho entry</div>`;
+    notifs+=`<div class="notif notif-amber" onclick="${booksCan("books_approve")?"openBooks('approve')":"payTab='PENDING';nav('payments')"}"><span class="nico">${icn("bank",18)}</span>
+      ${payPend} payment${payPend>1?"s":""} waiting for approval</div>`;
 
   // returns + low stock counts (RLS trims per user)
   const retUnver=(rr||[]).filter(r=>r.status==="UNVERIFIED").length;
@@ -543,7 +555,8 @@ async function renderHome(){
     {v:"tasks",c:"c-green",i:"check",t:"Tasks",d:"Assign & track work",b:isAdmin()?T.length:myTasks.length,show:true},
     {v:"todos",c:"c-purple",i:"todo",t:"My To-Do",d:"Private — only you",b:myTodos,show:true},
     {v:"grn",c:"c-cyan",i:"inbox",t:"Goods Received",d:"Cartons in → Zoho tick",b:isAdmin()?grnPend:0,show:isAdmin()||hasPower("grn_add")},
-    {v:"payments",c:"c-pink",i:"bank",t:"Payments",d:"Collections → Zoho tick",b:isAdmin()?payPend:0,show:isAdmin()||hasPower("payments_add")},
+    {v:"payments",c:"c-pink",i:"bank",t:"Payments",d:"Collect, then approval",b:isAdmin()?payPend:0,show:isAdmin()||hasPower("payments_add")},
+    {v:"books",c:"c-green",i:"receipt",t:"Books",d:"Dues, ledger, approvals",b:booksCan("books_approve")?payPend:0,show:booksCan("books_view"),go:"openBooks()"},
     {v:"returns",c:"c-red",i:"undo",t:"Returns / Damage",d:"Verify → good / bad",b:isAdmin()?(retUnver+retVerified):(hasPower("returns_manage")?retUnver:retMine),show:isAdmin()||hasPower("returns_add")||hasPower("returns_manage")},
     {v:"lowstock",c:"c-amber",i:"trend",t:"Low Stock",d:"5-second floor signal",b:isAdmin()?lsOpen:0,show:true},
     {v:"chat",c:"c-pink",i:"chat",t:"Chat",d:"Private line to admin",b:unread,show:true},
@@ -553,7 +566,7 @@ async function renderHome(){
   ];
   homeHTML=`<div class="page">${notifs}
     <div class="grid">
-      ${mods.filter(m=>m.show).map(m=>`<div class="mod ${m.c}" onclick="nav('${m.v}')">
+      ${mods.filter(m=>m.show).map(m=>`<div class="mod ${m.c}" onclick="${m.go||`nav('${m.v}')`}">
         ${m.b?`<span class="badge">${m.b}</span>`:""}
         <div class="mico">${icn(m.i,19)}</div><h3>${m.t}</h3><p>${m.d}</p></div>`).join("")}
     </div>
@@ -697,7 +710,7 @@ function openOrderForm(existing){
     <label>Customer</label>
     <input id="fCust" placeholder="Search customer…" oninput="pickCust()" value="${existing?esc(existing.customers.name):""}">
     <input type="hidden" id="fCustId" value="${existing?.customer_id||""}">
-    <div class="pick hide" id="custPick"></div>
+    <div class="pick hide" id="custPick"></div><div id="ordDues"></div>
     <label>Due date</label><input id="fDue" type="date" value="${existing?.due_date||""}">
     <label>Items</label>
     <input id="fItem" placeholder="Search item to add…" oninput="pickItem()">
@@ -718,7 +731,7 @@ function pickCust(){
     <span class="chip ${c.type==="wholesale"?"ch-purple":"ch-teal"}" style="float:right">${c.type[0].toUpperCase()}</span></div>`).join("")||`<div>No match</div>`;
   box.classList.remove("hide");
 }
-function selCust(id){const c=customers.find(x=>x.id===id);$("fCust").value=c.name;$("fCustId").value=id;$("custPick").classList.add("hide");}
+function selCust(id){const c=customers.find(x=>x.id===id);$("fCust").value=c.name;$("fCustId").value=id;$("custPick").classList.add("hide");showDues(id,"ordDues");}
 function pickItem(){
   const q=$("fItem").value.toLowerCase();const box=$("itemPick");
   if(q.length<1){box.classList.add("hide");return;}
@@ -1164,7 +1177,20 @@ function renderTeam(){
         ${POWER_DEFS.map(([k,lbl])=>`<button class="tab ${p.powers?.[k]?"on":""}"
           onclick="togglePower('${p.id}','${k}')">${lbl}</button>`).join("")}
       </div>`:""}
+      ${p.role!=="owner"?`<label>Books powers (all off unless you switch them on)</label>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        ${[["dues_view","See customer dues"],["books_view","Open Books (ledgers, invoices)"],["books_approve","Approve payments"]].map(([k,lbl])=>`<button class="tab ${p.powers?.[k]?"on":""}"
+          onclick="toggleBooks('${p.id}','${k}')">${lbl}</button>`).join("")}
+      </div>`:""}
     </div>`).join("")}</div>`;
+}
+async function toggleBooks(id,key){
+  const p=profiles.find(x=>x.id===id), powers={...(p.powers||{}),[key]:!p.powers?.[key]};
+  if(key==="books_approve"&&powers[key])powers.books_view=true;      // approving needs viewing
+  if(key==="books_view"&&!powers[key])powers.books_approve=false;
+  const {error}=await sb.from("profiles").update({powers}).eq("id",id);
+  if(error){toast(error.message);return;}
+  await refreshProfiles();renderTeam();
 }
 async function saveTg(id){
   const v=$("tg_"+id).value.trim();
@@ -1605,7 +1631,7 @@ async function renderPayments(){
   app.innerHTML=`<div class="page">
     <div class="row" style="margin-bottom:10px">
       <div class="tabs" style="margin:0">
-        ${[["PENDING","Pending Entry"],["DONE","Entered ✓"]].map(([k,l])=>`<button class="tab ${payTab===k?"on":""}"
+        ${[["PENDING","Pending"],["DONE","Approved"],["REJECTED","Rejected"]].map(([k,l])=>`<button class="tab ${payTab===k?"on":""}"
           onclick="payTab='${k}';renderPayments()">${l}</button>`).join("")}
       </div><div class="sp"></div>
       ${hasPower("payments_add")?`<button class="btn btn-green btn-sm" onclick="payForm()">＋ Collect</button>`:""}
@@ -1613,23 +1639,25 @@ async function renderPayments(){
     <div class="searchbar"><input id="paySearch" placeholder="Search party name…" value="${esc(paySearch)}" oninput="paySearch=this.value;drawPays()"></div>
     <div id="payList"><div class="spin"></div></div></div>`;
   const {data:pays,error}=await sb.from("payments").select("*, customers(name)")
-    .eq("zoho_entered",payTab==="DONE").order("created_at",{ascending:false}).limit(200);
+    .in("books_status",payTab==="DONE"?["APPROVED","ZOHO"]:[payTab]).order("created_at",{ascending:false}).limit(200);
   if(error){$("payList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
   payCache=pays||[];drawPays();
 }
 let paySearch="", payCache=[];
+const payChip=p=>({PENDING:`<span class="chip ch-amber">PENDING</span>`,APPROVED:`<span class="chip ch-green">APPROVED</span>`,ZOHO:`<span class="chip ch-gray">IN ZOHO</span>`,REJECTED:`<span class="chip ch-red">REJECTED</span>`}[p.books_status]||"");
 function drawPays(){
   if(!$("payList"))return;
   const s=paySearch.trim().toLowerCase();
   const pays=s?payCache.filter(p=>(p.customers?.name||"").toLowerCase().includes(s)):payCache;
-  const MODE_CH={CASH:"ch-green",ONLINE:"ch-blue",CHEQUE:"ch-purple"};
+  const MODE_CH={CASH:"ch-green",ONLINE:"ch-blue",UPI:"ch-blue",BANK:"ch-teal",CHEQUE:"ch-purple"};
   $("payList").innerHTML=pays.map(p=>`
     <div class="card tap" onclick="openPay('${p.id}')">
       <div class="row"><span class="title">₹${Number(p.amount).toLocaleString("en-IN")} · ${esc(p.customers?.name)}</span><div class="sp"></div>
         <span class="chip ${MODE_CH[p.mode]}">${p.mode}</span>
-        ${p.zoho_entered?`<span class="chip ch-green">ZOHO ✓</span>`:`<span class="chip ch-amber">PENDING</span>`}
+        ${payChip(p)}
       </div>
       <div class="sub">${fmtDT(p.created_at)} · by ${esc(pname(p.created_by))}${p.photo?" · photo":""}</div>
+      ${p.reject_reason?`<div class="sub" style="color:var(--red)">Rejected: ${esc(p.reject_reason)}</div>`:""}
     </div>`).join("")||`<div class="empty">No payments here</div>`;
 }
 let payPhotoBlob=null;
@@ -1639,11 +1667,11 @@ function payForm(){
     <label>Customer</label>
     <input id="pCust" placeholder="Search customer…" oninput="pickPayCust()">
     <input type="hidden" id="pCustId">
-    <div class="pick hide" id="payCustPick"></div>
+    <div class="pick hide" id="payCustPick"></div><div id="payDues"></div>
     <label>Amount (₹)</label><input id="pAmt" type="number" min="1" inputmode="decimal" placeholder="0">
     <label>Mode</label>
     <div class="row" id="pModeRow" style="gap:6px">
-      ${["CASH","ONLINE","CHEQUE"].map((m,i)=>`<button class="tab ${i===0?"on":""}" data-m="${m}"
+      ${["CASH","UPI","BANK","CHEQUE"].map((m,i)=>`<button class="tab ${i===0?"on":""}" data-m="${m}"
         onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${m}</button>`).join("")}
     </div>
     <label>Photo (optional — e.g. cheque)</label>
@@ -1661,7 +1689,7 @@ function pickPayCust(){
   box.innerHTML=m.map(c=>`<div onclick="selPayCust('${c.id}')">${esc(c.name)}</div>`).join("")||`<div>No match</div>`;
   box.classList.remove("hide");
 }
-function selPayCust(id){const c=customers.find(x=>x.id===id);$("pCust").value=c.name;$("pCustId").value=id;$("payCustPick").classList.add("hide");}
+function selPayCust(id){const c=customers.find(x=>x.id===id);$("pCust").value=c.name;$("pCustId").value=id;$("payCustPick").classList.add("hide");showDues(id,"payDues");}
 async function payPhotoPicked(input){
   const file=input.files[0];if(!file)return;
   toast("Compressing photo…");
@@ -1695,15 +1723,18 @@ async function openPay(id){
   if(p.photo){const {data}=await sb.storage.from("photos").createSignedUrl(p.photo,3600);photoUrl=data?.signedUrl;}
   modal(`<div class="row"><h2>₹${Number(p.amount).toLocaleString("en-IN")}</h2><div class="sp"></div>
       <span class="chip ch-purple">${p.mode}</span>
-      ${p.zoho_entered?`<span class="chip ch-green">ZOHO ✓</span>`:`<span class="chip ch-amber">PENDING ENTRY</span>`}</div>
+      ${payChip(p)}</div>
     <div class="sub">${esc(p.customers.name)} · ${fmtDT(p.created_at)} · collected by ${esc(pname(p.created_by))}</div>
     ${p.note?`<div class="card" style="margin-top:10px;padding:10px 12px;font-size:13px">${esc(p.note)}</div>`:""}
     ${photoUrl?`<label>Photo</label><img src="${photoUrl}" style="width:100%;border-radius:12px;border:1px solid var(--line)">
       ${isAdmin()?`<button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="deletePhoto('payments','photo','${p.id}','${p.photo}',openPay)">Delete photo</button>`:""}`:""}
+    ${p.reject_reason?`<div class="card" style="margin-top:10px;padding:10px 12px;font-size:13px;color:var(--red)">Rejected: ${esc(p.reject_reason)}</div>`:""}
+    ${p.books_status==="APPROVED"?`<div class="sub" style="margin-top:8px">✓ Approved by ${esc(pname(p.books_by))} · ${fmtDT(p.books_at)}</div>`:""}
     ${p.zoho_entered?`<div class="sub" style="margin-top:8px">✓ Entered in Zoho Books by ${esc(pname(p.zoho_by))} · ${fmtDT(p.zoho_at)}</div>`:""}
     <div style="height:16px"></div>
-    ${isAdmin()&&!p.zoho_entered?`<button class="btn btn-green btn-block" onclick="zohoPay('${p.id}')">✓ Entered in Zoho Books</button>`:""}
-    ${isOwner()?`<div style="height:8px"></div><button class="btn btn-red btn-block" onclick="delPay('${p.id}')">Delete</button>`:""}`);
+    ${booksCan("books_view")&&p.books_status!=="ZOHO"?`<button class="btn btn-green btn-block" onclick="openBooks('pay=${p.id}')">${p.books_status==="PENDING"&&booksCan("books_approve")?"Approve in Books":"Open in Books"}</button><div style="height:8px"></div>`:""}
+    ${isAdmin()&&!p.zoho_entered&&p.books_status!=="REJECTED"?`<button class="btn btn-ghost btn-block" onclick="zohoPay('${p.id}')">✓ Entered in Zoho Books</button>`:""}
+    ${isOwner()&&p.books_status!=="APPROVED"?`<div style="height:8px"></div><button class="btn btn-red btn-block" onclick="delPay('${p.id}')">Delete</button>`:""}`);
 }
 async function zohoPay(id){
   await sb.from("payments").update({zoho_entered:true,zoho_by:me.id,zoho_at:new Date().toISOString()}).eq("id",id);
@@ -1712,8 +1743,9 @@ async function zohoPay(id){
 async function delPay(id){
   if(!confirm("Delete this payment record?"))return;
   const {data:p}=await sb.from("payments").select("photo").eq("id",id).single();
+  const {error}=await sb.from("payments").delete().eq("id",id);
+  if(error){toast(error.message);return;}
   if(p?.photo) await sb.storage.from("photos").remove([p.photo]).catch(()=>{});
-  await sb.from("payments").delete().eq("id",id);
   toast("Deleted");closeModal();renderPayments();
 }
 

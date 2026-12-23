@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16140F">
+<title>TEST · Books</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb; --bg2:#ffffff; --bg3:#eef1f8; --text:#0f172a; --muted:#64748b;
+  --line:#e2e8f0; --shadow:0 2px 12px rgba(15,23,42,.07);
+  --blue:#2563eb; --teal:#0d9488; --amber:#d97706; --purple:#7c3aed;
+  --green:#16a34a; --red:#dc2626; --pink:#db2777; --cyan:#0891b2;
+  --blue-s:#dbeafe; --teal-s:#ccfbf1; --amber-s:#fef3c7; --purple-s:#ede9fe;
+  --green-s:#dcfce7; --red-s:#fee2e2; --pink-s:#fce7f3; --cyan-s:#cffafe;
+}
+html[data-theme="dark"]{
+  --bg:#0b1020; --bg2:#141b31; --bg3:#1c2440; --text:#e8edf7; --muted:#8b96b3;
+  --line:#26304f; --shadow:0 2px 14px rgba(0,0,0,.35);
+  --blue:#5b8def; --teal:#2dd4bf; --amber:#fbbf24; --purple:#a78bfa;
+  --green:#4ade80; --red:#f87171; --pink:#f472b6; --cyan:#22d3ee;
+  --blue-s:#1a2a52; --teal-s:#0f3a38; --amber-s:#3d2f0e; --purple-s:#2b2150;
+  --green-s:#123322; --red-s:#3d1520; --pink-s:#3a1530; --cyan-s:#0e3340;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;width:100%;padding:11px 12px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--bg2);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+.hide{display:none!important}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--line);
+  padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.logo{font-weight:900;font-size:18px;letter-spacing:1px;
+  background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hspacer{flex:1}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;
+  justify-content:center;font-size:17px;border:1px solid var(--line)}
+.userchip{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;background:var(--purple-s);color:var(--purple)}
+.backbtn{font-size:14px;font-weight:700;color:var(--blue);padding:6px 4px}
+
+/* ---- login ---- */
+.login-wrap{max-width:380px;margin:12vh auto;padding:24px}
+.login-card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
+.login-card h1{font-size:26px;margin-bottom:2px}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:14px}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;
+  padding:12px 18px;border-radius:11px;transition:opacity .15s}
+.btn:active{opacity:.7}
+.btn-block{width:100%}
+.btn-blue{background:var(--blue);color:#fff}.btn-green{background:var(--green);color:#08210f}
+html[data-theme="light"] .btn-green{color:#fff}
+.btn-red{background:var(--red);color:#fff}.btn-amber{background:var(--amber);color:#231802}
+html[data-theme="light"] .btn-amber{color:#fff}
+.btn-ghost{background:var(--bg3);border:1px solid var(--line)}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+
+/* ---- home ---- */
+.page{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.notif{border-radius:14px;padding:13px 15px;margin-bottom:10px;font-size:13.5px;font-weight:600;
+  display:flex;align-items:center;gap:10px;border:1px solid var(--line);cursor:pointer}
+.notif .nico{font-size:19px}
+.notif-amber{background:var(--amber-s);color:var(--amber)}
+.notif-blue{background:var(--blue-s);color:var(--blue)}
+.notif-red{background:var(--red-s);color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.mod{position:relative;border-radius:18px;padding:18px 16px;border:1px solid var(--line);background:var(--bg2);
+  box-shadow:var(--shadow);cursor:pointer;transition:transform .1s}
+.mod:active{transform:scale(.97)}
+.mod .mico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px}
+.mod h3{font-size:15px}
+.mod p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.mod .badge{position:absolute;top:12px;right:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mod.soon{opacity:.45;cursor:default}
+.mod.soon .tag{position:absolute;top:12px;right:12px;font-size:9.5px;font-weight:800;color:var(--muted);
+  border:1px solid var(--line);padding:3px 7px;border-radius:999px}
+.c-blue .mico{background:var(--blue-s);color:var(--blue)} .c-teal .mico{background:var(--teal-s);color:var(--teal)}
+.c-amber .mico{background:var(--amber-s);color:var(--amber)} .c-purple .mico{background:var(--purple-s);color:var(--purple)}
+.c-green .mico{background:var(--green-s);color:var(--green)} .c-red .mico{background:var(--red-s);color:var(--red)}
+.c-pink .mico{background:var(--pink-s);color:var(--pink)} .c-cyan .mico{background:var(--cyan-s);color:var(--cyan)}
+
+/* ---- lists & cards ---- */
+.tabs{display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto}
+.tab{padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg3);
+  border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:15px;padding:14px 15px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card.tap{cursor:pointer}
+.row{display:flex;align-items:center;gap:8px}
+.row .sp{flex:1}
+.title{font-weight:800;font-size:15px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.chip{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.3px}
+.ch-amber{background:var(--amber-s);color:var(--amber)} .ch-blue{background:var(--blue-s);color:var(--blue)}
+.ch-green{background:var(--green-s);color:var(--green)} .ch-red{background:var(--red-s);color:var(--red)}
+.ch-purple{background:var(--purple-s);color:var(--purple)} .ch-teal{background:var(--teal-s);color:var(--teal)}
+.ch-gray{background:var(--bg3);color:var(--muted)}
+.searchbar{position:sticky;top:60px;z-index:10;padding:2px 0 12px;background:var(--bg)}
+.empty{text-align:center;color:var(--muted);padding:44px 10px;font-size:14px}
+
+/* ---- order detail ---- */
+.itemline{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.itemline:last-child{border-bottom:none}
+.itemline .nm{flex:1;font-size:14px;font-weight:600}
+.itemline .u{font-size:11px;color:var(--muted)}
+.qtybox{width:74px;text-align:center;padding:8px 6px}
+.oosbtn{font-size:10px;font-weight:800;padding:5px 8px;border-radius:8px;background:var(--bg3);border:1px solid var(--line);color:var(--muted)}
+.oosbtn.on{background:var(--red-s);color:var(--red);border-color:var(--red)}
+/* ---- chat ---- */
+.chatwrap{max-width:760px;margin:0 auto;padding:12px 12px 90px}
+.bubwrap{display:flex;flex-direction:column}
+.bubble{max-width:78%;padding:9px 13px;border-radius:16px;margin:3px 0;font-size:14px;width:fit-content;word-break:break-word}
+.b-me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.b-them{background:var(--bg2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble img{max-width:230px;border-radius:10px;display:block;cursor:pointer}
+.bt{font-size:10px;color:var(--muted);margin:0 4px 8px}
+.bt-me{align-self:flex-end}.bt-them{align-self:flex-start}
+.chatbar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:40;justify-content:center}
+.chatbar .inner{display:flex;gap:8px;width:100%;max-width:736px}
+.timeline{margin-top:8px}
+.tl{display:flex;gap:10px;padding:7px 0;font-size:12.5px}
+.tl .dot{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}
+.tl .t{color:var(--muted);font-size:11px}
+
+/* ---- modal ---- */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:92vh;
+  overflow-y:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+.modal h2{font-size:18px;margin-bottom:4px}
+.pick{max-height:210px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;margin-top:6px}
+.pick div{padding:11px 13px;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick div:active{background:var(--bg3)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);
+  padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:200;box-shadow:var(--shadow);max-width:90vw}
+.spin{border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;width:30px;height:30px;
+  margin:60px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  body{background:#fff!important;padding:0!important}
+  @page{size:A4;margin:12mm}
+}
+.ps{font-family:'Montserrat',Arial,sans-serif;color:#000;font-size:11.5pt}
+.ps h1{font-family:'Cormorant Garamond',serif;font-size:22pt;margin:0;letter-spacing:3px}
+.ps .phead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+.ps .pmeta{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-bottom:10px;font-size:11pt}
+.ps .pnote{border:2px solid #000;padding:7px 10px;margin:8px 0 12px;font-weight:600}
+.ps table{width:100%;border-collapse:collapse;font-size:10.5pt}
+.ps th,.ps td{border:1px solid #000;padding:5px 6px;text-align:left;vertical-align:top}
+.ps th{background:#eee;font-weight:700}
+.ps td.n,.ps th.n{text-align:center;width:60px}
+.ps tr{page-break-inside:avoid}
+.ps .psign{display:flex;justify-content:space-between;margin-top:34px;font-size:10.5pt}
+.ps .psign div{border-top:1px solid #000;padding-top:4px;width:30%;text-align:center}
+.ps .pfoot{margin-top:14px;font-size:8.5pt;color:#444}
+/* ================= AMAZZA THEME — le luxe silencieux ================= */
+:root{
+  --bg:#F3EFE5; --bg2:#FFFDF8; --glass:rgba(255,253,248,.78); --bg3:#EAE4D4; --text:#272320; --muted:#8A8275;
+  --line:#DFD7C5; --shadow:0 4px 22px rgba(39,35,32,.06);
+  --gold:#C5A23E; --gold-deep:#9A7E2C; --gold-soft:#D9BE6A;
+  --blue:#71829A; --teal:#6F9490; --amber:#A9853B; --purple:#8B7E9B;
+  --green:#7E9370; --red:#B06A5A; --pink:#A97E8D; --cyan:#6E93A3;
+  --blue-s:#E7EAEE; --teal-s:#E4ECEA; --amber-s:#EFE7D1; --purple-s:#EAE6EF;
+  --green-s:#E7ECE0; --red-s:#F1E2DD; --pink-s:#F0E4E8; --cyan-s:#E2ECF0;
+}
+html[data-theme="dark"]{
+  --bg:#16140F; --bg2:#231F16; --glass:rgba(32,28,19,.78); --bg3:#272216; --text:#F0EBDD; --muted:#9b9281;
+  --line:#3A331F; --shadow:0 6px 24px rgba(0,0,0,.45);
+  --gold:#D9BE6A; --gold-deep:#C5A23E; --gold-soft:#E7D391;
+  --blue:#96A6BC; --teal:#8FB3AD; --amber:#CBA95C; --purple:#A79ABA;
+  --green:#9AAE8B; --red:#C4826F; --pink:#C39AA8; --cyan:#8FB2C2;
+  --blue-s:#242A33; --teal-s:#1F2C2A; --amber-s:#322A14; --purple-s:#2A2433;
+  --green-s:#242B1E; --red-s:#33211A; --pink-s:#2F2226; --cyan-s:#1F2B31;
+}
+body{font-family:'Montserrat',-apple-system,'Segoe UI',sans-serif;letter-spacing:.1px}
+h1,h2,.logo,.login-card h1{font-family:'Cormorant Garamond',serif;font-weight:600}
+.logo{background:none;-webkit-background-clip:unset;background-clip:unset;color:var(--gold-deep);
+  letter-spacing:4px;font-size:21px}
+.login-card h1{letter-spacing:5px;font-size:34px}
+.modal h2{font-size:23px;letter-spacing:.5px}
+header{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+  background:var(--glass);border-bottom:1px solid var(--line)}
+.login-card,.modal{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.mod{border-radius:18px}
+.mod .mico{width:40px;height:40px;border-radius:13px}
+.mod h3{font-weight:600;font-size:14.5px;letter-spacing:.2px}
+.title{font-weight:600}
+label{font-weight:600;letter-spacing:.6px}
+.chip{font-weight:600;letter-spacing:.5px}
+.tab{font-weight:600}
+.tab.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+html[data-theme="dark"] .tab.on{background:var(--gold);border-color:var(--gold);color:#16140F}
+.btn{font-weight:600;letter-spacing:.3px;border-radius:12px}
+.btn-blue{background:var(--text);color:var(--bg)}
+html[data-theme="dark"] .btn-blue{background:var(--gold);color:#16140F}
+.btn-green{background:var(--green);color:#fff}
+html[data-theme="dark"] .btn-green{background:var(--green);color:#16140F}
+.btn-amber{background:var(--amber);color:#fff}
+html[data-theme="dark"] .btn-amber{background:var(--amber);color:#16140F}
+.btn-red{background:var(--red);color:#fff}
+html[data-theme="dark"] .btn-red{background:var(--red);color:#16140F}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.userchip{background:transparent;border:1px solid var(--gold);color:var(--gold-deep)}
+html[data-theme="dark"] .userchip{color:var(--gold)}
+.notif{font-weight:500;border-radius:15px}
+.tl .dot{background:var(--gold)}
+.spin{border-top-color:var(--gold)}
+.b-me{background:var(--text);color:var(--bg)}
+html[data-theme="dark"] .b-me{background:var(--gold);color:#16140F}
+.chatbar{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:var(--glass)}
+.backbtn{color:var(--gold-deep);font-weight:600}
+html[data-theme="dark"] .backbtn{color:var(--gold)}
+.mod.soon .tag{font-weight:600}
+.icode{font-size:9.5px;color:var(--muted);letter-spacing:.5px;font-weight:600}
+.notecard{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--amber-s);
+  border:1px solid var(--amber);border-left:4px solid var(--amber);font-size:13.5px;font-weight:500;word-break:break-word}
+.tdchk{width:27px;height:27px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg3);
+  color:var(--green);font-weight:800;font-size:14px;flex-shrink:0}
+.tdchk.on{background:var(--green-s);border-color:var(--green)}
+.notecard .nlbl{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--amber);display:block;margin-bottom:3px}
+/* compact home — all modules visible without scrolling */
+.grid{gap:10px;margin-top:12px}
+.mod{padding:13px 12px;border-radius:15px}
+.mod .mico{width:34px;height:34px;border-radius:11px;margin-bottom:8px}
+.mod h3{font-size:13px}
+.mod p{font-size:10.5px;margin-top:2px}
+.notif{padding:11px 13px;font-size:12.5px;border-radius:13px;margin-bottom:8px}
+.notif .nico svg{width:16px;height:16px}
+/* dispatched month folding */
+.mdet{margin-bottom:8px}
+.mdet summary{cursor:pointer;font-weight:600;font-size:13px;letter-spacing:.6px;
+  color:var(--gold-deep);padding:11px 6px;list-style:none;user-select:none}
+html[data-theme="dark"] .mdet summary{color:var(--gold)}
+.mdet summary::-webkit-details-marker{display:none}
+.mdet summary::before{content:"▸  "}
+.mdet[open] summary::before{content:"▾  "}
+
+/* ---- books ---- */
+.big{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
+.mid{font-size:16px;font-weight:600;margin-top:3px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 .card{margin:0;padding:11px 12px}
+.bar{display:flex;gap:2px;height:9px;border-radius:6px;overflow:hidden;margin:13px 0 10px}.bar i{min-width:3px}
+.ages{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:10px}.ages b{float:right;color:var(--text);font-weight:600}
+.dot2{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck{width:21px;height:21px;padding:0;flex-shrink:0;accent-color:var(--gold-deep)}
+.invck{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500;color:var(--text);margin:0;padding:8px 0;cursor:pointer}.invck .sub{display:inline}
+.led{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.led:last-child{border:none}.led .nm{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.tw{overflow-x:auto}.lt{width:100%;border-collapse:collapse;font-size:13px}.lt th{text-align:left;color:var(--muted);font-size:11px;font-weight:600;padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}.lt td{padding:8px 6px 8px 0;border-bottom:1px dashed var(--line);vertical-align:top}.lt .n{text-align:right;white-space:nowrap}
+a.btn{text-decoration:none}button:focus-visible,a:focus-visible,.ck:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.5}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.mod{transition:none}}
+@media(max-width:430px){.grid3{grid-template-columns:1fr 1fr}.grid3 .card:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <button class="backbtn" id="backBtn" onclick="goBack()">‹ SkyOps</button>
+  <div class="logo" id="ttl" style="letter-spacing:2px">BOOKS</div>
+  <div class="hspacer"></div>
+  <button class="iconbtn" id="themeBtn" title="Theme" aria-label="Change theme"></button>
+</header>
+<div style="background:#b91c1c;color:#fff;text-align:center;font-weight:700;font-size:12px;letter-spacing:.6px;padding:7px 10px">TEST COPY · NOT THE REAL BOOKS</div>
+<div id="app"><div class="spin"></div></div>
+<div id="modalHost"></div>
+<script>
+const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
+const BOOKS_VERSION="1.0", LS="skyopstest_";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id), app=$("app");
+const FIRM={name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
+let me=null, profiles=[], S={};          // S = data behind the open screen
+/* ---------- helpers ---------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=n=>Number(n||0);
+const fmt=(n,dec)=>num(n).toLocaleString("en-IN",{minimumFractionDigits:dec?2:(num(n)%1?2:0),maximumFractionDigits:2});
+const rs=n=>(num(n)<0?"-":"")+"₹"+fmt(Math.abs(num(n)));
+const fmtD=s=>s?new Date(s.slice(0,10)+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"2-digit"}):"";
+const fmtDT=s=>s?new Date(s).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+const isoIST=(d=new Date())=>new Date(d.getTime()+19800000).toISOString().slice(0,10);
+const pname=id=>profiles.find(p=>p.id===id)?.name||"";
+const can=p=>me&&(me.role==="owner"||me.powers?.[p]===true), isOwner=()=>me?.role==="owner";
+const MODES=[["CASH","Cash"],["UPI","UPI"],["BANK","Bank transfer"],["CHEQUE","Cheque"]], modeName=m=>m==="ONLINE"?"Online":(MODES.find(x=>x[0]===m)||[,m])[1];
+const KIND={INVOICE:"Invoice",PAYMENT:"Payment",CREDIT_NOTE:"Credit note",REFUND:"Refund",WRITE_OFF:"Written off",ADJUSTMENT:"Old Zoho adjustment"};
+let busy=false;
+async function once(fn){if(busy){toast("Please wait, saving…");return;}busy=true;try{return await fn();}finally{busy=false;}}
+function toast(m,ms=3000){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
+const nice=e=>{const m=e?.message||String(e);return /fetch|network/i.test(m)?"No internet. Nothing was saved.":/timeout/i.test(m)?"The database took too long. Please try again.":m;};
+async function rpc(n,a){const {data,error}=await sb.rpc(n,a);if(error)throw error;return data;}
+async function q(b){const {data,error}=await b;if(error)throw error;return data;}
+const like=s=>"%"+s.replace(/[\\%_]/g,"\\$&")+"%";
+async function all(mk){const o=[];for(let f=0;;f+=1000){const d=await q(mk().range(f,f+999));o.push(...d);if(d.length<1000)return o;}}
+const libs={};
+const lib=u=>libs[u]||(libs[u]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(new Error("Could not load a needed file. Check the internet and try again."));};document.head.appendChild(s);}));
+const CDN="https://cdnjs.cloudflare.com/ajax/libs/";
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(LS+"theme",t);}catch(e){}
+  $("themeBtn").textContent=t==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#16140F":"#F3EFE5";}
+$("themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+let th="dark";try{th=localStorage.getItem(LS+"theme")||"dark";}catch(e){}setTheme(th);
+function modal(h){$("modalHost").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`;
+  document.body.style.overflow="hidden";if(history.state?.m!==1)history.pushState({m:1},"",location.hash);}
+function closeModal(){if(history.state?.m===1)history.back();else clearModal();}
+function clearModal(){$("modalHost").innerHTML="";document.body.style.overflow="";}
+/* ---------- screens and back button ---------- */
+const ROUTES={home:[vHome,"BOOKS"],approve:[vApprove,"To Approve"],customers:[vCustomers,"Customers"],party:[vParty,"Ledger"],invoices:[vInvoices,"Invoices"],
+  payments:[vPayments,"Payments"],match:[vMatch,"Match customers"],settings:[vSettings,"Settings"],log:[vLog,"Activity log"]};
+const cur=()=>{const [r,a]=(location.hash.slice(1)||"home").split("/");return ROUTES[r]?[r,a]:["home"];};
+function go(h){if(location.hash==="#"+h)render();else location.hash=h;}
+function goBack(){const [r]=cur();if($("modalHost").innerHTML){closeModal();return;}if(r==="home"){location.href="./";return;}if(S.depth>0)history.back();else go("home");}
+let lastHash=location.hash, depth=0;
+addEventListener("popstate",()=>{if(history.state?.m!==1&&$("modalHost").innerHTML)clearModal();});
+addEventListener("hashchange",()=>{depth++;lastHash=location.hash;render();});
+let seq=0;
+async function render(keep){
+  const [r,a]=cur(), my=++seq;if(!me)return;
+  if(!keep){S={depth};scrollTo(0,0);app.innerHTML=`<div class="spin"></div>`;}
+  $("ttl").textContent=ROUTES[r][1];$("backBtn").textContent=r==="home"?"‹ SkyOps":"‹ Back";
+  try{await ROUTES[r][0](a,()=>my===seq);}
+  catch(e){if(my===seq)app.innerHTML=`<div class="empty">${esc(nice(e))}<br><br><button class="btn btn-ghost btn-sm" onclick="render()">Try again</button></div>`;}
+}
+/* ---------- start ---------- */
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){app.innerHTML=`<div class="empty">Please log in to SkyOps first.<br><br><a class="btn btn-blue" href="./">Open SkyOps</a></div>`;return;}
+  try{
+    const [p,ps]=await Promise.all([q(sb.from("profiles").select("*").eq("id",session.user.id).single()),q(sb.from("profiles").select("id,name,role"))]);
+    if(!p.active){app.innerHTML=`<div class="empty">Your login is switched off.</div>`;return;}
+    me=p;profiles=ps;
+  }catch(e){app.innerHTML=`<div class="empty">${esc(nice(e))}<br><br><button class="btn btn-ghost btn-sm" onclick="location.reload()">Try again</button></div>`;return;}
+  if(!can("books_view")){me=null;app.innerHTML=`<div class="empty">You do not have access to Books.<br><br><a class="btn btn-ghost" href="./">Back to SkyOps</a></div>`;return;}
+  const pay=location.hash.match(/^#pay=([0-9a-f-]{36})$/);
+  if(pay)history.replaceState(null,"","#approve");
+  await render();if(pay)openPending(pay[1]);
+  let t;sb.channel("books").on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>{clearTimeout(t);t=setTimeout(()=>{const [r]=cur();
+    if((r==="home"||r==="approve")&&!$("modalHost").innerHTML&&!busy)render(true);},600);}).subscribe();
+}
+/* ================= HOME ================= */
+async function vHome(_,ok){
+  const h=await rpc("books_home");if(!ok())return;S.home=h;const d=h.dues,p=h.pending;
+  if(!h.import&&isOwner()&&!h.parties){app.innerHTML=`<div class="page"><div class="card" style="text-align:center;padding:26px 18px"><div class="title" style="font-size:17px">Load your Zoho data</div>
+    <div class="sub" style="margin:8px 0 16px;font-size:13px">Books is empty. Choose the backup ZIP that Zoho gave you. Only customers, invoices, payments and credit notes are used.</div>
+    <button class="btn btn-blue" onclick="importForm()">Load Zoho backup</button></div></div>`;return;}
+  const tot=num(d.a0)+num(d.a31)+num(d.a61)+num(d.a91), seg=[["0 to 30 days",d.a0,"--green"],["31 to 60",d.a31,"--blue"],["61 to 90",d.a61,"--amber"],["Over 90",d.a91,"--red"]];
+  app.innerHTML=`<div class="page">
+    ${p.n?`<button class="notif notif-amber" style="width:100%;text-align:left" onclick="go('approve')">${p.n} payment${p.n>1?"s":""} to approve: ${rs(p.amount)}</button>`:""}
+    ${h.unmatched&&h.parties&&can("books_approve")?`<button class="notif notif-blue" style="width:100%;text-align:left" onclick="go('match')">${h.unmatched} SkyOps customer${h.unmatched>1?"s are":" is"} not matched to Books yet</button>`:""}
+    <div class="card tap" onclick="S.f='due';go('customers')"><div class="sub">Customers owe you</div><div class="big">${rs(d.total)}</div>
+      <div class="sub">${d.n} customers${num(d.advance)?` · advance with you ${rs(d.advance)}`:""}</div>
+      ${tot?`<div class="bar" aria-hidden="true">${seg.map(s=>num(s[1])?`<i style="flex:${num(s[1])};background:var(${s[2]})"></i>`:"").join("")}</div>
+      <div class="ages">${seg.map(s=>`<div><span class="dot2" style="background:var(${s[2]})"></span>${s[0]}<b>${rs(s[1])}</b></div>`).join("")}</div>`:""}</div>
+    <div class="grid3"><div class="card"><div class="sub">Received today</div><div class="mid">${rs(h.today)}</div></div>
+      <div class="card"><div class="sub">Received this month</div><div class="mid">${rs(h.month)}</div></div>
+      <div class="card"><div class="sub">Invoiced this month</div><div class="mid">${rs(h.month_sales)}</div></div></div>
+    <div class="grid">${[["approve","To Approve","Payments from staff",p.n],["customers","Customers","Dues and ledgers"],["invoices","Invoices","Search and view"],["payments","Payments","All receipts"],
+      ["match","Match","SkyOps and Books names",h.unmatched],["settings","Settings","Zoho data, backup, log"]].filter(x=>x[0]!=="match"||can("books_approve")).map(x=>`<button class="mod" style="text-align:left" onclick="go('${x[0]}')">${x[3]?`<span class="badge">${x[3]}</span>`:""}<h3>${x[1]}</h3><p>${x[2]}</p></button>`).join("")}</div>
+    <div class="sub" style="text-align:center;margin-top:20px;font-size:11px">${h.import?`Zoho data up to ${fmtDT(h.import.backup_at)} · `:""}BOOKS v${BOOKS_VERSION}</div></div>`;
+}
+/* ================= APPROVE ================= */
+let apTab="PENDING";
+async function vApprove(_,ok){
+  const rows=await q(sb.from("payments").select("*, customers(name)").eq("books_status",apTab).order("created_at",{ascending:apTab==="PENDING"}).limit(300));
+  const ids=[...new Set(rows.map(r=>r.customer_id))], bal={};
+  for(let i=0;i<ids.length;i+=100)(await q(sb.from("books_party_bal").select("id,name,customer_id,dues").in("customer_id",ids.slice(i,i+100)))).forEach(b=>bal[b.customer_id]=b);
+  if(!ok())return;S.rows=rows;S.bal=bal;S.sel=new Set();const edit=apTab==="PENDING"&&can("books_approve");
+  app.innerHTML=`<div class="page"><div class="tabs">${[["PENDING","Pending"],["APPROVED","Approved"],["REJECTED","Rejected"]].map(([k,l])=>`<button class="tab ${apTab===k?"on":""}" onclick="apTab='${k}';render()">${l}</button>`).join("")}</div>
+    ${edit&&rows.length>1?`<div class="row" style="margin:0 2px 10px"><button class="btn btn-ghost btn-sm" onclick="selAll()">Select all matched</button><div class="sp"></div><button class="btn btn-green btn-sm hide" id="bulk" onclick="approveMany()"></button></div>`:""}
+    ${rows.map(r=>{const b=bal[r.customer_id];return `<div class="card"><div class="row" style="align-items:flex-start">
+      ${edit&&rows.length>1&&b?`<input type="checkbox" class="ck" aria-label="Select" id="ck_${r.id}" onchange="sel('${r.id}',this.checked)">`:""}
+      <div style="flex:1;min-width:0;cursor:pointer" onclick="openPending('${r.id}')"><div class="row"><span class="title">${rs(r.amount)}</span><span class="chip ch-purple">${modeName(r.mode)}</span>${r.photo?`<span class="chip ch-gray">PHOTO</span>`:""}</div>
+      <div style="font-size:14px;margin-top:4px;font-weight:500">${esc(r.customers?.name)}</div>
+      <div class="sub">${fmtDT(r.created_at)} · by ${esc(pname(r.created_by))}${b?` · owes ${rs(b.dues)}`:""}</div>
+      ${r.note?`<div class="sub">Note: ${esc(r.note)}</div>`:""}${r.reject_reason?`<div class="sub" style="color:var(--red)">Rejected: ${esc(r.reject_reason)}</div>`:""}</div>
+      ${edit?(b?`<button class="btn btn-green btn-sm" onclick="quick('${r.id}')">Approve</button>`:`<button class="btn btn-ghost btn-sm" onclick="openPending('${r.id}')">Match</button>`):""}</div></div>`;}).join("")
+      ||`<div class="empty">${apTab==="PENDING"?"Nothing to approve":"Nothing here"}</div>`}</div>`;
+}
+function sel(id,on){S.sel[on?"add":"delete"](id);const b=$("bulk");b.classList.toggle("hide",!S.sel.size);
+  b.textContent=`Approve ${S.sel.size} (${rs(S.rows.filter(r=>S.sel.has(r.id)).reduce((a,r)=>a+num(r.amount),0))})`;}
+function selAll(){S.rows.forEach(r=>{const c=$("ck_"+r.id);if(c){c.checked=true;sel(r.id,true);}});}
+/* same customer, same amount, within 3 days: maybe entered twice */
+async function twins(party,amount,date,skip){
+  const d=new Date(date+"T00:00Z"),sh=n=>new Date(d.getTime()+n*864e5).toISOString().slice(0,10);
+  let b=sb.from("books_payment_list").select("id,number,date,mode,origin").eq("party_id",party).eq("amount",amount).gte("date",sh(-3)).lte("date",sh(3)).limit(5);
+  if(skip)b=b.neq("id",skip);return q(b);
+}
+const defaults=r=>({amount:num(r.amount),date:isoIST(new Date(r.created_at)),mode:r.mode==="ONLINE"?"UPI":r.mode,reference:"",note:r.note||""});
+const quick=id=>once(async()=>{const r=S.rows.find(x=>x.id===id),b=S.bal[r.customer_id],d=defaults(r);
+  try{if((await twins(b.id,d.amount,d.date)).length){busy=false;openPending(id);return;}
+    await rpc("books_approve",{p_skyops:id,p:{...d,party_id:b.id}});toast(`${rs(r.amount)} approved`);render(true);}catch(e){toast(nice(e),5000);render(true);}});
+const approveMany=()=>once(async()=>{const list=S.rows.filter(r=>S.sel.has(r.id));let done=0;const held=[];
+  if(!confirm(`Approve ${list.length} payments, total ${rs(list.reduce((a,r)=>a+num(r.amount),0))}?`))return;
+  for(const r of list){const b=S.bal[r.customer_id],d=defaults(r);try{if((await twins(b.id,d.amount,d.date)).length){held.push(r.customers?.name);continue;}
+    await rpc("books_approve",{p_skyops:r.id,p:{...d,party_id:b.id}});done++;}catch(e){held.push(r.customers?.name);if(/internet/.test(nice(e)))break;}}
+  await render(true);if(held.length)modal(`<h2>${done} approved</h2><p class="sub" style="font-size:13px;margin:8px 0">These were left pending because they may already be entered, or could not be saved. Open each one to check:</p>${held.map(n=>`<div class="itemline"><span class="nm">${esc(n)}</span></div>`).join("")}<button class="btn btn-blue btn-block" style="margin-top:16px" onclick="closeModal()">OK</button>`);
+  else toast(`${done} payments approved`);});
+async function openPending(id){
+  let r;try{r=await q(sb.from("payments").select("*, customers(name)").eq("id",id).maybeSingle());}catch(e){toast(nice(e));return;}
+  if(!r){toast("This payment was deleted");return;}
+  if(r.books_status==="APPROVED"){const p=await q(sb.from("books_payments").select("id").eq("skyops_id",id).maybeSingle());if(p)openPayment(p.id);return;}
+  const party=await q(sb.from("books_party_bal").select("*").eq("customer_id",r.customer_id).maybeSingle());
+  let photo="";if(r.photo){const {data}=await sb.storage.from("photos").createSignedUrl(r.photo,3600);photo=data?.signedUrl?`<label>Photo</label><img src="${esc(data.signedUrl)}" alt="Payment proof" style="width:100%;border-radius:12px" onerror="this.outerHTML='<div class=sub>Photo not available</div>'">`:"";}
+  const head=`<div class="row"><h2>${rs(r.amount)}</h2><div class="sp"></div><span class="chip ch-purple">${modeName(r.mode)}</span></div>
+    <div class="sub">${esc(r.customers?.name)} · ${fmtDT(r.created_at)} · collected by ${esc(pname(r.created_by))}</div>`;
+  if(r.books_status==="REJECTED"){modal(head+`<div class="card" style="margin-top:12px">Rejected: ${esc(r.reject_reason)}</div>${photo}${can("books_approve")?`<button class="btn btn-ghost btn-block" style="margin-top:14px" onclick="act('books_unreject',{p_skyops:'${id}'},'Moved back to pending')">Move back to pending</button>`:""}`);return;}
+  if(r.books_status==="ZOHO"){modal(head+`<div class="card" style="margin-top:12px">Already in the Zoho data.</div>${photo}`);return;}
+  if(!can("books_approve")){modal(head+`<div class="card" style="margin-top:12px">Waiting for approval.</div>${photo}`);return;}
+  if(!party){matchOne(r.customer_id,r.customers?.name,()=>openPending(id),head);return;}
+  payForm({kind:"approve",skyops:r,party,v:defaults(r),head,photo});
+}
+const act=(f,a,msg)=>once(async()=>{try{await rpc(f,a);toast(msg);closeModal();setTimeout(()=>render(true),60);}catch(e){toast(nice(e),5000);}});
+/* ================= PAYMENT FORM (approve, add, edit) ================= */
+let F=null;
+async function payForm(o){
+  F={...o,choose:!!o.choose,alloc:o.alloc||{},wo:num(o.v.writeoff)>0};
+  modal(`${o.head||`<h2>${o.kind==="edit"?"Edit payment #"+o.number:"Add payment"}</h2>`}
+    ${o.party?`<div class="card" style="margin-top:12px;padding:11px 13px"><div class="row"><div style="flex:1"><div style="font-weight:600;font-size:14px">${esc(o.party.name)}</div><div class="sub" id="pfDues"></div></div>${o.kind!=="approve"?`<button class="btn btn-ghost btn-sm" onclick="changeParty()">Change</button>`:""}</div></div>`
+      :`<label for="pfFind">Customer</label><input id="pfFind" placeholder="Search customer" autocomplete="off" oninput="findParty()"><div class="pick hide" id="pfPick"></div>`}
+    <div id="pfWarn"></div>
+    <div class="two"><div><label for="pfAmt">Amount received (₹)</label><input id="pfAmt" type="number" min="0" step="any" inputmode="decimal" value="${o.v.amount||""}" oninput="pfCalc()"></div>
+      <div><label for="pfDate">Date</label><input id="pfDate" type="date" max="${isoIST()}" value="${o.v.date||isoIST()}" onchange="pfTwin()"></div></div>
+    <label>Mode</label><div class="row" style="gap:6px;flex-wrap:wrap" id="pfMode">${MODES.map(m=>`<button class="tab ${o.v.mode===m[0]?"on":""}" data-m="${m[0]}" onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on');pfDraft()">${m[1]}</button>`).join("")}</div>
+    <label for="pfRef">Reference (optional)</label><input id="pfRef" value="${esc(o.v.reference)}" placeholder="UTR, cheque number" oninput="pfDraft()">
+    <label for="pfNote">Note (optional)</label><input id="pfNote" value="${esc(o.v.note)}" oninput="pfDraft()">
+    <div id="pfInv"></div>${o.photo||""}
+    <button class="btn btn-green btn-block" style="margin-top:18px" id="pfGo" onclick="pfSave()">${o.kind==="approve"?"Approve":"Save payment"}</button>
+    ${o.kind==="approve"?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="rejectForm('${o.skyops.id}')">Reject</button>`:""}`);
+  if(o.party)await pfInvoices();
+}
+async function pfInvoices(){
+  const mine=F;const [inv,b]=await Promise.all([all(()=>sb.from("books_invoice_bal").select("id,number,date,total,balance").eq("party_id",F.party.id).gt("balance",0).order("date").order("number").order("id")),
+    q(sb.from("books_party_bal").select("dues").eq("id",F.party.id).single())]);
+  if(F!==mine||!$("pfInv"))return;
+  // while editing, what this payment settled earlier is available again
+  const own=Object.fromEntries((F.own||[]).filter(()=>F.party.id===F.ownParty).map(x=>[x.invoice_id,x]));
+  const m=new Map(inv.map(i=>[i.id,{...i,balance:num(i.balance)}]));
+  Object.values(own).forEach(x=>{if(m.has(x.invoice_id))m.get(x.invoice_id).balance+=num(x.amount);else m.set(x.invoice_id,{id:x.invoice_id,number:x.number,date:x.date,balance:num(x.amount)});});
+  F.inv=[...m.values()].sort((a,c)=>a.date.localeCompare(c.date)||a.number.localeCompare(c.number));
+  const ownParty=F.kind==="edit"&&F.party.id===F.ownParty;
+  F.dues=num(b.dues)+(ownParty?num(F.v.amount)+num(F.v.writeoff):0);$("pfDues").textContent=(F.kind==="edit"?"Owes without this payment: ":"Owes ")+rs(F.dues);
+  pfCalc();pfTwin();
+}
+const r2=n=>Math.round(n*100)/100;
+function split(amt){ // how the money will settle invoices
+  const out=[];let left=amt;
+  for(const i of F.inv||[]){if(F.choose&&!(i.id in F.alloc))continue;if(left<=0)break;const x=r2(Math.min(left,i.balance));out.push([i,x]);left=r2(left-x);}
+  return {out,left};
+}
+function pfCalc(){
+  if(!F.inv||!$("pfInv"))return;const amt=r2(num($("pfAmt").value)),{out,left}=split(amt);
+  const last=out[out.length-1],gap=last?r2(last[0].balance-last[1]):0;       // what stays unpaid on the last invoice touched
+  const woOld=$("pfWo")?.value;if(!F.woTouched)F.woAmt=F.wo&&num(F.v.writeoff)&&F.kind==="edit"&&!F.moved?num(F.v.writeoff):gap;else F.woAmt=num(woOld);
+  $("pfInv").innerHTML=`<label>Settles</label><div class="card" style="padding:10px 13px;margin-bottom:0">
+    ${F.choose?F.inv.map(i=>{const s=out.find(o=>o[0].id===i.id);return `<label class="invck"><input type="checkbox" class="ck" ${i.id in F.alloc?"checked":""} onchange="pick('${i.id}',this.checked)"><span style="flex:1">#${esc(i.number)} <span class="sub">${fmtD(i.date)} · due ${rs(i.balance)}</span></span><b>${s?rs(s[1]):""}</b></label>`;}).join("")
+      :out.slice(0,6).map(([i,x])=>`<div class="itemline" style="padding:6px 0"><span class="nm" style="font-weight:500">#${esc(i.number)} <span class="u">${fmtD(i.date)}</span></span><span>${rs(x)}${x<i.balance?` <span class="sub">of ${rs(i.balance)}</span>`:""}</span></div>`).join("")+(out.length>6?`<div class="sub">and ${out.length-6} more invoices</div>`:"")}
+    ${left>0&&amt?`<div class="sub" style="margin-top:6px">${rs(left)} stays as advance</div>`:""}${!out.length&&!left?`<div class="sub">Enter the amount</div>`:""}
+    ${F.inv.length>1?`<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="F.choose=!F.choose;F.alloc={};pfCalc()">${F.choose?"Use oldest first":"Choose invoices"}</button>`:""}</div>
+    ${last&&(gap>0||F.wo)?`<label class="invck" style="margin-top:12px"><input type="checkbox" class="ck" id="pfWoCk" ${F.wo?"checked":""} onchange="F.wo=this.checked;F.woTouched=false;F.moved=true;pfCalc()"><span>Write off the balance (discount)</span></label>
+      ${F.wo?`<div class="row"><input id="pfWo" type="number" min="0" step="any" inputmode="decimal" value="${F.woAmt||""}" aria-label="Write-off amount" oninput="F.woTouched=true;F.woAmt=num(this.value);after()"></div>`:""}`:""}
+    <div class="sub" id="pfAfter" style="margin-top:10px;font-size:13px"></div>`;
+  if(!(last&&(gap>0||F.wo)))F.wo=false;
+  after();pfDraft();
+}
+function after(){const e=$("pfAfter");if(e)e.innerHTML=`Dues after this: <b style="color:var(--text)">${rs(r2(F.dues-num($("pfAmt").value)-(F.wo?F.woAmt:0)))}</b>`;}
+function pick(id,on){if(on)F.alloc[id]=1;else delete F.alloc[id];pfCalc();}
+async function pfTwin(){if(!F.party||!$("pfWarn"))return;const a=num($("pfAmt").value),d=$("pfDate").value;if(!a||!d){$("pfWarn").innerHTML="";return;}
+  try{const t=await twins(F.party.id,a,d,F.id);if($("pfWarn"))$("pfWarn").innerHTML=t.length?`<div class="notif notif-red" style="margin-top:12px;cursor:default">Check first: the same amount from this customer is already entered (${t.map(x=>`#${x.number} on ${fmtD(x.date)}${x.origin==="zoho"?", from Zoho":""}`).join("; ")}).</div>`:"";}catch(e){}}
+const DK=()=>LS+"payment_draft";
+function pfDraft(){if(F?.kind!=="add"||!$("pfAmt"))return;try{localStorage.setItem(DK(),JSON.stringify({t:Date.now(),party:F.party,v:pfRead()}));}catch(e){}}
+const pfRead=()=>({amount:r2(num($("pfAmt").value)),date:$("pfDate").value,mode:document.querySelector("#pfMode .on")?.dataset.m||null,reference:$("pfRef").value.trim(),note:$("pfNote").value.trim()});
+const pfSave=()=>once(async()=>{
+  if(!F.party){toast("Choose the customer");return;}const v=pfRead();
+  if(!(v.amount>0)){toast("Enter the amount");return;}if(!v.mode){toast("Choose the mode");return;}if(!v.date){toast("Enter the date");return;}
+  if(!F.inv){toast("Still loading invoices, one moment");return;}
+  if(F.choose&&!Object.keys(F.alloc).length){toast("Tick at least one invoice, or use oldest first");return;}
+  const p={...v,party_id:F.party.id,writeoff:F.wo?r2(F.woAmt||0):0};
+  if(F.choose)p.allocations=split(v.amount).out.map(([i,x])=>({invoice_id:i.id,amount:x}));
+  $("pfGo").disabled=true;
+  try{const id=F.kind==="approve"?await rpc("books_approve",{p_skyops:F.skyops.id,p}):await rpc("books_save_payment",{p_id:F.id||null,p});
+    if(F.kind==="add")try{localStorage.removeItem(DK());}catch(e){}
+    toast(F.kind==="approve"?"Approved":"Saved");F=null;await render(true);openPayment(id);
+  }catch(e){toast(nice(e),5000);if($("pfGo"))$("pfGo").disabled=false;}});
+function addPayment(party){
+  let d=null;try{d=JSON.parse(localStorage.getItem(DK())||"null");}catch(e){}
+  if(d&&Date.now()-d.t<864e5&&d.v?.amount&&(!party||d.party?.id===party.id)){toast("Unfinished entry restored");payForm({kind:"add",party:party||d.party,v:d.v});return;}
+  payForm({kind:"add",party,v:{amount:"",date:isoIST(),mode:null,reference:"",note:""}});
+}
+let fT;function findParty(){clearTimeout(fT);fT=setTimeout(async()=>{const s=$("pfFind")?.value.trim();if(!s){$("pfPick").classList.add("hide");return;}
+  try{const l=await q(sb.from("books_party_bal").select("id,name,dues").ilike("name",like(s)).order("dues",{ascending:false}).limit(12));if(!$("pfPick"))return;S.found=l;
+  $("pfPick").classList.remove("hide");$("pfPick").innerHTML=l.map((p,i)=>`<div onclick="setParty(${i})">${esc(p.name)} <span class="sub">owes ${rs(p.dues)}</span></div>`).join("")||`<div>No match</div>`;}catch(e){toast(nice(e));}},220);}
+function setParty(i){const v=pfRead();payForm({...F,party:S.found[i],v:{...v,writeoff:0},choose:false,alloc:{}});}
+function changeParty(){const v=pfRead();payForm({...F,party:null,v:{...v,writeoff:0},choose:false,alloc:{}});}
+function rejectForm(id){modal(`<h2>Reject payment</h2><label for="rjR">Reason (the staff member will see this)</label><textarea id="rjR" rows="3"></textarea>
+  <button class="btn btn-red btn-block" style="margin-top:16px" onclick="const r=$('rjR').value.trim();if(!r){toast('Write the reason');return;}act('books_reject',{p_skyops:'${id}',p_reason:r},'Rejected')">Reject</button>`);}
+/* ================= PAYMENT DETAIL ================= */
+async function openPayment(id){
+  let p,al;try{[p,al]=await Promise.all([q(sb.from("books_payment_list").select("*").eq("id",id).maybeSingle()),q(sb.from("books_allocations").select("amount,books_invoices(id,number,date)").eq("payment_id",id))]);}catch(e){toast(nice(e));return;}
+  if(!p){toast("This payment no longer exists");return;}
+  S.pay={...p,own:al.map(a=>({invoice_id:a.books_invoices.id,number:a.books_invoices.number,date:a.books_invoices.date,amount:a.amount})).sort((a,b)=>a.date.localeCompare(b.date))};
+  modal(`<div class="row"><h2>${rs(p.amount)}</h2><div class="sp"></div><span class="chip ch-purple">${modeName(p.mode)}</span>${p.origin==="zoho"?`<span class="chip ch-gray">ZOHO</span>`:`<span class="chip ch-green">APPROVED</span>`}</div>
+    <div class="sub">Payment #${p.number} · ${fmtD(p.date)}${p.deposit?" · into "+esc(p.deposit):""}</div>
+    <div style="font-weight:600;margin-top:8px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${p.party_id}'),80)">${esc(p.party)} ›</div>
+    ${p.reference?`<div class="sub">Reference: ${esc(p.reference)}</div>`:""}${p.note?`<div class="sub">Note: ${esc(p.note)}</div>`:""}
+    <label>Settled</label>${S.pay.own.map(a=>`<div class="itemline" style="cursor:pointer" onclick="openInvoice('${a.invoice_id}')"><span class="nm">Invoice #${esc(a.number)} <span class="u">${fmtD(a.date)}</span></span>${rs(a.amount)}</div>`).join("")||`<div class="sub">No invoice</div>`}
+    ${num(p.writeoff)?`<div class="itemline"><span class="nm">Written off</span>${rs(p.writeoff)}</div>`:""}${num(p.unused)?`<div class="itemline"><span class="nm">Advance</span>${rs(p.unused)}</div>`:""}
+    ${p.approved_by?`<div class="sub" style="margin-top:8px">Approved by ${esc(pname(p.approved_by))} · ${fmtDT(p.approved_at)}</div>`:""}
+    <button class="btn btn-blue btn-block" style="margin-top:16px" onclick="receipt()">Share receipt</button>
+    ${can("books_approve")?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="editPay()">Edit</button>`:""}
+    ${isOwner()?`<button class="btn btn-ghost btn-block" style="margin-top:8px;color:var(--red)" onclick="delPay()">Delete</button>`:""}
+    ${p.origin==="zoho"?`<div class="sub" style="margin-top:10px">This came from Zoho. If you load a new Zoho backup, Zoho's version comes back.</div>`:""}`);
+}
+async function editPay(){const p=S.pay;let party;try{party=await q(sb.from("books_party_bal").select("*").eq("id",p.party_id).single());}catch(e){toast(nice(e));return;}
+  payForm({kind:"edit",id:p.id,number:p.number,party,ownParty:p.party_id,own:p.own,v:{amount:num(p.amount),date:p.date,mode:p.mode,reference:p.reference,note:p.note,writeoff:num(p.writeoff)},
+    choose:p.own.length>0,alloc:Object.fromEntries(p.own.map(a=>[a.invoice_id,1]))});}
+function delPay(){const p=S.pay;if(confirm(`Delete payment #${p.number} of ${rs(p.amount)} from ${p.party}?\n\nTheir dues go up again.${p.skyops_id?" The staff entry goes back to pending.":""}`))act("books_delete_payment",{p_id:p.id},"Deleted");}
+/* ================= CUSTOMERS ================= */
+let cuF="due",cuQ="",cuS="dues";
+async function vCustomers(_,ok){
+  const rows=await all(()=>sb.from("books_party_bal").select("*").order("name").order("id"));if(!ok())return;S.rows=rows;
+  app.innerHTML=`<div class="page"><div class="searchbar"><input id="cuQ" type="search" placeholder="Search customer" value="${esc(cuQ)}" oninput="cuQ=this.value;drawCu()"></div>
+    <div class="row" style="flex-wrap:wrap;margin-bottom:10px"><div class="tabs" style="margin:0">${[["due","Owe you"],["old","Over 60 days"],["adv","Advance"],["all","All"]].map(([k,l])=>`<button class="tab" data-f="${k}" onclick="cuF='${k}';drawCu()">${l}</button>`).join("")}</div>
+    <div class="sp"></div><select id="cuS" aria-label="Sort" style="width:auto;padding:8px 10px;font-size:13px" onchange="cuS=this.value;drawCu()"><option value="dues">Highest dues</option><option value="name">Name</option><option value="old">Oldest dues</option></select></div><div id="cuL"></div></div>`;
+  $("cuS").value=cuS;drawCu();
+}
+function drawCu(){const s=cuQ.trim().toLowerCase();document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===cuF));
+  const old=r=>num(r.a61)+num(r.a91);
+  let l=S.rows.filter(r=>(!s||r.name.toLowerCase().includes(s))&&(s||cuF==="all"||(cuF==="due"&&num(r.dues)>0)||(cuF==="old"&&old(r)>0)||(cuF==="adv"&&num(r.dues)<0)));
+  l.sort(cuS==="name"?(a,b)=>a.name.localeCompare(b.name):cuS==="old"?(a,b)=>num(b.a91)-num(a.a91)||num(b.a61)-num(a.a61)||num(b.dues)-num(a.dues):(a,b)=>num(b.dues)-num(a.dues));
+  $("cuL").innerHTML=`<div class="sub" style="margin:0 2px 8px">${l.length} customer${l.length===1?"":"s"} · ${rs(l.reduce((a,r)=>a+num(r.dues),0))}</div>`+l.slice(0,S.cuN||80).map(r=>`<div class="card tap" onclick="go('party/${r.id}')"><div class="row"><span class="title" style="font-size:14px;flex:1">${esc(r.name)}</span><b style="color:var(${num(r.dues)>0?"--text":"--green"})">${rs(r.dues)}</b></div>
+    <div class="sub">${num(r.dues)>0?`${r.open_n} unpaid`:"Nothing due"}${num(r.a91)?` · <span style="color:var(--red)">${rs(r.a91)} over 90 days</span>`:""}${r.last_pay?` · last paid ${fmtD(r.last_pay)}`:""}</div></div>`).join("")
+    +(l.length>(S.cuN||80)?`<button class="btn btn-ghost btn-block" onclick="S.cuN=(S.cuN||80)+80;drawCu()">Show more</button>`:"")||`<div class="empty">No customers</div>`;}
+/* ================= LEDGER ================= */
+const fy=()=>{const t=isoIST(),y=+t.slice(0,4)-(t.slice(5,7)<"04"?1:0);return y+"-04-01";};
+let ldR="all",ldFrom=null,ldTo=null;
+async function vParty(id,ok){
+  if(ldR==="fy"){ldFrom=fy();ldTo=null;}else if(ldR==="90"){ldFrom=isoIST(new Date(Date.now()-90*864e5));ldTo=null;}else if(ldR==="all"){ldFrom=ldTo=null;}
+  const [p,L]=await Promise.all([q(sb.from("books_party_bal").select("*").eq("id",id).maybeSingle()),rpc("books_ledger",{p_party:id,p_from:ldFrom,p_to:ldTo})]);
+  if(!ok())return;if(!p){app.innerHTML=`<div class="empty">Customer not found</div>`;return;}S.p=p;S.L=L;
+  const seg=[["0 to 30",p.a0,"--green"],["31 to 60",p.a31,"--blue"],["61 to 90",p.a61,"--amber"],["Over 90",p.a91,"--red"]];
+  app.innerHTML=`<div class="page"><div class="card"><div class="title" style="font-size:16px">${esc(p.name)}</div>${p.phone?`<div class="sub">${esc(p.phone)}</div>`:""}
+      <div class="big" style="margin-top:6px">${rs(Math.abs(p.dues))}</div><div class="sub">${num(p.dues)>0?"owes you":num(p.dues)<0?"advance with you":"nothing due"}${num(p.advance)&&num(p.dues)>0?` (after ${rs(p.advance)} advance)`:""}</div>
+      ${num(p.dues)>0?`<div class="ages">${seg.map(s=>`<div><span class="dot2" style="background:var(${s[2]})"></span>${s[0]}<b>${rs(s[1])}</b></div>`).join("")}</div>`:""}
+      <div class="row" style="margin-top:14px;flex-wrap:wrap">${can("books_approve")?`<button class="btn btn-green btn-sm" onclick="addPayment(S.p)">Add payment</button>`:""}<button class="btn btn-blue btn-sm" onclick="statement()">Share statement</button>${isOwner()?`<button class="btn btn-ghost btn-sm" onclick="partyMore()">More</button>`:""}</div></div>
+    <div class="tabs">${[["all","All"],["fy","This year"],["90","90 days"],["pick","Dates"]].map(([k,l])=>`<button class="tab ${ldR===k?"on":""}" onclick="${k==="pick"?"ldPick()":`ldR='${k}';render(true)`}">${l}</button>`).join("")}</div>
+    ${ldR==="pick"?`<div class="sub" style="margin:-4px 2px 10px">${ldFrom?fmtD(ldFrom):"Start"} to ${ldTo?fmtD(ldTo):"today"}</div>`:""}<div class="card" style="padding:4px 14px" id="ldL"></div></div>`;drawLd();
+}
+function drawLd(){const L=S.L,n=S.ldN||60,r=L.rows.slice().reverse();
+  $("ldL").innerHTML=r.slice(0,n).map(e=>`<div class="led" onclick="openRow('${e.kind}','${e.id}','${e.pay||""}')"><div style="flex:1;min-width:0"><div class="nm">${KIND[e.kind]}${e.ref&&e.kind!=="ADJUSTMENT"?" #"+esc(e.ref):""}</div><div class="sub">${fmtD(e.date)}${e.kind==="PAYMENT"?" · "+modeName(e.note.split(" · ")[0]):""}</div></div>
+    <div style="text-align:right"><div style="font-weight:600;color:var(${num(e.dr)?"--text":"--green"})">${num(e.dr)?"+":"-"} ${rs(num(e.dr)||num(e.cr))}</div><div class="sub">Balance ${rs(e.bal)}</div></div></div>`).join("")
+    +(r.length>n?`<button class="btn btn-ghost btn-block" style="margin:10px 0" onclick="S.ldN=(S.ldN||60)+100;drawLd()">Show older (${r.length-n})</button>`:num(L.opening)?`<div class="led" style="cursor:default"><div class="nm" style="flex:1">Opening balance</div><b>${rs(L.opening)}</b></div>`:"")||`<div class="empty">No entries in these dates</div>`;}
+function openRow(k,id,pay){if(k==="INVOICE")openInvoice(id);else if(k==="PAYMENT"||(k==="WRITE_OFF"&&pay))openPayment(pay||id);else openCredit(id);}
+function ldPick(){modal(`<h2>Choose dates</h2><div class="two"><div><label for="lf">From</label><input id="lf" type="date" value="${ldFrom||fy()}"></div><div><label for="lt">To</label><input id="lt" type="date" value="${ldTo||isoIST()}"></div></div>
+  <button class="btn btn-blue btn-block" style="margin-top:16px" onclick="ldFrom=$('lf').value||null;ldTo=$('lt').value||null;if(ldFrom&&ldTo&&ldFrom>ldTo){toast('From date is after To date');return;}ldR='pick';closeModal();setTimeout(()=>render(true),60)">Show</button>`);}
+function partyMore(){modal(`<h2>${esc(S.p.name)}</h2><p class="sub" style="margin:8px 0 14px;font-size:13px">If this customer exists twice, move this ledger into the other one. All invoices and payments go along.</p>
+  <label for="mgQ">Merge into</label><input id="mgQ" placeholder="Search the other customer" oninput="mgFind()" autocomplete="off"><div class="pick hide" id="mgP"></div>
+  ${S.p.customer_id?`<button class="btn btn-ghost btn-block" style="margin-top:16px" onclick="if(confirm('Remove the match with the SkyOps customer?'))act('books_unlink',{p_party:S.p.id},'Match removed')">Remove match with SkyOps customer</button>`:""}`);}
+let mT;function mgFind(){clearTimeout(mT);mT=setTimeout(async()=>{const s=$("mgQ")?.value.trim();if(!s)return;const l=await q(sb.from("books_party_bal").select("id,name,dues").ilike("name",like(s)).neq("id",S.p.id).limit(10));if(!$("mgP"))return;S.mg=l;
+  $("mgP").classList.remove("hide");$("mgP").innerHTML=l.map((p,i)=>`<div onclick="mgDo(${i})">${esc(p.name)} <span class="sub">owes ${rs(p.dues)}</span></div>`).join("")||"<div>No match</div>";},220);}
+const mgDo=i=>once(async()=>{const t=S.mg[i];if(!confirm(`Merge "${S.p.name}" into "${t.name}"?\n\nCombined dues: ${rs(num(S.p.dues)+num(t.dues))}. This cannot be undone.`))return;
+  try{await rpc("books_merge",{p_from:S.p.id,p_to:t.id});toast("Merged");clearModal();history.replaceState(null,"","#party/"+t.id);render();}catch(e){toast(nice(e),5000);}});
+/* ================= INVOICES ================= */
+let ivF="open",ivQ="",ivT;
+async function vInvoices(_,ok){
+  app.innerHTML=`<div class="page"><div class="searchbar"><input id="ivQ" type="search" placeholder="Search number or customer" value="${esc(ivQ)}" oninput="ivQ=this.value;clearTimeout(ivT);ivT=setTimeout(()=>loadIv(),280)"></div>
+    <div class="tabs">${[["open","Unpaid"],["all","All"],["paid","Paid"],["draft","Draft"]].map(([k,l])=>`<button class="tab ${ivF===k?"on":""}" data-v="${k}" onclick="ivF='${k}';loadIv()">${l}</button>`).join("")}</div><div id="ivL"><div class="spin"></div></div></div>`;
+  await loadIv();
+}
+let ivSeq=0;
+async function loadIv(more){
+  const my=++ivSeq,s=ivQ.trim().replace(/^#/,"");document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===ivF));
+  let b=sb.from("books_invoice_bal").select("id,number,date,party,status,total,balance,days").order("date",{ascending:false}).order("number",{ascending:false}).order("id");
+  if(ivF==="open")b=b.gt("balance",0);if(ivF==="paid")b=b.eq("status","final").eq("balance",0);if(ivF==="draft")b=b.eq("status","draft");
+  if(s){const v='"'+like(s).replace(/[\\"]/g,"\\$&")+'"';b=b.or(`number.ilike.${v},party.ilike.${v}`);}
+  const at=more?S.iv.length:0;let d;try{d=await q(b.range(at,at+49));}catch(e){if($("ivL"))$("ivL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
+  if(my!==ivSeq||!$("ivL"))return;S.iv=more?[...S.iv,...d]:d;
+  $("ivL").innerHTML=S.iv.map(i=>`<div class="card tap" onclick="openInvoice('${i.id}')"><div class="row"><span class="title" style="font-size:14px;flex:1">#${esc(i.number)} · ${esc(i.party)}</span><b>${rs(i.total)}</b></div>
+    <div class="row"><span class="sub" style="flex:1">${fmtD(i.date)}${num(i.balance)?` · ${i.days} days`:""}</span>${i.status==="draft"?`<span class="chip ch-gray">DRAFT</span>`:num(i.balance)?`<span class="chip ${i.days>60?"ch-red":"ch-amber"}">DUE ${rs(i.balance)}</span>`:`<span class="chip ch-green">PAID</span>`}</div></div>`).join("")
+    +(d.length===50?`<button class="btn btn-ghost btn-block" onclick="loadIv(true)">Show more</button>`:"")||`<div class="empty">No invoices</div>`;
+}
+const lines=l=>`<div class="tw"><table class="lt"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.item_name||x.description)}</td><td class="n">${fmt(x.qty)} ${esc(x.unit)}</td><td class="n">${fmt(x.rate)}</td><td class="n">${fmt(x.amount)}</td></tr>`).join("")}</tbody></table></div>`;
+async function openInvoice(id){
+  let i,l,a;try{[i,l,a]=await Promise.all([q(sb.from("books_invoice_bal").select("*").eq("id",id).maybeSingle()),q(sb.from("books_lines").select("*").eq("invoice_id",id).order("pos")),
+    q(sb.from("books_allocations").select("amount,payment_id,books_payments(id,number,date,mode),books_credits(id,kind,number,date,payment_id)").eq("invoice_id",id))]);}catch(e){toast(nice(e));return;}
+  if(!i){toast("Invoice not found");return;}
+  modal(`<div class="row"><h2>Invoice #${esc(i.number)}</h2><div class="sp"></div>${i.status==="draft"?`<span class="chip ch-gray">DRAFT</span>`:num(i.balance)?`<span class="chip ch-amber">DUE ${rs(i.balance)}</span>`:`<span class="chip ch-green">PAID</span>`}</div>
+    <div class="sub">${fmtD(i.date)}</div><div style="font-weight:600;margin:6px 0 12px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${i.party_id}'),80)">${esc(i.party)} ›</div>${i.note?`<div class="sub" style="margin-bottom:8px">${esc(i.note)}</div>`:""}
+    ${lines(l)}${num(i.adjustment)?`<div class="itemline"><span class="nm">Adjustment</span>${rs(i.adjustment)}</div>`:""}${num(i.round_off)?`<div class="itemline"><span class="nm">Round off</span>${rs(i.round_off)}</div>`:""}
+    <div class="itemline"><span class="nm" style="font-weight:700">Total</span><b>${rs(i.total)}</b></div>
+    ${a.length?`<label>Settled by</label>${a.map(x=>x.books_payments?`<div class="itemline" style="cursor:pointer" onclick="openPayment('${x.payment_id}')"><span class="nm">Payment #${x.books_payments.number} <span class="u">${fmtD(x.books_payments.date)} · ${modeName(x.books_payments.mode)}</span></span>${rs(x.amount)}</div>`
+      :`<div class="itemline"><span class="nm">${KIND[x.books_credits.kind]} <span class="u">${fmtD(x.books_credits.date)}</span></span>${rs(x.amount)}</div>`).join("")}`:""}`);
+}
+async function openCredit(id){
+  let c,l;try{[c,l]=await Promise.all([q(sb.from("books_credits").select("*").eq("id",id).maybeSingle()),q(sb.from("books_lines").select("*").eq("credit_id",id).order("pos"))]);}catch(e){toast(nice(e));return;}
+  if(c)modal(`<h2>${KIND[c.kind]}${c.number&&c.kind!=="ADJUSTMENT"?" "+esc(c.number):""}</h2><div class="sub">${fmtD(c.date)}</div><div class="big" style="margin:8px 0">${rs(c.amount)}</div>${c.note?`<div class="sub" style="margin-bottom:8px">${esc(c.note)}</div>`:""}${l.length?lines(l):""}`);
+}
+/* ================= PAYMENTS ================= */
+let pyF="",pyQ="",pyT,pySeq=0;
+async function vPayments(){
+  app.innerHTML=`<div class="page"><div class="searchbar"><input id="pyQ" type="search" placeholder="Search customer, number, reference" value="${esc(pyQ)}" oninput="pyQ=this.value;clearTimeout(pyT);pyT=setTimeout(()=>loadPy(),280)"></div>
+    <div class="row" style="margin-bottom:12px"><div class="tabs" style="margin:0">${[["","All"],...MODES].map(([k,l])=>`<button class="tab" data-p="${k}" onclick="pyF='${k}';loadPy()">${l}</button>`).join("")}</div></div>
+    ${can("books_approve")?`<button class="btn btn-green btn-sm" style="margin-bottom:12px" onclick="addPayment()">Add payment</button>`:""}<div id="pyL"><div class="spin"></div></div></div>`;await loadPy();
+}
+async function loadPy(more){
+  const my=++pySeq,s=pyQ.trim().replace(/^#/,"");document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("on",b.dataset.p===pyF));
+  let b=sb.from("books_payment_list").select("id,number,date,party,mode,amount,unused,writeoff,reference").order("date",{ascending:false}).order("number",{ascending:false});
+  if(pyF)b=b.eq("mode",pyF);if(s){const v='"'+like(s).replace(/[\\"]/g,"\\$&")+'"';b=b.or(`party.ilike.${v},reference.ilike.${v}`+(/^\d{1,12}$/.test(s)?`,number.eq.${s}`:""));}
+  const at=more?S.py.length:0;let d;try{d=await q(b.range(at,at+49));}catch(e){if($("pyL"))$("pyL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
+  if(my!==pySeq||!$("pyL"))return;S.py=more?[...S.py,...d]:d;
+  $("pyL").innerHTML=S.py.map(p=>`<div class="card tap" onclick="openPayment('${p.id}')"><div class="row"><span class="title" style="font-size:14px;flex:1">${esc(p.party)}</span><b>${rs(p.amount)}</b></div><div class="sub">#${p.number} · ${fmtD(p.date)} · ${modeName(p.mode)}${p.reference?" · "+esc(p.reference):""}${num(p.writeoff)?` · wrote off ${rs(p.writeoff)}`:""}${num(p.unused)?` · advance ${rs(p.unused)}`:""}</div></div>`).join("")
+    +(d.length===50?`<button class="btn btn-ghost btn-block" onclick="loadPy(true)">Show more</button>`:"")||`<div class="empty">No payments</div>`;
+}
+/* ================= MATCH SKYOPS CUSTOMERS ================= */
+const words=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1);
+const grams=s=>{const t=s.toLowerCase().replace(/[^a-z0-9]/g,""),g=new Set();for(let i=0;i<t.length-1;i++)g.add(t.slice(i,i+2));return g;};
+function alike(a,b){const x=grams(a),y=grams(b);let n=0;x.forEach(g=>{if(y.has(g))n++;});const d=x.size+y.size?2*n/(x.size+y.size):0;const wa=words(a),wb=new Set(words(b));return Math.max(d,wa.length?0.9*wa.filter(w=>wb.has(w)).length/Math.max(wa.length,wb.size):0);}
+const suggest=(name,ps)=>ps.map(p=>[alike(name,p.name),p]).filter(x=>x[0]>=.45).sort((a,b)=>b[0]-a[0]||num(b[1].dues)-num(a[1].dues)).slice(0,3).map(x=>x[1]);
+async function vMatch(_,ok){
+  const [cs,ps]=await Promise.all([all(()=>sb.from("customers").select("id,name").order("name").order("id")),all(()=>sb.from("books_party_bal").select("id,name,customer_id,dues,last_inv").order("name").order("id"))]);
+  if(!ok())return;const done=new Set(ps.map(p=>p.customer_id).filter(Boolean));S.free=ps.filter(p=>!p.customer_id);S.un=cs.filter(c=>!done.has(c.id));
+  app.innerHTML=`<div class="page"><div class="card" style="font-size:13px;line-height:1.55">${done.size} of ${cs.length} SkyOps customers are matched. For the rest, tap the same customer from Zoho. Tap <b>New</b> if they were never in Zoho. Until a customer is matched, their payments cannot be approved.</div>
+    ${S.un.map(c=>`<div class="card" id="mt_${c.id}"><div class="title" style="font-size:14px">${esc(c.name)}</div><div class="row" style="flex-wrap:wrap;margin-top:9px;gap:7px">
+      ${suggest(c.name,S.free).map(p=>`<button class="btn btn-ghost btn-sm" style="text-align:left" onclick="link('${c.id}','${p.id}')">${esc(p.name)} · ${rs(p.dues)}</button>`).join("")}
+      <button class="btn btn-ghost btn-sm" onclick="matchOne('${c.id}',S.un.find(x=>x.id==='${c.id}').name)">Search</button><button class="btn btn-ghost btn-sm" onclick="link('${c.id}',null)">New</button></div></div>`).join("")||`<div class="empty">All customers are matched</div>`}</div>`;
+}
+const link=(c,p,then)=>once(async()=>{if(!p&&!confirm("Make a new customer in Books with no old dues?"))return;
+  try{await rpc("books_link",{p_customer:c,p_party:p});toast(p?"Matched":"New customer added");$("mt_"+c)?.remove();if(p&&S.free)S.free=S.free.filter(x=>x.id!==p);
+    if(then){busy=false;await render(true);then();}else if($("modalHost").innerHTML)closeModal();}catch(e){toast(nice(e),5000);}});
+let MO=null;
+async function matchOne(cid,name,then,head){
+  MO={cid,then};modal(`${head||""}<div class="card" style="margin-top:12px"><b>${esc(name)}</b> is not matched to a Books customer yet. Choose the same customer below, then continue.</div>
+    <label for="moQ">Search Books customers</label><input id="moQ" autocomplete="off" oninput="moFind()"><div class="pick" id="moP"><div>Loading…</div></div>
+    <button class="btn btn-ghost btn-block" style="margin-top:14px" onclick="link(MO.cid,null,MO.then)">New customer, no old dues</button>`);
+  try{MO.list=await all(()=>sb.from("books_party_bal").select("id,name,dues").is("customer_id",null).order("name").order("id"));}catch(e){toast(nice(e));return;}
+  MO.sug=suggest(name||"",MO.list);moFind();
+}
+function moFind(){if(!$("moP"))return;const s=$("moQ").value.trim().toLowerCase(),l=s?MO.list.filter(p=>p.name.toLowerCase().includes(s)).slice(0,20):MO.sug;
+  $("moP").innerHTML=l.map(p=>`<div onclick="link(MO.cid,'${p.id}',MO.then)">${esc(p.name)} <span class="sub">owes ${rs(p.dues)}</span></div>`).join("")||`<div>${s?"No match":"No similar name. Type to search."}</div>`;}
+/* ================= SETTINGS ================= */
+async function vSettings(_,ok){
+  const h=await rpc("books_home");if(!ok())return;const m=h.import;
+  app.innerHTML=`<div class="page">${isOwner()?`<div class="card"><div class="title">Zoho data</div>${m?`<div class="sub" style="font-size:13px;line-height:1.6;margin:6px 0 12px">Backup of ${fmtDT(m.backup_at)}<br>${m.invoices} invoices, ${m.payments} payments, ${m.credits} credit notes and adjustments<br>
+      ${m.different?`<span style="color:var(--red)">${m.different} customers do not match Zoho</span>`:`All ${m.customers} customers match Zoho`}</div>`:`<div class="sub" style="margin:6px 0 12px">Not loaded yet</div>`}<button class="btn btn-blue btn-sm" onclick="importForm()">Load Zoho backup</button></div>`:""}
+    <div class="card"><div class="title">Excel backup</div><div class="sub" style="margin:6px 0 12px;font-size:13px">Dues, invoices, payments and your SkyOps records in one Excel file.</div><button class="btn btn-blue btn-sm" id="xlB" onclick="excel()">Download Excel</button></div>
+    <div class="card tap" onclick="go('log')"><div class="title">Activity log</div><div class="sub">Who approved, edited or deleted what</div></div>
+    ${isOwner()?`<div class="card"><div class="title">Who can use Books</div><div class="sub" style="font-size:13px;margin-top:6px">Switch powers on or off in SkyOps > Team.</div></div>`:""}</div>`;
+}
+async function vLog(_,ok){
+  const l=await q(sb.from("books_log").select("*").order("id",{ascending:false}).limit(200));if(!ok())return;
+  const say=x=>x?[x.party,x.amount!=null?rs(x.amount):"",x.mode?modeName(x.mode):"",x.date?fmtD(x.date):"",num(x.writeoff)?"write-off "+rs(x.writeoff):"",x.reason||""].filter(Boolean).join(", "):"";
+  app.innerHTML=`<div class="page">${l.map(x=>`<div class="card"><div class="row"><span class="title" style="font-size:13px;flex:1">${esc(x.action)}${x.ref?" · "+esc(x.ref):""}</span><span class="sub">${fmtDT(x.at)}</span></div><div class="sub">by ${esc(x.by_name)}</div>
+    ${x.action==="PAYMENT EDITED"?`<div class="sub">Before: ${esc(say(x.old))}</div><div class="sub">After: ${esc(say(x.new))}</div>`:`<div class="sub">${esc(say(x.action==="PAYMENT DELETED"?x.old:x.new))}</div>`}</div>`).join("")||`<div class="empty">Nothing yet</div>`}</div>`;
+}
+/* ================= ZOHO IMPORT ================= */
+function importForm(){modal(`<h2>Load Zoho backup</h2><p class="sub" style="font-size:13px;line-height:1.6;margin:8px 0 4px">Choose the ZIP file from Zoho. Only customers, invoices, payments and credit notes are read. Expenses, bills, loans and other accounts are ignored.</p>
+  <p class="sub" style="font-size:13px;line-height:1.6">Loading again replaces the earlier Zoho data. Payments approved in Books stay.</p>
+  <label for="zF">Backup ZIP</label><input id="zF" type="file" accept=".zip,application/zip" onchange="readZip(this.files[0])"><div id="zS" role="status" style="margin-top:14px;font-size:13.5px;line-height:1.6"></div>`);}
+let Z=null;
+async function readZip(file){
+  if(!file)return;const st=m=>{if($("zS"))$("zS").innerHTML=m;};st("Reading the file…");
+  try{
+    await Promise.all([lib(CDN+"jszip/3.10.1/jszip.min.js"),lib(CDN+"PapaParse/5.4.1/papaparse.min.js")]);
+    let zip;try{zip=await JSZip.loadAsync(file);}catch(e){throw new Error(/encrypt/i.test(e.message)?"This ZIP has a password. Open it on your computer, make a new ZIP of the files without a password, and choose that.":"This is not a readable ZIP file.");}
+    const get=async(n,need)=>{const f=Object.values(zip.files).find(x=>!x.dir&&x.name.split("/").pop().toLowerCase()===n.toLowerCase()+".csv");if(!f){if(need)throw new Error(n+".csv is missing in this ZIP.");return[];}
+      const r=Papa.parse((await f.async("string")).replace(/^\uFEFF/,""),{header:true,skipEmptyLines:"greedy"});return r.data;};
+    const [C,I,P,K,KI,R,A]=await Promise.all([get("Contacts",1),get("Invoice",1),get("Customer_Payment",1),get("Credit_Note"),get("Creditnotes_Invoice"),get("Refund"),get("Activity Logs")]);
+    st("Checking the numbers…");Z=prepare(C,I,P,K,KI,R,A);
+    const w=Z.when;st(`<div class="card" style="margin:0"><b>${Z.party.length}</b> customers<br><b>${Z.invoice.length}</b> invoices, up to ${fmtD(Z.last)}<br><b>${Z.payment.length}</b> payments<br><b>${Z.credit.length}</b> credit notes and refunds<br>Total dues in Zoho: <b>${rs(Z.dues)}</b></div>
+      <label for="zW">When was this backup made?</label><input id="zW" type="datetime-local" value="${w}"><div class="sub" style="margin-top:5px">SkyOps payments ticked "Entered in Zoho" before this time are treated as already included, so nothing is counted twice.</div>
+      <button class="btn btn-green btn-block" style="margin-top:16px" id="zGo" onclick="sendZoho()">Load into Books</button>`);
+  }catch(e){Z=null;st(`<span style="color:var(--red)">${esc(nice(e))}</span>`);}
+}
+function prepare(C,I,P,K,KI,R,A){
+  const n=(v,what)=>{const x=Number(String(v??"").replace(/[^0-9.\-]/g,"")||0);if(!isFinite(x))throw new Error("Unreadable number in "+what);return r2(x);}, t=v=>String(v??"").trim();
+  const day=(v,what)=>{v=t(v).slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(v))throw new Error("Unreadable date in "+what+": "+v);return v;};
+  const party=C.filter(c=>t(c["Contact Type"]).toLowerCase()!=="vendor").map(c=>({z:t(c["Contact ID"]),name:t(c["Display Name"])||t(c["Contact Name"])||t(c["Company Name"]),phone:t(c.MobilePhone)||t(c.Phone),active:t(c.Status)!=="Inactive"}));
+  const ids=new Set(party.map(p=>p.z)), chk=(id,name)=>{if(!ids.has(id)){ids.add(id);party.push({z:id,name:t(name)||"Unknown",phone:"",active:false});}return id;};
+  const group=(rows,key)=>{const m=new Map();rows.forEach(r=>{const k=t(r[key]);if(!k)return;m.has(k)?m.get(k).push(r):m.set(k,[r]);});return m;};
+  const ln=(r,q)=>[t(r["Item Name"]),t(r["Item Desc"]),Number(r.Quantity)||0,t(r["Usage unit"]),Number(r["Item Price"])||0,n(r["Item Total"],q)];
+  const byNo=new Map();
+  const invoice=[...group(I,"Invoice ID")].map(([z,r])=>{const h=r[0],w="invoice "+t(h["Invoice Number"]);const o={z,no:t(h["Invoice Number"]),date:day(h["Invoice Date"],w),due:t(h["Due Date"]).slice(0,10),p:chk(t(h["Customer ID"]),h["Customer Name"]),
+      status:t(h["Invoice Status"]),total:n(h.Total,w),bal:n(h.Balance,w),adj:n(h.Adjustment,w),ro:n(h["Round Off"],w),note:t(h.Subject)||t(h.PurchaseOrder),lines:r.map(x=>ln(x,w))};
+    if(byNo.has(o.no))throw new Error("Invoice number "+o.no+" is used twice in Zoho. Please correct it there first.");byNo.set(o.no,o);return o;}).filter(o=>o.status!=="Void");
+  const MODE={cash:"CASH",check:"CHEQUE",cheque:"CHEQUE",upi:"UPI"};
+  const app=(rows,num2,amt,w)=>rows.filter(r=>t(r[num2])).map(r=>{const i=byNo.get(t(r[num2]));if(!i)throw new Error(w+" is linked to a missing invoice "+r[num2]);return [i.z,n(r[amt],w)];});
+  const payment=[...group(P,"CustomerPayment ID")].map(([z,r])=>{const h=r[0],w="payment "+t(h["Payment Number"]),ref=t(h["Reference Number"]);return {z,no:String(parseInt(t(h["Payment Number"]).replace(/\D/g,""),10)),date:day(h.Date,w),p:chk(t(h.CustomerID),h["Customer Name"]),
+      mode:/^upi/i.test(ref)?"UPI":MODE[t(h.Mode).toLowerCase()]||"BANK",dep:t(h["Deposit To"]),amt:n(h.Amount,w),unused:n(h["Unused Amount"],w),ref,note:t(h.Description),app:app(r,"Invoice Number","Amount Applied to Invoice",w)};});
+  const nos=new Set(payment.map(p=>p.no));if(nos.size!==payment.length||nos.has("NaN"))throw new Error("Some payment numbers repeat in Zoho.");
+  const ap=group(KI,"Credit Note Number"), credit=[], cn=new Map();
+  [...group(K,"CreditNotes ID")].forEach(([z,r])=>{const h=r[0],w="credit note "+t(h["Credit Note Number"]);if(["Void","Draft"].includes(t(h["Credit Note Status"])))return;const o={z,kind:"CREDIT_NOTE",no:t(h["Credit Note Number"]),date:day(h["Credit Note Date"],w),p:chk(t(h["Customer ID"]),h["Customer Name"]),
+      amt:n(h.Total,w),bal:n(h.Balance,w),note:t(h["Reference#"]),lines:r.map(x=>ln(x,w)),app:app(ap.get(t(h["Credit Note Number"]))||[],"Invoice Number","Amount",w)};if(o.amt>0)credit.push(o);cn.set(o.no,o);});
+  R.forEach((r,i)=>{const v=Object.values(r),no=t(r["Credit Note Number"])||t(v[1]),c=cn.get(no),a=n(r.Amount,"refund");if(!c)throw new Error("A refund is linked to a missing credit note "+no);if(a>0)credit.push({z:"refund-"+no+"-"+i,kind:"REFUND",no,date:day(r.Date,"refund"),p:c.p,amt:a,bal:0,note:"Refund of "+no,lines:[],app:[]});});
+  const late=[...A,...P,...C].flatMap(r=>[r.Date?.length>10?r.Date:"",r["Created Time"],r["Last Modified Time"],r.Time]).map(x=>t(x).replace(" ","T").slice(0,16)).filter(x=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x)).reduce((a,b)=>a>b?a:b,"");
+  const last=invoice.reduce((a,b)=>a>b.date?a:b.date,""), lp=payment.reduce((a,b)=>a>b.date?a:b.date,"");
+  const dues=r2(invoice.filter(i=>i.status!=="Draft").reduce((a,i)=>a+i.bal,0)-payment.reduce((a,p)=>a+p.unused,0)-credit.reduce((a,c)=>a+c.bal,0));
+  return {party,invoice,payment,credit,last,dues,when:late||((last>lp?last:lp)+"T23:59")};
+}
+const sendZoho=()=>once(async()=>{
+  const w=$("zW").value;if(!w){toast("Enter when the backup was made");return;}$("zGo").disabled=true;$("zF").disabled=true;
+  const bar=document.createElement("div");bar.style.marginTop="12px";$("zS").appendChild(bar);const kinds=["party","invoice","payment","credit"],total=kinds.reduce((a,k)=>a+Z[k].length,0);let sent=0;
+  try{await rpc("books_import_begin");
+    for(const k of kinds)for(let i=0;i<Z[k].length;i+=200){await rpc("books_import_put",{p_kind:k,p_rows:Z[k].slice(i,i+200)});sent+=Math.min(200,Z[k].length-i);bar.textContent=`Uploading ${Math.round(100*sent/total)}%. Keep this page open.`;}
+    bar.textContent="Saving and comparing every customer with Zoho…";
+    const r=await rpc("books_import_commit",{p_backup_at:w+":59+05:30",p_expect:Object.fromEntries(kinds.map(k=>[k,Z[k].length]))});Z=null;
+    render(true);modal(`<h2>${r.different?"Loaded, but check these":"Loaded and matched"}</h2><div class="card" style="margin-top:12px;font-size:14px;line-height:1.8">Dues in Zoho: <b>${rs(r.zoho_total)}</b><br>Dues in Books from Zoho data: <b>${rs(r.books_total)}</b><br>${r.customers-r.different} of ${r.customers} customers match exactly<br>${r.invoices} invoices, ${r.payments} payments<br>${r.linked} SkyOps customers matched by name</div>
+      ${r.adjustments?`<div class="sub" style="font-size:13px;line-height:1.6">${r.adjustments} old invoices were closed in Zoho without a payment entry. They appear in the ledger as "Old Zoho adjustment" so nothing is hidden.</div>`:""}
+      ${r.mismatch.slice(0,40).map(x=>`<div class="itemline"><span class="nm">${esc(x.name)}</span><span class="sub">Zoho ${rs(x.zoho)} · Books ${rs(x.books)}</span></div>`).join("")}<button class="btn btn-blue btn-block" style="margin-top:16px" onclick="closeModal()">Continue</button>`);
+  }catch(e){bar.innerHTML=`<span style="color:var(--red)">${esc(nice(e))}</span>`;if($("zGo")){$("zGo").disabled=false;$("zF").disabled=false;}}
+});
+/* ================= PDF AND EXCEL ================= */
+const pdfLib=()=>lib(CDN+"jspdf/2.5.1/jspdf.umd.min.js").then(()=>lib(CDN+"jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"));
+const pr=n=>"Rs "+fmt(n), clean=s=>String(s??"").replace(/[^\x20-\x7E]/g," ").replace(/\s+/g," ").trim();
+async function sharePdf(doc,name){
+  const blob=doc.output("blob"),f=new File([blob],name.replace(/[^\w .-]/g,"")+".pdf",{type:"application/pdf"});
+  if(navigator.canShare?.({files:[f]})&&matchMedia("(pointer:coarse)").matches){
+    // a second tap keeps phones happy: sharing must start directly from a touch
+    S.file=f;modal(`<h2>PDF ready</h2><button class="btn btn-green btn-block" style="margin-top:14px" onclick="navigator.share({files:[S.file]}).catch(()=>{})">Share on WhatsApp</button><button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="save(S.file)">Save to phone</button>`);
+  }else save(f);
+}
+function save(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast("Downloaded "+f.name);}
+function pdfHead(doc,title){doc.setFont("helvetica","bold").setFontSize(18).text(FIRM.name,14,18);doc.setFont("helvetica","normal").setFontSize(9).setTextColor(90).text(FIRM.line,14,23);doc.setTextColor(0).setFont("helvetica","bold").setFontSize(12).text(title,196,18,{align:"right"});doc.setDrawColor(150).line(14,27,196,27);doc.setFont("helvetica","normal").setFontSize(10);}
+const statement=()=>once(async()=>{toast("Making the statement…");try{await pdfLib();const p=S.p,L=S.L,doc=new jspdf.jsPDF();pdfHead(doc,"ACCOUNT STATEMENT");
+  doc.setFont("helvetica","bold").text(clean(p.name),14,35);doc.setFont("helvetica","normal").setFontSize(9).text(`Period: ${ldFrom?fmtD(ldFrom):L.rows.length?fmtD(L.rows[0].date):"-"} to ${ldTo?fmtD(ldTo):fmtD(isoIST())}`,14,40);
+  doc.setFontSize(10).setFont("helvetica","bold").text(num(L.closing)<0?`Advance: ${pr(-L.closing)}`:`Balance due: ${pr(L.closing)}`,196,35,{align:"right"});
+  const body=[];if(ldFrom)body.push(["","Opening balance","","",fmt(L.opening,1)]);
+  L.rows.forEach(e=>body.push([fmtD(e.date),KIND[e.kind].replace("Old Zoho adjustment","Adjustment")+(e.ref&&e.kind!=="ADJUSTMENT"?" "+clean(e.ref):"")+(e.kind==="PAYMENT"?" ("+modeName(e.note.split(" · ")[0])+")":""),num(e.dr)?fmt(e.dr,1):"",num(e.cr)?fmt(e.cr,1):"",fmt(e.bal,1)]));
+  doc.autoTable({startY:45,head:[["Date","Details","Invoice","Received","Balance"]],body,foot:[["","Total",fmt(L.debit,1),fmt(L.credit,1),fmt(L.closing,1)]],showFoot:"lastPage",styles:{fontSize:8.5,cellPadding:1.8},headStyles:{fillColor:[39,35,32]},footStyles:{fillColor:[235,230,215],textColor:20},columnStyles:{2:{halign:"right"},3:{halign:"right"},4:{halign:"right"}},
+    didParseCell:d=>{if(d.section!=="body"&&d.column.index>1)d.cell.styles.halign="right";},didDrawPage:()=>{doc.setFontSize(8).setTextColor(110).text("Account statement for your records. Not a tax invoice.",14,290);doc.text("Page "+doc.internal.getNumberOfPages(),196,290,{align:"right"});doc.setTextColor(0);}});
+  await sharePdf(doc,"Statement "+clean(p.name)+" "+isoIST());}catch(e){toast(nice(e),5000);}});
+const receipt=()=>once(async()=>{toast("Making the receipt…");try{await pdfLib();const p=S.pay,b=await q(sb.from("books_party_bal").select("dues").eq("id",p.party_id).single()),doc=new jspdf.jsPDF({format:"a5",orientation:"landscape"});
+  doc.setFont("helvetica","bold").setFontSize(17).text(FIRM.name,12,16);doc.setFont("helvetica","normal").setFontSize(9).text(FIRM.line,12,21);doc.setFont("helvetica","bold").setFontSize(12).text("PAYMENT RECEIPT",198,16,{align:"right"});doc.setFont("helvetica","normal").setFontSize(9).text(`No. ${p.number}   Date: ${fmtD(p.date)}`,198,21,{align:"right"});doc.line(12,25,198,25);
+  doc.setFontSize(11);let y=35;const row=(k,v,B)=>{doc.setFont("helvetica","normal").text(k,12,y);doc.setFont("helvetica",B?"bold":"normal");const l=doc.splitTextToSize(clean(v),135);doc.text(l,58,y);y+=7*l.length;};
+  row("Received from",p.party,1);row("Amount",pr(p.amount),1);row("In words",inWords(num(p.amount)));row("Mode",modeName(p.mode)+(p.reference?", ref "+p.reference:""));
+  if(p.own.length)row("Against invoice",p.own.slice(0,10).map(a=>a.number).join(", ")+(p.own.length>10?" and "+(p.own.length-10)+" more":""));if(num(p.writeoff))row("Discount given",pr(p.writeoff));if(num(p.unused))row("Kept as advance",pr(p.unused));
+  y+=2;row(num(b.dues)<0?"Advance with us":"Balance due today",pr(Math.abs(num(b.dues))),1);doc.setFont("helvetica","normal").setFontSize(8.5).text("For "+FIRM.name,198,128,{align:"right"});doc.setTextColor(110).text("Computer generated receipt.",12,140);
+  await sharePdf(doc,"Receipt "+p.number+" "+clean(p.party));}catch(e){toast(nice(e),5000);}});
+function inWords(n){const a=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],b=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const two=x=>x<20?a[x]:b[x/10|0]+(x%10?" "+a[x%10]:""),three=x=>(x>99?a[x/100|0]+" Hundred"+(x%100?" ":""):"")+two(x%100);
+  let r=Math.floor(n),p=Math.round((n-r)*100),o="";const c=Math.floor(r/1e7);if(c)o+=(c>99?three(c):two(c))+" Crore ";r%=1e7;if(r>=1e5)o+=two(r/1e5|0)+" Lakh ";r%=1e5;if(r>=1e3)o+=two(r/1e3|0)+" Thousand ";r%=1e3;if(r)o+=three(r);
+  return "Rupees "+(o.trim()||"Zero")+(p?" and "+two(p)+" Paise":"")+" Only";}
+const excel=()=>once(async()=>{const b=$("xlB"),say=t=>{if($("xlB"))b.textContent=t;};b.disabled=true;try{say("Loading…");await lib(CDN+"xlsx/0.18.5/xlsx.full.min.js");const wb=XLSX.utils.book_new();
+  const add=(name,rows,wd)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Empty:""}]);if(rows.length){ws["!cols"]=Object.keys(rows[0]).map(k=>({wch:Math.min(42,Math.max(k.length+2,...rows.slice(0,200).map(r=>String(r[k]??"").length+1)))}));ws["!autofilter"]={ref:ws["!ref"]};}XLSX.utils.book_append_sheet(wb,ws,name);};
+  const v=t=>all(()=>sb.from(t).select("*").order("id"));
+  say("Dues…");add("Customer dues",(await v("books_party_bal")).sort((x,y)=>num(y.dues)-num(x.dues)).map(r=>({Customer:r.name,Phone:r.phone,Dues:num(r.dues),Advance:num(r.advance),"0-30 days":num(r.a0),"31-60":num(r.a31),"61-90":num(r.a61),"Over 90":num(r.a91),Invoiced:num(r.invoiced),Received:num(r.received),Credits:num(r.credits),"Last payment":r.last_pay||""})));
+  say("Invoices…");const iv=await v("books_invoice_bal"),no=Object.fromEntries(iv.map(i=>[i.id,i]));add("Invoices",iv.sort((x,y)=>x.date<y.date?1:-1).map(i=>({Number:i.number,Date:i.date,Customer:i.party,Status:i.status,Total:num(i.total),Settled:num(i.settled),Balance:num(i.balance)})));
+  add("Invoice items",(await v("books_lines")).filter(l=>l.invoice_id).map(l=>({Invoice:no[l.invoice_id]?.number,Date:no[l.invoice_id]?.date,Customer:no[l.invoice_id]?.party,Item:l.item_name||l.description,Qty:num(l.qty),Unit:l.unit,Rate:num(l.rate),Amount:num(l.amount)})));
+  say("Payments…");add("Payments",(await v("books_payment_list")).sort((x,y)=>y.number-x.number).map(p=>({Number:p.number,Date:p.date,Customer:p.party,Mode:modeName(p.mode),Amount:num(p.amount),"Written off":num(p.writeoff),Advance:num(p.unused),Reference:p.reference,Note:p.note})));
+  const pn=Object.fromEntries((await v("books_parties")).map(p=>[p.id,p.name]));add("Credits",(await v("books_credits")).map(c=>({Type:KIND[c.kind],Number:c.number,Date:c.date,Customer:pn[c.party_id],Amount:num(c.amount),Note:c.note})));
+  say("SkyOps…");const cs=await v("customers"),cn=Object.fromEntries(cs.map(c=>[c.id,c.name])),od=await v("orders"),on=Object.fromEntries(od.map(o=>[o.id,o]));
+  add("SkyOps orders",od.map(o=>({Order:o.order_no,Date:o.created_at?.slice(0,10),Customer:cn[o.customer_id],Status:o.status,Dispatched:o.dispatched_at?.slice(0,10)||"",Cartons:o.cartons,Note:o.note})));
+  add("SkyOps order items",(await v("order_items")).map(l=>({Order:on[l.order_id]?.order_no,Customer:cn[on[l.order_id]?.customer_id],Item:l.item_name,Unit:l.unit,Qty:num(l.qty),Packed:l.qty_packed==null?"":num(l.qty_packed)})));
+  add("SkyOps payments",(await v("payments")).map(p=>({No:p.pay_no,Date:p.created_at?.slice(0,10),Customer:cn[p.customer_id],Amount:num(p.amount),Mode:modeName(p.mode),"Collected by":pname(p.created_by),Status:p.books_status,Note:p.note})));
+  add("SkyOps customers",cs.map(c=>({Name:c.name,Type:c.type})));add("SkyOps items",(await v("items")).map(i=>({Name:i.name,Code:i.code||"",Unit:i.unit})));
+  const f=new File([XLSX.write(wb,{type:"array",bookType:"xlsx",compression:true})],`SkyOps backup ${isoIST()}.xlsx`,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});save(f);
+}catch(e){toast(nice(e),5000);}finally{b.disabled=false;say("Download Excel");}});
+if(!location.pathname.startsWith("/skyops-test/"))app.innerHTML='<div class="empty"><b>WRONG FOLDER</b><br>This is the TEST version. It belongs in the skyops-test repo.</div>';else start();
+</script>
+</body>
+</html>
