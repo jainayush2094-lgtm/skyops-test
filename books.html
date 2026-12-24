@@ -261,6 +261,7 @@ html[data-theme="dark"] .mdet summary{color:var(--gold)}
 .invck{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500;color:var(--text);margin:0;padding:8px 0;cursor:pointer}.invck .sub{display:inline}
 .led{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.led:last-child{border:none}.led .nm{font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .tw{overflow-x:auto}.lt{width:100%;border-collapse:collapse;font-size:13px}.lt th{text-align:left;color:var(--muted);font-size:11px;font-weight:600;padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}.lt td{padding:8px 6px 8px 0;border-bottom:1px dashed var(--line);vertical-align:top}.lt .n{text-align:right;white-space:nowrap}
+.pdfv canvas{width:100%;height:auto;display:block;margin-bottom:10px;border-radius:6px;background:#fff}
 a.btn{text-decoration:none}button:focus-visible,a:focus-visible,.ck:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .btn:disabled{opacity:.5}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.mod{transition:none}}
 @media(max-width:430px){.grid3{grid-template-columns:1fr 1fr}.grid3 .card:last-child{grid-column:1/-1}}
@@ -278,7 +279,7 @@ a.btn{text-decoration:none}button:focus-visible,a:focus-visible,.ck:focus-visibl
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="1.0", LS="skyopstest_";
+const BOOKS_VERSION="1.1", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
 const FIRM={name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
@@ -720,14 +721,24 @@ const sendZoho=()=>once(async()=>{
 /* ================= PDF AND EXCEL ================= */
 const pdfLib=()=>lib(CDN+"jspdf/2.5.1/jspdf.umd.min.js").then(()=>lib(CDN+"jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"));
 const pr=n=>"Rs "+fmt(n), clean=s=>String(s??"").replace(/[^\x20-\x7E]/g," ").replace(/\s+/g," ").trim();
+/* v1.1: the PDF is shown inside Books, so no other window or PDF viewer is needed */
 async function sharePdf(doc,name){
-  const blob=doc.output("blob"),f=new File([blob],name.replace(/[^\w .-]/g,"")+".pdf",{type:"application/pdf"});
-  if(navigator.canShare?.({files:[f]})&&matchMedia("(pointer:coarse)").matches){
-    // a second tap keeps phones happy: sharing must start directly from a touch
-    S.file=f;modal(`<h2>PDF ready</h2><button class="btn btn-green btn-block" style="margin-top:14px" onclick="navigator.share({files:[S.file]}).catch(()=>{})">Share on WhatsApp</button><button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="save(S.file)">Save to phone</button>`);
-  }else save(f);
+  const f=new File([doc.output("blob")],name.replace(/[^\w .-]/g,"")+".pdf",{type:"application/pdf"});S.file=f;
+  let can=false;try{can=!!navigator.canShare?.({files:[f]});}catch(e){}
+  modal(`<div class="row"><h2 style="flex:1">${esc(name.split(" ")[0])}</h2><button class="btn btn-ghost btn-sm" onclick="closeModal()">Close</button></div>
+    <div class="row" style="margin:12px 0;flex-wrap:wrap">${can?`<button class="btn btn-green" style="flex:1" onclick="shareFile()">Share on WhatsApp</button>`:""}<button class="btn ${can?"btn-ghost":"btn-green"}" style="flex:1" onclick="save(S.file)">Download PDF</button></div>
+    <div id="pdfV" class="pdfv"><div class="sub" style="text-align:center;padding:20px">Opening preview…</div></div>`);
+  const box=$("pdfV");
+  try{
+    await lib(CDN+"pdf.js/3.11.174/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+"pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,max=Math.min(pdf.numPages,12);
+    for(let i=1;i<=max;i++){if(!box.isConnected)return;const pg=await pdf.getPage(i),w=box.clientWidth||340,v=pg.getViewport({scale:w/pg.getViewport({scale:1}).width*Math.min(2,devicePixelRatio||1)}),c=document.createElement("canvas");
+      c.width=v.width;c.height=v.height;c.setAttribute("role","img");c.setAttribute("aria-label","Page "+i);if(i===1)box.innerHTML="";box.appendChild(c);await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;}
+    if(pdf.numPages>max)box.insertAdjacentHTML("beforeend",`<div class="sub" style="text-align:center;padding:10px">${pdf.numPages-max} more pages are in the PDF</div>`);
+  }catch(e){if(box.isConnected)box.innerHTML=`<div class="sub" style="text-align:center;padding:20px">Preview is not available, but the PDF is ready. Use the button above.</div>`;}
 }
-function save(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast("Downloaded "+f.name);}
+async function shareFile(){try{await navigator.share({files:[S.file]});}catch(e){if(e.name!=="AbortError")toast("Sharing did not open. Use Download PDF, then attach it in WhatsApp.",6000);}}
+function save(f){const a=document.createElement("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5);toast("Saved in Downloads: "+f.name,5000);}
 function pdfHead(doc,title){doc.setFont("helvetica","bold").setFontSize(18).text(FIRM.name,14,18);doc.setFont("helvetica","normal").setFontSize(9).setTextColor(90).text(FIRM.line,14,23);doc.setTextColor(0).setFont("helvetica","bold").setFontSize(12).text(title,196,18,{align:"right"});doc.setDrawColor(150).line(14,27,196,27);doc.setFont("helvetica","normal").setFontSize(10);}
 const statement=()=>once(async()=>{toast("Making the statement…");try{await pdfLib();const p=S.p,L=S.L,doc=new jspdf.jsPDF();pdfHead(doc,"ACCOUNT STATEMENT");
   doc.setFont("helvetica","bold").text(clean(p.name),14,35);doc.setFont("helvetica","normal").setFontSize(9).text(`Period: ${ldFrom?fmtD(ldFrom):L.rows.length?fmtD(L.rows[0].date):"-"} to ${ldTo?fmtD(ldTo):fmtD(isoIST())}`,14,40);
