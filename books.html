@@ -103,6 +103,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
  .ag4{display:grid;grid-template-columns:repeat(4,auto);gap:0 8px;margin-bottom:20px}.ag4 h2{display:none}.ag4 .bar{grid-column:1/-1;margin:0 0 6px}.ag4 .kv{display:block;padding:0;font-size:12.5px}.ag4 .kv b{display:block;font-size:13.5px}.ag4 .dot2{margin-right:5px}
  #app .hd{padding-bottom:14px;margin-bottom:14px}
 }
+.toast{width:max-content;text-align:center}
 </style>
 </head>
 <body>
@@ -113,7 +114,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="3.1", LS="skyopstest_";
+const BOOKS_VERSION="3.2", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
 let FIRM={inv_name:"Testing & Training",inv_line:"Uttarakhand, India",name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
@@ -798,11 +799,14 @@ const invoicePdf=cn=>once(async()=>{const x=cn?S.cn:S.inv,dft=!cn&&x.status==="d
       meta:cn?[["Number",no],["Date",dm(x.date)]]:[["Number",no],["Invoice date",dm(x.date)],...(due===x.date?[["Terms","Due on Receipt"]]:[]),["Due date",dm(due)]],thanks:cn?"This amount is reduced from your dues.":"Thanks for your business.",foot:no+", "+x.party});
     S.sent=!cn&&!dft&&x.order_id?x.id:null;await sharePdf(doc,(cn?"Credit note ":"Invoice ")+no+" "+clean(x.party),(cn?"Credit note ":dft?"Draft invoice":"Invoice ")+(dft?"":no));}catch(e){toast(nice(e),5000);}});
 /* v1.1: the PDF is shown inside Books, so no other window or PDF viewer is needed */
-async function sharePdf(doc,name,title){
+const PHONE=/Android/i.test(navigator.userAgent), FFAPP=PHONE&&/Firefox/i.test(navigator.userAgent)&&matchMedia("(display-mode: standalone)").matches;
+const chromeLink=()=>"intent://"+location.host+location.pathname+location.hash+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome")+";end";
+async function sharePdf(doc,name,title){document.querySelector(".toast")?.remove();
   const f=new File([doc.output("blob")],name.replace(/[^\w .-]/g,"")+".pdf",{type:"application/pdf"});S.file=f;
   let can=false;try{can=!!navigator.canShare?.({files:[f]});}catch(e){}
   modal(`<h2>${esc(title||name.split(" ")[0])}</h2>
-    <div class="row" style="margin:12px 0;flex-wrap:wrap">${can?`<button class="btn btn-green" style="flex:1" onclick="shareFile()">Share on WhatsApp</button>`:""}<button class="btn ${can?"btn-ghost":"btn-green"}" style="flex:1" onclick="save(S.file)">Download PDF</button></div>
+    ${!can&&PHONE?`<div class="notif" style="cursor:default;margin:12px 0"><b style="font-weight:600">This browser cannot send PDFs to WhatsApp.</b> Open Books in Google Chrome to share this ${title&&/^credit/i.test(title)?"credit note":esc((title||name).split(" ")[0].toLowerCase())}.<a class="btn btn-green btn-block" style="margin-top:12px" href="${chromeLink()}">Open in Chrome</a></div>`:""}
+    <div class="row ${!can&&FFAPP?"hide":""}" style="margin:12px 0;flex-wrap:wrap">${can?`<button class="btn btn-green" style="flex:1" onclick="shareFile()">Share on WhatsApp</button>`:""}<button class="btn ${can||PHONE?"btn-ghost":"btn-green"}" style="flex:1" onclick="save(S.file)">Download PDF</button></div>
     <div id="pdfV" class="pdfv"><div class="sub" style="text-align:center;padding:20px">Opening preview…</div></div>`);
   const box=$("pdfV");
   try{
@@ -814,7 +818,7 @@ async function sharePdf(doc,name,title){
   }catch(e){if(box.isConnected)box.innerHTML=`<div class="sub" style="text-align:center;padding:20px">Preview is not available, but the PDF is ready. Use the button above.</div>`;}
 }
 async function shareFile(){try{await navigator.share({files:[S.file]});if(S.sent){const id=S.sent;S.sent=null;sb.rpc("books_bill_sent",{p_id:id}).then(({data})=>{if(data)toast("SkyOps order marked: bill sent");});}}catch(e){if(e.name!=="AbortError")toast("Sharing did not open. Use Download PDF, then attach it in WhatsApp.",6000);}}
-function save(f){const a=document.createElement("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5);toast("Saved in Downloads: "+f.name,5000);}
+function save(f){const a=document.createElement("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5);toast(FFAPP?"This browser may not save files from an installed app. Use Google Chrome.":"Download started: "+f.name,5000);}
 function pdfHead(doc,title){doc.setFont("helvetica","bold").setFontSize(18).text(FIRM.name,14,18);doc.setFont("helvetica","normal").setFontSize(9).setTextColor(90).text(FIRM.line,14,23);doc.setTextColor(0).setFont("helvetica","bold").setFontSize(12).text(title,196,18,{align:"right"});doc.setDrawColor(150).line(14,27,196,27);doc.setFont("helvetica","normal").setFontSize(10);}
 const statement=()=>once(async()=>{toast("Making the statement…");try{await pdfLib();const p=S.p,L=S.L,doc=new jspdf.jsPDF();pdfHead(doc,"ACCOUNT STATEMENT");
   doc.setFont("helvetica","bold").text(clean(p.name),14,35);doc.setFont("helvetica","normal").setFontSize(9).text(`Period: ${ldFrom?fmtD(ldFrom):L.rows.length?fmtD(L.rows[0].date):"-"} to ${ldTo?fmtD(ldTo):fmtD(isoIST())}`,14,40);
