@@ -90,17 +90,30 @@ input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--
 input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 @media(max-width:860px){.bf{grid-template-columns:minmax(0,1fr);gap:14px}#bL{margin-top:20px}.bl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(76px,auto);gap:10px 12px}.bl .no{display:none}.bl .nm{grid-column:1/3}.bl .rm{grid-row:1;grid-column:3;justify-self:end;margin:-6px -8px 0 0}.bl .ph{display:block;font-size:12.5px;margin-bottom:3px}.bl .am{align-self:end;padding-bottom:11px}.hint{grid-column:1/-1;text-align:left}.bt{grid-template-columns:minmax(0,1fr)}.bt>*{grid-column:1}.bb .btn{flex:1 1 auto}.acts{display:flex;gap:8px;justify-content:flex-start;padding-top:9px}.acts .btn-green,.acts .btn-ghost{order:-1}.hd .only+.btn{flex:1}.tabs{max-width:100%}}
 @media(min-width:861px) and (max-width:1180px){.bl{--c:22px minmax(0,1fr) 118px 118px 100px 30px!important;gap:0 12px}}
+/* v3.1 */
+.toSky{color:#E0BE66!important;border:1px solid #5A4F3C!important;border-radius:3px;padding:5px 11px!important;font-size:13px}
+.stg{font-size:13px;font-weight:600;white-space:nowrap}.stg::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:currentColor;vertical-align:1px}.stg.out{color:var(--green)}.stg.in{color:var(--amber)}
+.ordl{border:0;background:none;padding:4px 12px 4px 0;color:var(--gold-deep);font-weight:600;text-align:left}.ordl:disabled{color:var(--muted);cursor:default}
+.big3{margin-bottom:14px;border-bottom:1px solid var(--line)}.big3 .tab{font-size:16px;margin-bottom:-1px}
+.tools.tight .nw{order:3;margin-left:auto}
+@media(max-width:860px){
+ #tabs{grid-template-columns:repeat(4,1fr);padding-top:3px}#tabs button{padding:9px 2px 10px;font-size:13px}body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}.toast{bottom:98px}
+ .tools.tight{gap:8px 10px;padding-top:12px;margin-bottom:4px}.tools.tight .find{flex:1 1 0;min-width:0}.tools.tight .find input{padding:9px 11px}.tools.tight .nw{order:0;margin:0;padding:10px 13px;font-size:13.5px;white-space:nowrap}.tools.tight .tabs{flex:1 0 100%}
+ .tools.tight~#ivL .tr,.tools.tight~#pyL .tr{padding:10px 0}#hdr{padding-top:calc(9px + env(safe-area-inset-top));padding-bottom:9px}
+ .ag4{display:grid;grid-template-columns:repeat(4,auto);gap:0 8px;margin-bottom:20px}.ag4 h2{display:none}.ag4 .bar{grid-column:1/-1;margin:0 0 6px}.ag4 .kv{display:block;padding:0;font-size:12.5px}.ag4 .kv b{display:block;font-size:13.5px}.ag4 .dot2{margin-right:5px}
+ #app .hd{padding-bottom:14px;margin-bottom:14px}
+}
 </style>
 </head>
 <body>
 <div style="background:#b91c1c;color:#fff;text-align:center;font-weight:700;font-size:12px;letter-spacing:.6px;padding:7px 10px">TEST COPY · NOT THE REAL BOOKS</div>
 <div id="shell"><aside id="side"><div><div class="brand">Sky Impex</div><nav id="menu" aria-label="Main"></nav><div class="end"><button onclick="flipTheme()" id="themeBtn"></button><button onclick="location.href='./'">Back to SkyOps</button></div></div></aside>
-<div id="main"><header id="hdr"><button id="backBtn" onclick="goBack()" aria-label="Back">‹</button><h1 id="ttl">Books</h1><button onclick="flipTheme()" id="themeBtn2" aria-label="Change theme"></button></header><div id="app"><div class="spin"></div></div></div></div>
+<div id="main"><header id="hdr"><button id="backBtn" onclick="goBack()" aria-label="Back">‹</button><h1 id="ttl">Books</h1><button class="toSky" onclick="location.href='./'">SkyOps</button><button onclick="flipTheme()" id="themeBtn2" aria-label="Change theme"></button></header><div id="app"><div class="spin"></div></div></div></div>
 <nav id="tabs" aria-label="Main"></nav>
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="3.0", LS="skyopstest_";
+const BOOKS_VERSION="3.1", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
 let FIRM={inv_name:"Testing & Training",inv_line:"Uttarakhand, India",name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
@@ -137,7 +150,7 @@ function modal(h){$("modalHost").innerHTML=`<div class="modal-bg" onclick="if(ev
 function closeModal(){if(history.state?.m===1)history.back();else clearModal();}
 function clearModal(){$("modalHost").innerHTML="";document.body.style.overflow="";}
 /* ---------- screens and back button ---------- */
-const ROUTES={home:[vHome,"Sky Impex Books"],approve:[vApprove,"To Approve"],customers:[vCustomers,"Customers"],party:[vParty,"Ledger"],invoices:[vInvoices,"Invoices"],
+const ROUTES={home:[vHome,"Sky Impex Books"],approve:[vApprove,"To Approve"],customers:[vCustomers,"Customers"],party:[vParty,"Ledger"],invoices:[()=>{if(["bill","cn"].includes(ivF))ivF="open";return vInvoices();},"Invoices"],bill:[()=>{ivF="bill";return vInvoices();},"To bill"],notes:[()=>{ivF="cn";return vInvoices();},"Credit notes"],
   payments:[vPayments,"Payments"],edit:[vEdit,"Bill"],match:[vMatch,"Match customers"],settings:[vSettings,"Settings"],log:[vLog,"Activity log"]};
 const cur=()=>{const [r,a]=(location.hash.slice(1)||"home").split("/");return ROUTES[r]?[r,a]:["home"];};
 function go(h){if(location.hash==="#"+h)render();else location.hash=h;}
@@ -145,13 +158,12 @@ function goBack(){const [r]=cur();if($("modalHost").innerHTML){closeModal();retu
 let lastHash=location.hash, depth=0;
 addEventListener("popstate",()=>{if(history.state?.m!==1&&$("modalHost").innerHTML)clearModal();});
 addEventListener("hashchange",()=>{depth++;lastHash=location.hash;render();});
-const MENU=[["home","Home"],["approve","To approve"],["customers","Customers"],["invoices","Invoices"],["payments","Payments"],["match","Match customers"],["settings","Settings"]];
+const MENU=[["home","Home"],["approve","To approve"],["bill","To bill"],["customers","Customers"],["invoices","Invoices"],["payments","Payments"],["notes","Credit notes"],["match","Match customers"],["settings","Settings"]];
 let waiting=0, toBill=0;
-function drawMenu(){const [r]=cur(),on=r==="party"?"customers":r==="log"?"settings":r==="edit"?"invoices":r,n=k=>k==="approve"&&waiting?`<b>${waiting}</b>`:k==="invoices"&&toBill?`<b>${toBill}</b>`:"";
-  $("menu").innerHTML=MENU.filter(m=>m[0]!=="match"||can("books_approve")).map(([k,l])=>`<button class="${on===k?"on":""}" ${on===k?'aria-current="page"':""} onclick="go('${k}')">${l}${n(k)}</button>`).join("");
-  $("tabs").innerHTML=[["home","Home"],["approve","Approve"],["customers","Customers"],["invoices","Invoices"],["settings","More"]].map(([k,l])=>`<button class="${on===k||(k==="settings"&&["payments","match"].includes(on))?"on":""}" onclick="go('${k}')">${l}${n(k)}</button>`).join("");}
-async function countWaiting(){const [a,b]=await Promise.all([sb.from("payments").select("id",{count:"exact",head:true}).eq("books_status","PENDING"),sb.from("books_invoices").select("id",{count:"exact",head:true}).eq("status","draft")]);
-  if(a.count!=null){waiting=a.count+(b.count||0);drawMenu();}}
+function drawMenu(){const [r]=cur(),on=r==="party"?"customers":r==="log"?"settings":r==="edit"?"invoices":r,n=k=>k==="approve"&&waiting?`<b>${waiting}</b>`:k==="bill"&&toBill?`<b>${toBill}</b>`:"";
+  $("menu").innerHTML=MENU.filter(m=>(m[0]!=="match"||can("books_approve"))&&(m[0]!=="bill"||canBill())).map(([k,l])=>`<button class="${on===k?"on":""}" ${on===k?'aria-current="page"':""} onclick="go('${k}')">${l}${n(k)}</button>`).join("");
+  $("tabs").innerHTML=[["home","Home"],...(canBill()?[["bill","To bill"]]:[]),["approve","Approve"],["customers","Customers"],["invoices","Invoices"],["payments","Payments"],["notes",canBill()?"Credits":"Credit notes"],["settings","More"]].map(([k,l])=>`<button class="${on===k||(k==="settings"&&on==="match")?"on":""}" onclick="go('${k}')">${l}${n(k)}</button>`).join("");}
+async function countWaiting(){const {data:c}=await sb.rpc("books_counts");if(c){waiting=c.approve;toBill=c.bill;drawMenu();}}
 /* rows can be opened with the keyboard too */
 addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("tr")){e.preventDefault();e.target.click();}if(e.key==="Escape"&&$("modalHost").innerHTML)closeModal();});
 const tr=(c,go,cells)=>`<div class="tr" role="button" tabindex="0" style="${c}" onclick="${go}">${cells}</div>`;
@@ -159,7 +171,7 @@ let seq=0;
 async function render(keep){
   const [r,a]=cur(), my=++seq;if(!me)return;
   if(!keep){S={depth};scrollTo(0,0);app.innerHTML=`<div class="spin"></div>`;}
-  $("ttl").textContent=ROUTES[r][1];$("backBtn").classList.toggle("hide",!["party","log","payments","match","edit"].includes(r));drawMenu();countWaiting().catch(()=>{});
+  $("ttl").textContent=ROUTES[r][1];$("backBtn").classList.toggle("hide",!["party","log","match","edit"].includes(r));drawMenu();countWaiting().catch(()=>{});
   try{await ROUTES[r][0](a,()=>my===seq);}
   catch(e){if(my===seq)app.innerHTML=`<div class="empty">${esc(nice(e))}<br><br><button class="btn btn-ghost btn-sm" onclick="render()">Try again</button></div>`;}
 }
@@ -177,8 +189,10 @@ async function start(){
   if(pay)history.replaceState(null,"","#approve");
   await render();if(pay)openPending(pay[1]);
   let t;sb.channel("books").on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>{clearTimeout(t);t=setTimeout(()=>{const [r]=cur();
-    if((r==="home"||r==="approve")&&!$("modalHost").innerHTML&&!busy)render(true);},600);}).subscribe();
+    if((r==="home"||r==="approve")&&!$("modalHost").innerHTML&&!busy)render(true);},600);}).on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{clearTimeout(S.ot);S.ot=setTimeout(fresh,900);}).subscribe();
 }
+function fresh(){if(!me||busy||$("modalHost").innerHTML)return;const [r]=cur();if(r==="bill")loadIv();countWaiting().catch(()=>{});}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh();});
 /* ================= HOME ================= */
 async function vHome(_,ok){
   const h=await rpc("books_home");if(!ok())return;S.home=h;toBill=num(h.to_bill)+num(h.to_credit);const d=h.dues,p=h.pending;
@@ -190,7 +204,7 @@ async function vHome(_,ok){
     ${h.unmatched&&h.parties&&can("books_approve")?`<button class="notif" onclick="go('match')">${h.unmatched} SkyOps customer${h.unmatched>1?"s are":" is"} not matched to Books yet</button>`:""}
     <div class="cols"><div class="blk"><h2>Highest dues</h2>${cuRows(top)}<button class="btn btn-ghost btn-sm" style="margin-top:18px" onclick="cuF='due';go('customers')">See all customers</button></div>
     <div class="first"><div class="blk"><h2>To approve</h2>${pend.map(r=>{const b=S.bal[r.customer_id];return `<div class="ap"><b>${rs(r.amount)}</b>${esc(r.customers?.name)}<div class="sub">${modeName(r.mode)}, collected by ${esc(pname(r.created_by))}</div>${can("books_approve")?`<button class="go" onclick="${b?`quick('${r.id}')`:`openPending('${r.id}')`}">${b?"Approve payment":"Match customer"}</button>`:""}</div>`;}).join("")||`<div class="sub">Nothing is waiting</div>`}${p.n>pend.length?`<button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="go('approve')">See all ${p.n}</button>`:""}</div>
-      ${canBill()&&(toBill||num(h.drafts))?`<div class="blk"><h2>To bill</h2>${[[h.to_bill,"packed order","bill"],[h.drafts,"draft invoice","draft"],[h.to_credit,"return","bill"]].filter(x=>num(x[0])).map(x=>`<button class="kv kvb" onclick="ivF='${x[2]}';go('invoices')">${x[1].charAt(0).toUpperCase()+x[1].slice(1)}s<b>${x[0]}</b></button>`).join("")}</div>`:""}
+      ${canBill()&&(toBill||num(h.drafts))?`<div class="blk"><h2>To bill</h2>${[[h.to_bill,"packed order","bill"],[h.drafts,"draft invoice","draft"],[h.to_credit,"return","bill"]].filter(x=>num(x[0])).map(x=>`<button class="kv kvb" onclick="${x[2]==="bill"?"go('bill')":"ivF='draft';go('invoices')"}">${x[1].charAt(0).toUpperCase()+x[1].slice(1)}s<b>${x[0]}</b></button>`).join("")}</div>`:""}
       <div class="blk"><h2>Age of dues</h2>${ages(d)}</div>
       <div class="blk"><h2>Money</h2><div class="kv">Received today<b>${rs(h.today)}</b></div><div class="kv">Received this month<b>${rs(h.month)}</b></div><div class="kv">Invoiced this month<b>${rs(h.month_sales)}</b></div></div></div></div>
     <div class="sub">${h.import?`Zoho data up to ${fmtDT(h.import.backup_at)}. `:""}Books v${BOOKS_VERSION}</div>`;
@@ -376,21 +390,33 @@ function drawCu(){const s=cuQ.trim().toLowerCase();document.querySelectorAll("[d
   $("cuL").innerHTML=l.length?`<div class="sub" style="margin-bottom:6px">${l.length} customer${l.length===1?"":"s"}, ${rs(l.reduce((a,r)=>a+num(r.dues),0))} in total</div>${cuRows(l.slice(0,N))}${l.length>N?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.cuN=${N+80};drawCu()">Show more</button>`:""}`:`<div class="empty">No customers</div>`;}
 /* ================= LEDGER ================= */
 const fy=()=>{const t=isoIST(),y=+t.slice(0,4)-(t.slice(5,7)<"04"?1:0);return y+"-04-01";};
-let ldR="all",ldFrom=null,ldTo=null;
+let ldR="all",ldFrom=null,ldTo=null,ldV="ledger",ldP=null;
 async function vParty(id,ok){
+  if(ldP!==id){ldP=id;ldV="ledger";}
   if(ldR==="fy"){ldFrom=fy();ldTo=null;}else if(ldR==="90"){ldFrom=isoIST(new Date(Date.now()-90*864e5));ldTo=null;}else if(ldR==="all"){ldFrom=ldTo=null;}
   const [p,L]=await Promise.all([q(sb.from("books_party_bal").select("*").eq("id",id).maybeSingle()),rpc("books_ledger",{p_party:id,p_from:ldFrom,p_to:ldTo})]);
   if(!ok())return;if(!p){app.innerHTML=`<div class="empty">Customer not found</div>`;return;}S.p=p;S.L=L;
   app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="go('customers')">‹ Customers</button><h1>${esc(p.name)}</h1><div class="big">${rs(Math.abs(p.dues))}</div><p>${num(p.dues)>0?"owes you":num(p.dues)<0?"advance with you":"nothing due"}${num(p.advance)&&num(p.dues)>0?`, after ${rs(p.advance)} advance`:""}</p></div>
       ${can("books_approve")?`<button class="btn btn-green" onclick="addPayment(S.p)">Add payment</button>`:""}${canBill()?`<button class="btn btn-ghost" onclick="go('edit/n~${p.id}')">New invoice</button>`:""}<button class="btn btn-ghost" onclick="statement()">Share statement</button>${can("books_approve")?`<button class="btn btn-ghost" onclick="partyMore()">More</button>`:""}</div>
-    <div class="cols"><div class="blk"><div class="tools" style="padding-top:0"><div class="tabs">${[["all","All"],["fy","This year"],["90","90 days"],["pick","Dates"]].map(([k,l])=>`<button class="tab ${ldR===k?"on":""}" onclick="${k==="pick"?"ldPick()":`ldR='${k}';render(true)`}">${l}</button>`).join("")}</div>${ldR==="pick"?`<span class="sub">${ldFrom?fmtD(ldFrom):"Start"} to ${ldTo?fmtD(ldTo):"today"}</span>`:""}</div><div id="ldL"></div></div>
-    <div class="first">${num(p.dues)>0?`<div class="blk"><h2>Age of dues</h2>${ages(p)}</div>`:""}<div class="blk lg"><h2>Since the start</h2><div class="kv">Invoiced<b>${rs(p.invoiced)}</b></div><div class="kv">Received<b>${rs(p.received)}</b></div><div class="kv">Credits and discounts<b>${rs(p.credits)}</b></div>${p.phone?`<div class="kv">Phone<b>${esc(p.phone)}</b></div>`:""}</div></div></div>`;drawLd();
+    <div class="cols"><div class="blk"><div class="tabs big3">${[["ledger","Ledger"],["inv","Invoices"],["pay","Payments"]].map(([k,l])=>`<button class="tab" data-l="${k}" onclick="ldV='${k}';drawLd()">${l}</button>`).join("")}</div><div class="tools" id="ldT" style="padding-top:0"><div class="tabs">${[["all","All"],["fy","This year"],["90","90 days"],["pick","Dates"]].map(([k,l])=>`<button class="tab ${ldR===k?"on":""}" onclick="${k==="pick"?"ldPick()":`ldR='${k}';render(true)`}">${l}</button>`).join("")}</div>${ldR==="pick"?`<span class="sub">${ldFrom?fmtD(ldFrom):"Start"} to ${ldTo?fmtD(ldTo):"today"}</span>`:""}</div><div id="ldL"></div></div>
+    <div class="first">${num(p.dues)>0?`<div class="blk ag4"><h2>Age of dues</h2>${ages(p)}</div>`:""}<div class="blk lg"><h2>Since the start</h2><div class="kv">Invoiced<b>${rs(p.invoiced)}</b></div><div class="kv">Received<b>${rs(p.received)}</b></div><div class="kv">Credits and discounts<b>${rs(p.credits)}</b></div>${p.phone?`<div class="kv">Phone<b>${esc(p.phone)}</b></div>`:""}</div></div></div>`;drawLd();
 }
 const LD="--c:92px minmax(0,1fr) 122px 122px 132px;--p:minmax(0,1fr) auto";
-function drawLd(){const L=S.L,n=S.ldN||60,r=L.rows.slice().reverse();
+function drawLd(){document.querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===ldV));$("ldT").classList.toggle("hide",ldV!=="ledger");
+  if(ldV!=="ledger"){loadOwn();return;}const L=S.L,n=S.ldN||60,r=L.rows.slice().reverse();
   $("ldL").innerHTML=r.length||num(L.opening)?`<div class="th" style="${LD}"><span>Date</span><span>Details</span><span class="r">Invoice</span><span class="r">Received</span><span class="r">Balance</span></div>`+r.slice(0,n).map(e=>{const d=num(e.dr),nm=KIND[e.kind]+(e.ref&&e.kind!=="ADJUSTMENT"?" "+esc(e.ref):""),md=e.kind==="PAYMENT"?", "+modeName(e.note.split(" · ")[0]).toLowerCase().replace("upi","UPI"):"";
     return tr(LD,`openRow('${e.kind}','${e.id}','${e.pay||""}')`,`<span class="m lg">${fmtD(e.date)}</span><span class="nm">${nm}${md}<span class="meta ph">${fmtD(e.date)}</span></span><span class="r lg">${d?rs(e.dr):""}</span><span class="r lg" style="color:var(--green)">${d?"":rs(e.cr)}</span><span class="r lg">${rs(e.bal)}</span><span class="r ph"><b style="color:var(${d?"--text":"--green"})">${d?"+ "+rs(e.dr):"- "+rs(e.cr)}</b><span class="meta">Balance ${rs(e.bal)}</span></span>`);}).join("")
     +(r.length>n?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.ldN=${n+100};drawLd()">Show older (${r.length-n})</button>`:num(L.opening)?`<div class="kv" style="padding:14px 0">Opening balance<b>${rs(L.opening)}</b></div>`:""):`<div class="empty">No entries in these dates</div>`;}
+let owSeq=0;
+async function loadOwn(more){const my=++owSeq,inv=ldV==="inv",id=S.p.id;if(!more){S.ow=[];$("ldL").innerHTML=`<div class="spin" style="margin:40px auto"></div>`;}
+  let d;try{d=await q((inv?sb.from("books_invoice_bal").select(IVC):sb.from("books_payment_list").select("id,number,date,mode,amount,unused,writeoff,reference")).eq("party_id",id).order("date",{ascending:false}).order("number",{ascending:false}).order("id").range(S.ow.length,S.ow.length+49));}
+  catch(e){if(my===owSeq&&$("ldL"))$("ldL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
+  if(my!==owSeq||!$("ldL")||S.p?.id!==id)return;S.ow=[...S.ow,...d];const PW="--c:80px 110px minmax(0,1fr) 130px;--p:minmax(0,1fr) auto";
+  $("ldL").innerHTML=S.ow.length?(inv?`<div class="th" style="${OWW}"><span>Number</span><span>Goods</span><span>Date</span><span class="wide">Age</span><span class="r">Total</span><span class="r">Balance</span></div>`+S.ow.map(i=>ivRow(i,OWW,true)).join("")
+    :`<div class="th" style="${PW}"><span>Number</span><span>Date</span><span>Mode</span><span class="r">Amount</span></div>`+S.ow.map(p=>{const ex=[p.reference,num(p.writeoff)?"wrote off "+rs(p.writeoff):"",num(p.unused)?rs(p.unused)+" advance":""].filter(Boolean).map(esc).join(", ");
+      return tr(PW,`openPayment('${p.id}')`,`<span class="lg">${p.number}</span><span class="m lg">${fmtD(p.date)}</span><span class="nm">${modeName(p.mode)}<span class="meta ph">${p.number}, ${fmtD(p.date)}</span>${ex?`<span class="meta">${ex}</span>`:""}</span><b class="r">${rs(p.amount)}</b>`);}).join(""))
+    +(d.length===50?`<button class="btn btn-ghost" style="margin-top:18px" onclick="loadOwn(true)">Show more</button>`:""):`<div class="empty">No ${inv?"invoices":"payments"}</div>`;}
+const OWW="--c:80px minmax(0,1fr) 100px 80px 110px 110px;--c2:80px minmax(0,1fr) 100px 110px 110px;--p:minmax(0,1fr) auto";
 function openRow(k,id,pay){if(k==="INVOICE")openInvoice(id);else if(k==="PAYMENT"||(k==="WRITE_OFF"&&pay))openPayment(pay||id);else openCredit(id);}
 function ldPick(){modal(`<h2>Choose dates</h2><div class="two"><div><label for="lf">From</label><input id="lf" type="date" value="${ldFrom||fy()}"></div><div><label for="lt">To</label><input id="lt" type="date" value="${ldTo||isoIST()}"></div></div>
   <button class="btn btn-blue btn-block" style="margin-top:16px" onclick="ldFrom=$('lf').value||null;ldTo=$('lt').value||null;if(ldFrom&&ldTo&&ldFrom>ldTo){toast('From date is after To date');return;}ldR='pick';closeModal();setTimeout(()=>render(true),60)">Show</button>`);}
@@ -406,22 +432,30 @@ const mgDo=i=>once(async()=>{const t=S.mg[i];if(!confirm(`Merge "${S.p.name}" in
 let ivF="open",ivQ="",ivT;
 const IVT=()=>[...(canBill()?[["bill","To bill"]]:[]),["draft","Draft"],["open","Unpaid"],["paid","Paid"],["all","All"],["cn","Credit notes"]];
 async function vInvoices(_,ok){
-  app.innerHTML=`<div class="hd"><div class="t only"><h1>Invoices</h1></div>${canBill()?`<button class="btn btn-green" onclick="go('edit/n')">New invoice</button>`:""}${can("books_approve")?`<button class="btn btn-ghost" onclick="go('edit/c')">New credit note</button>`:""}</div><div class="tools" style="padding-top:0"><div class="find"><input id="ivQ" type="search" aria-label="Search invoices" placeholder="Search number or customer" value="${esc(ivQ)}" oninput="ivQ=this.value;clearTimeout(ivT);ivT=setTimeout(()=>loadIv(),280)"></div>
-    <div class="tabs">${IVT().map(([k,l])=>`<button class="tab ${ivF===k?"on":""}" data-v="${k}" onclick="ivF='${k}';loadIv()">${l}</button>`).join("")}</div></div><div id="ivL"><div class="spin"></div></div>`;
+  const r=cur()[0],cn=r==="notes",nb=cn?can("books_approve"):canBill(),tab=k=>k==="bill"?"go('bill')":k==="cn"?"go('notes')":r==="invoices"?`ivF='${k}';loadIv()`:`ivF='${k}';go('invoices')`;
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>${ROUTES[r][1]}</h1></div></div>
+    <div class="tools tight"><div class="find"><input id="ivQ" type="search" aria-label="Search" placeholder="Number or customer" value="${esc(ivQ)}" oninput="ivQ=this.value;clearTimeout(ivT);ivT=setTimeout(()=>loadIv(),280)"></div>${nb?`<button class="btn btn-green nw" onclick="go('edit/${cn?"c":"n"}')">New ${cn?"credit note":"invoice"}</button>`:""}
+    <div class="tabs">${IVT().map(([k,l])=>`<button class="tab ${ivF===k?"on":""}" data-v="${k}" onclick="${tab(k)}">${l}</button>`).join("")}</div></div><div id="ivL"><div class="spin"></div></div>`;
+  document.querySelector(".tabs .on")?.scrollIntoView({block:"nearest",inline:"center"});
   await loadIv();
 }
 let ivSeq=0;
+const IVC="id,origin,number,date,party,status,total,balance,days,order_no,order_status,packed_at,dispatched_at";
+/* where the goods are: Packed or Dispatched, from the SkyOps order */
+const stage=(st,p,d)=>st==="DISPATCHED"?`<span class="stg out">Dispatched${d?" "+fmtDs(d):""}</span>`:st==="PACKED"?`<span class="stg in">Packed${p?" "+fmtDs(p):""}</span>`:"";
+const fmtDs=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+function ivRow(i,C,own){const b=num(i.balance),st=i.status==="draft"?`<span class="chip ch-gray">Draft</span>`:b?`<b style="color:var(${i.days>60?"--red":"--text"})">${rs(b)}</b>`:`<span class="chip ch-green">Paid</span>`,g=stage(i.order_status,i.packed_at,i.dispatched_at);
+  return tr(C,`openInvoice('${i.id}')`,`<span class="lg">${esc(i.number)}</span><span class="nm">${own?`<span class="ph">${esc(i.number)}</span><span class="lg">${g||`<span class="m">${i.origin==="zoho"?"Zoho bill":i.order_no?"":"Direct bill"}</span>`}</span>`:esc(i.party)}<span class="meta ph">${own?"":esc(i.number)+", "}${fmtD(i.date)}${b?", "+i.days+" days":""}</span>${g?`<span class="meta ${own?"ph":""}">${g}</span>`:""}</span><span class="m lg">${fmtD(i.date)}</span><span class="m lg wide">${b?i.days+" days":""}</span><span class="r lg">${rs(i.total)}</span><span class="r lg">${st}</span><span class="r ph"><b>${rs(i.total)}</b><span class="meta">${i.status==="draft"?"Draft":b?`<span style="color:var(${i.days>60?"--red":"--muted"})">${rs(b)} due</span>`:`<span style="color:var(--green)">Paid</span>`}</span></span>`);}
+const IVW="--c:110px minmax(0,1fr) 110px 100px 130px 130px;--c2:100px minmax(0,1fr) 100px 120px 120px;--p:minmax(0,1fr) auto";
 async function loadIv(more){
   const my=++ivSeq,s=ivQ.trim().replace(/^#/,"");document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===ivF));
   if(ivF==="bill"){await loadBill(my,s);return;}if(ivF==="cn"){await loadCn(my,s,more);return;}
-  let b=sb.from("books_invoice_bal").select("id,number,date,party,status,total,balance,days").order("date",{ascending:false}).order("number",{ascending:false}).order("id");
+  let b=sb.from("books_invoice_bal").select(IVC).order("date",{ascending:false}).order("number",{ascending:false}).order("id");
   if(ivF==="open")b=b.gt("balance",0);if(ivF==="paid")b=b.eq("status","final").eq("balance",0);if(ivF==="draft")b=b.eq("status","draft");
   if(s){const v='"'+like(s).replace(/[\\"]/g,"\\$&")+'"';b=b.or(`number.ilike.${v},party.ilike.${v}`);}
   const at=more?S.iv.length:0;let d;try{d=await q(b.range(at,at+49));}catch(e){if($("ivL"))$("ivL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
   if(my!==ivSeq||!$("ivL"))return;S.iv=more?[...S.iv,...d]:d;
-  const C="--c:110px minmax(0,1fr) 110px 100px 130px 130px;--c2:100px minmax(0,1fr) 100px 120px 120px;--p:minmax(0,1fr) auto";
-  $("ivL").innerHTML=S.iv.length?`<div class="th" style="${C}"><span>Number</span><span>Customer</span><span>Date</span><span class="wide">Age</span><span class="r">Total</span><span class="r">Balance</span></div>`+S.iv.map(i=>{const b=num(i.balance),st=i.status==="draft"?`<span class="chip ch-gray">Draft</span>`:b?`<b style="color:var(${i.days>60?"--red":"--text"})">${rs(b)}</b>`:`<span class="chip ch-green">Paid</span>`;
-    return tr(C,`openInvoice('${i.id}')`,`<span class="lg">${esc(i.number)}</span><span class="nm">${esc(i.party)}<span class="meta ph">${esc(i.number)}, ${fmtD(i.date)}${b?", "+i.days+" days":""}</span></span><span class="m lg">${fmtD(i.date)}</span><span class="m lg wide">${b?i.days+" days":""}</span><span class="r lg">${rs(i.total)}</span><span class="r lg">${st}</span><span class="r ph"><b>${rs(i.total)}</b><span class="meta">${i.status==="draft"?"Draft":b?`<span style="color:var(${i.days>60?"--red":"--muted"})">${rs(b)} due</span>`:`<span style="color:var(--green)">Paid</span>`}</span></span>`);}).join("")
+  $("ivL").innerHTML=S.iv.length?`<div class="th" style="${IVW}"><span>Number</span><span>Customer</span><span>Date</span><span class="wide">Age</span><span class="r">Total</span><span class="r">Balance</span></div>`+S.iv.map(i=>ivRow(i,IVW)).join("")
     +(d.length===50?`<button class="btn btn-ghost" style="margin-top:18px" onclick="loadIv(true)">Show more</button>`:""):`<div class="empty">No invoices${ivF!=="all"&&s?`<br><br><button class="btn btn-ghost btn-sm" onclick="ivF='all';loadIv()">Search all invoices</button>`:""}</div>`;
 }
 const lines=l=>`<div class="tw"><table class="lt"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.item_name||x.description)}${x.code?` <span class="m">${esc(x.code)}</span>`:""}</td><td class="n">${fmt(x.qty)} ${esc(x.unit)}</td><td class="n">${x.rate==null?`<span style="color:var(--red)">No rate</span>`:fmt(x.rate)}</td><td class="n">${fmt(x.amount)}</td></tr>`).join("")}</tbody></table></div>`;
@@ -430,7 +464,7 @@ async function openInvoice(id){
     q(sb.from("books_allocations").select("amount,payment_id,books_payments(id,number,date,mode),books_credits(id,kind,number,date,payment_id)").eq("invoice_id",id))]);}catch(e){toast(nice(e));return;}
   if(!i){toast("Invoice not found");return;}S.inv={...i,lines:l};const dft=i.status==="draft";
   modal(`<div class="row"><h2>${dft?"Draft invoice":"Invoice #"+esc(i.number)}</h2><div class="sp"></div>${i.status==="draft"?`<span class="chip ch-gray">Draft</span>`:num(i.balance)?`<span class="chip ch-amber">${rs(i.balance)} due</span>`:`<span class="chip ch-green">Paid</span>`}</div>
-    <div class="sub">${fmtD(i.date)}<span id="ivOrd"></span></div><div style="font-weight:600;margin:6px 0 12px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${i.party_id}'),80)">${esc(i.party)} ›</div>${i.note?`<div class="sub" style="margin-bottom:8px">${esc(i.note)}</div>`:""}
+    <div class="sub">${fmtD(i.date)}</div>${i.order_id&&i.order_no?`<button class="ordl" ${canBill()?`onclick="openOrder('order','${i.order_id}')"`:"disabled"}>SkyOps order #${i.order_no}</button>${stage(i.order_status,i.packed_at,i.dispatched_at)}`:""}<div style="font-weight:600;margin:6px 0 12px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${i.party_id}'),80)">${esc(i.party)} ›</div>${i.note?`<div class="sub" style="margin-bottom:8px">${esc(i.note)}</div>`:""}
     ${lines(l)}${num(i.adjustment)?`<div class="itemline"><span class="nm">Adjustment</span>${rs(i.adjustment)}</div>`:""}${num(i.round_off)?`<div class="itemline"><span class="nm">Round off</span>${rs(i.round_off)}</div>`:""}
     <div class="itemline"><span class="nm" style="font-weight:700">Total</span><b>${rs(i.total)}</b></div>
     ${a.length?`<label>Settled by</label>${a.map(x=>x.books_payments?`<div class="itemline" style="cursor:pointer" onclick="openPayment('${x.payment_id}')"><span class="nm">Payment #${x.books_payments.number} <span class="u">${fmtD(x.books_payments.date)} · ${modeName(x.books_payments.mode)}</span></span>${rs(x.amount)}</div>`
@@ -440,7 +474,6 @@ async function openInvoice(id){
     ${(dft?canBill():can("books_approve"))?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal();setTimeout(()=>go('edit/i~${i.id}'),80)">Edit</button>`:""}
     ${(dft?canBill():isOwner())?`<button class="btn btn-ghost btn-block" style="margin-top:8px;color:var(--red)" onclick="delInv()">Delete</button>`:""}
     ${i.origin==="zoho"?`<div class="sub" style="margin-top:10px">This came from Zoho. If you load a new Zoho backup, Zoho's version comes back.</div>`:i.approved_by?`<div class="sub" style="margin-top:10px">Approved by ${esc(pname(i.approved_by))}, ${fmtDT(i.approved_at)}</div>`:""}`);
-  if(i.order_id){const {data:o}=await sb.from("orders").select("order_no").eq("id",i.order_id).maybeSingle();if(o&&$("ivOrd"))$("ivOrd").textContent=`, SkyOps order #${o.order_no}`;}
 }
 const approveInv=()=>once(async()=>{const i=S.inv;try{await rpc("books_approve_invoice",{p_id:i.id,p_rev:i.rev});toast("Approved");await render(true);openInvoice(i.id);}catch(e){toast(nice(e),5000);}});
 function delInv(){const i=S.inv,d=i.status==="draft";if(confirm(d?`Delete this draft for ${i.party}?`:`Delete invoice #${i.number} of ${rs(i.total)} for ${i.party}?\n\nTheir dues go down, and number ${i.number} will not be used again.${i.order_id?" The SkyOps order goes back to the To bill list.":""}`))act("books_delete_invoice",{p_id:i.id},"Deleted");}
@@ -456,17 +489,32 @@ async function openCredit(id){
 /* ================= TO BILL AND CREDIT NOTES (tabs of Invoices) ================= */
 async function loadBill(my,s){
   let d;try{d=await rpc("books_to_bill");}catch(e){if($("ivL"))$("ivL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
-  if(my!==ivSeq||!$("ivL"))return;S.tb=d;toBill=d.orders.length+d.returns.length;drawMenu();
-  const f=l=>l.filter(o=>!s||o.customer.toLowerCase().includes(s.toLowerCase())||String(o.no)===s),A=can("books_approve");
-  const C="--c:90px minmax(0,1fr) 130px 80px 282px;--c2:80px minmax(0,1fr) 110px 282px;--p:minmax(0,1fr)";
-  const sec=(k,t,l,btn)=>l.length?`<div class="row" style="margin-top:${k==="order"?6:34}px"><h2 class="h2" style="margin:0">${t}</h2><div class="sp"></div>${A&&l.length>1?`<button class="btn btn-sm lnk" onclick="skipOld('${k}')">Clear old ones</button>`:""}</div>
-    <div class="th" style="${C}"><span>${k==="order"?"Order":"Return"}</span><span>Customer</span><span>${k==="order"?"Packed":"Verified"}</span><span class="wide">Items</span><span></span></div>`+l.slice(0,S.tbN||100).map(o=>`<div class="tr" style="${C};cursor:default"><span class="lg">#${o.no}</span><span class="nm">${esc(o.customer)}<span class="meta ph">${k==="order"?"Order":"Return"} #${o.no}, ${fmtD(o.at)}, ${o.items} item${o.items===1?"":"s"}</span></span><span class="m lg">${fmtD(o.at)}</span><span class="m lg wide">${o.items}</span>
-      <span class="r acts">${A&&!o.draft?`<button class="btn btn-sm lnk" onclick="skip('${k}',['${o.id}'])">${k==="order"?"Already billed":"Already settled"}</button>`:""}<button class="btn ${o.draft?"btn-ghost":"btn-green"} btn-sm" onclick="${o.draft?`openInvoice('${o.draft}')`:`go('edit/${k==="order"?"o":"r"}~${o.id}')`}">${o.draft?"Open draft":btn}</button></span></div>`).join(""):"";
-  const o=f(d.orders),rt=can("books_approve")?f(d.returns):[];
-  $("ivL").innerHTML=sec("order","Packed orders",o,"Make invoice")+sec("return","Verified returns",rt,"Make credit note")+(Math.max(o.length,rt.length)>(S.tbN||100)?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.tbN=${(S.tbN||100)+200};loadIv()">Show more</button>`:"")||`<div class="empty">Every packed order is billed</div>`;
+  if(my!==ivSeq||!$("ivL"))return;S.tb=d;toBill=d.orders.filter(o=>!o.draft).length+d.returns.length;drawMenu();
+  const f=l=>l.filter(o=>!s||o.customer.toLowerCase().includes(s.toLowerCase())||String(o.no)===s),A=can("books_approve"),N=S.tbN||100;
+  const C="--c:80px minmax(0,1fr) 150px 70px 150px;--c2:70px minmax(0,1fr) 140px 150px;--p:minmax(0,1fr) auto";
+  const row=(k,o,clr)=>{const g=k==="order"?stage(o.status,o.at,o.sent):`<span class="stg in">Verified ${fmtDs(o.at)}</span>`;return tr(C,`openOrder('${k}','${o.id}')`,`<span class="lg">#${o.no}</span><span class="nm">${esc(o.customer)}<span class="meta ph">${k==="order"?"":"Return "}#${o.no}, ${o.items} item${o.items===1?"":"s"}</span><span class="meta ph">${g}</span></span><span class="lg">${g}</span><span class="m lg wide">${o.items} item${o.items===1?"":"s"}</span>
+      <span class="r"><button class="btn ${o.draft||clr?"btn-ghost":"btn-green"} btn-sm" onclick="event.stopPropagation();${clr?`unskip('${o.id}')`:o.draft?`openInvoice('${o.draft}')`:`go('edit/${k==="order"?"o":"r"}~${o.id}')`}">${clr?"Put back":o.draft?"Open draft":k==="order"?"Make invoice":"Credit note"}</button></span>`);};
+  const sec=(k,t,l)=>l.length?`<div class="row" style="margin-top:${k==="order"?2:28}px"><h2 class="h2" style="margin:0">${t}</h2><div class="sp"></div>${A&&l.length>1?`<button class="btn btn-sm lnk" style="padding-right:0" onclick="skipOld('${k}')">Clear old ones</button>`:""}</div>`+l.slice(0,N).map(o=>row(k,o)).join(""):"";
+  const o=f(d.orders),rt=A?f(d.returns):[],cl=A?f(d.cleared):[],open=S.clr||(s&&!o.length&&cl.length);
+  $("ivL").innerHTML=(sec("order",`Orders to bill, ${o.length}`,o)+sec("return",`Verified returns, ${rt.length}`,rt)+(Math.max(o.length,rt.length)>N?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.tbN=${N+200};loadIv()">Show more</button>`:"")||`<div class="empty" style="padding:44px 20px">${s?"No order waiting for a bill with this name or number":"Every packed order is billed"}</div>`)
+    +(cl.length?`<div style="margin-top:28px"><button class="btn btn-sm lnk" style="padding-left:0" onclick="S.clr=!S.clr;loadIv()">${open?"Hide":"Show"} ${cl.length} order${cl.length===1?"":"s"} marked as already billed</button>${open?`<p class="sub" style="margin:2px 0 6px">These have the "Invoice made" tick but no bill in Books. Use Put back if one was ticked by mistake.</p>`+cl.slice(0,N).map(x=>row("order",x,true)).join(""):""}</div>`:"");
+}
+const unskip=id=>once(async()=>{try{await rpc("books_skip",{p_kind:"order",p_ids:[id],p_on:false});if($("modalHost").innerHTML)closeModal();toast("Back in To bill");setTimeout(()=>{if($("ivL"))loadIv();countWaiting();},80);}catch(e){toast(nice(e),5000);}});
+/* everything about the order or return, without making a bill */
+async function openOrder(k,id){
+  let o;try{o=await rpc("books_bill_source",{p_kind:k,p_id:id});}catch(e){toast(nice(e),5000);return;}
+  const A=can("books_approve"),ord=k==="order",ok=ord?["PACKED","DISPATCHED"].includes(o.status):o.status!=="UNVERIFIED",l=o.lines,kv=(a,b)=>b?`<div class="kv"><span>${a}</span><b style="text-align:right">${b}</b></div>`:"";
+  modal(`<div class="row"><h2>${ord?"Order":"Return"} #${o.no}</h2><div class="sp"></div>${ord?stage(o.status,o.packed_at,o.sent):`<span class="stg in">Verified</span>`}</div>
+    ${o.party?`<button class="ordl" style="font-size:16px" onclick="closeModal();setTimeout(()=>go('party/${o.party}'),80)">${esc(o.customer)} ›</button>`:`<div style="font-weight:600;margin-top:6px">${esc(o.customer)} <span class="sub">not matched to Books yet</span></div>`}
+    ${o.note?`<div class="notif" style="cursor:default;margin:12px 0 0">${esc(o.note)}</div>`:""}
+    <div class="tw" style="margin-top:12px"><table class="lt"><thead><tr><th>Item</th><th class="n">${ord?"Ordered":"Good"}</th><th class="n">${ord?"Packed":"Damaged"}</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.name)}${x.code?` <span class="m">${esc(x.code)}</span>`:""}</td><td class="n">${fmt(ord?x.ordered:x.good)}</td><td class="n" ${ord&&num(x.qty)<num(x.ordered)?'style="color:var(--red);font-weight:600"':""}>${ord?(x.qty==null?"Not entered":fmt(x.qty)):fmt(x.bad)} ${esc((x.unit||"").toLowerCase())}</td></tr>`).join("")}</tbody></table></div>
+    <div style="margin-top:10px">${kv(ord?"Order made":"Return made",fmtDT(o.created_at)+(o.created_by?", "+esc(o.created_by):""))}${kv(ord?"Packed":"Verified",o.packed_at?fmtDT(o.packed_at)+(o.by?", "+esc(o.by):""):"")}${ord?kv("Dispatched",o.sent?fmtDT(o.sent)+(o.sent_by?", "+esc(o.sent_by):""):"Not yet")+kv("Cartons",o.cartons):""}${kv(ord?"Bill":"Credit note",o.done?(o.done_no==="Draft"?"Draft, not approved":"#"+esc(o.done_no)):o.billed?(ord?"Marked as already billed":"Marked as already settled"):"Not made yet")}</div>
+    ${o.done?`<button class="btn btn-green btn-block" style="margin-top:16px" onclick="${ord?"openInvoice":"openCredit"}('${o.done}')">Open ${ord?"invoice":"credit note"}</button>`
+      :ok&&(ord?canBill():A)?`${o.billed?"":`<button class="btn btn-green btn-block" style="margin-top:16px" onclick="closeModal();setTimeout(()=>go('edit/${ord?"o":"r"}~${id}'),80)">Make ${ord?"invoice":"credit note"}</button>`}
+        ${A?(o.billed?(ord?`<button class="btn btn-ghost btn-block" style="margin-top:16px" onclick="unskip('${id}')">Put back in To bill</button>`:""):`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="skip('${k}',['${id}'])">${ord?"Already billed":"Already settled"}</button>`):""}`:""}`);
 }
 const skip=(k,ids)=>once(async()=>{if(!confirm(k==="order"?`Mark ${ids.length===1?"this order":ids.length+" orders"} as already billed? No invoice is made in Books.`:`Mark ${ids.length===1?"this return":ids.length+" returns"} as already settled? No credit note is made.`))return;
-  try{await rpc("books_skip",{p_kind:k,p_ids:ids,p_on:true});if($("modalHost").innerHTML)closeModal();toast("Removed from the list");loadIv();}catch(e){toast(nice(e),5000);}});
+  try{await rpc("books_skip",{p_kind:k,p_ids:ids,p_on:true});if($("modalHost").innerHTML)closeModal();toast("Removed from the list");setTimeout(()=>{if($("ivL"))loadIv();else countWaiting();},80);}catch(e){toast(nice(e),5000);}});
 function skipOld(k){modal(`<h2>Clear old ones</h2><p class="sub" style="margin:8px 0;font-size:13px">Use this for ${k==="order"?"orders you already billed":"returns you already settled"} in Zoho. They leave this list and nothing is added to the customer's dues.</p>
   <label for="skD">${k==="order"?"Packed":"Verified"} on or before</label><input id="skD" type="date" max="${isoIST()}" onchange="skN('${k}')"><div class="sub" id="skN" style="margin-top:8px"></div>
   <button class="btn btn-green btn-block" style="margin-top:16px" onclick="const l=skL('${k}');if(l.length)skip('${k}',l);else toast('Nothing to clear on that date')">${k==="order"?"Mark as already billed":"Mark as already settled"}</button>`);}
@@ -497,7 +545,7 @@ async function vEdit(a,ok){
     if(o.billed&&!d&&!confirm(k==="o"?`Order #${o.no} is marked as already billed. Make an invoice anyway? This adds to the customer's dues.`:`Return #${o.no} is marked as already settled. Make a credit note anyway?`)){history.replaceState(null,"","#invoices");await render();return;}
     const has=o.lines.filter(l=>num(l.qty)>0);
     Object.assign(x,{src:{k,id,no:o.no,customer:o.customer,customer_id:o.customer_id,note:o.note},title:k==="o"?`Invoice for order #${o.no}`:`Credit note for return #${o.no}`,
-      sub:`${k==="o"?"Packed":"Verified"} ${fmtDT(o.packed_at)}${o.by?" by "+esc(o.by):""}`,lines:has.map(l=>({...l,rate:"",src:k==="o"?(num(l.ordered)!==num(l.qty)?`Ordered ${fmt(l.ordered)}, packed ${fmt(l.qty)}`:""):(num(l.bad)?`${fmt(l.good)} good, ${fmt(l.bad)} damaged`:"")})),
+      sub:`${k==="o"?"Packed":"Verified"} ${fmtDT(o.packed_at)}${o.by?" by "+esc(o.by):""}${k==="o"?(o.sent?", dispatched "+fmtDT(o.sent):", not dispatched yet"):""}`,lines:has.map(l=>({...l,rate:"",src:k==="o"?(num(l.ordered)!==num(l.qty)?`Ordered ${fmt(l.ordered)}, packed ${fmt(l.qty)}`:""):(num(l.bad)?`${fmt(l.good)} good, ${fmt(l.bad)} damaged`:"")})),
       skipped:k==="o"?o.lines.filter(l=>!(num(l.qty)>0)).map(l=>({...l,qty:l.ordered,none:l.qty==null})):[],party:o.party?await bal(o.party):null});
   }else if(k==="i"||k==="k"){
     const [h,l]=await Promise.all([q(k==="i"?sb.from("books_invoice_bal").select("*").eq("id",id).maybeSingle():sb.from("books_credits").select("*").eq("id",id).maybeSingle()),q(sb.from("books_lines").select("*").eq(k==="i"?"invoice_id":"credit_id",id).order("pos"))]);
@@ -578,7 +626,7 @@ const bSave=fin=>once(async()=>{const b=B;
     lines:b.lines.map(l=>({item_id:l.item_id||"",name:l.name,description:l.description||"",code:l.code||"",qty:num(l.qty),unit:l.unit||"",rate:blank(l.rate)?null:num(l.rate)}))};
   document.querySelectorAll(".bb button").forEach(x=>x.disabled=true);
   try{await rpc(b.cn?"books_save_credit":"books_save_invoice",b.cn?{p_id:b.id,p}:{p_id:b.id,p,p_final:fin});
-    bDrop();toast(b.cn?"Credit note saved":fin?(b.status==="final"?"Saved":"Approved"):b.status==="final"?"Saved":"Draft saved");ivF=b.cn?"cn":fin?"open":"draft";ivQ="";history.replaceState(null,"","#invoices");await render();b.cn?openCredit(b.id):openInvoice(b.id);
+    bDrop();toast(b.cn?"Credit note saved":fin?(b.status==="final"?"Saved":"Approved"):b.status==="final"?"Saved":"Draft saved");ivF=b.cn?"cn":fin?"open":"draft";ivQ="";history.replaceState(null,"",b.cn?"#notes":"#invoices");await render();b.cn?openCredit(b.id):openInvoice(b.id);
   }catch(e){toast(nice(e),6000);document.querySelectorAll(".bb button").forEach(x=>x.disabled=false);}});
 /* ================= CUSTOMER FORM, NAMES, MATCHES FILE ================= */
 let PF=null;
@@ -599,8 +647,8 @@ const loadMatches=f=>once(async()=>{if(!f)return;$("mtF").value="";let d;try{d=J
 /* ================= PAYMENTS ================= */
 let pyF="",pyQ="",pyT,pySeq=0;
 async function vPayments(){
-  app.innerHTML=`<div class="hd"><div class="t only"><h1>Payments</h1></div>${can("books_approve")?`<button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}</div>
-    <div class="tools" style="padding-top:0"><div class="find"><input id="pyQ" type="search" aria-label="Search payments" placeholder="Search customer, number, reference" value="${esc(pyQ)}" oninput="pyQ=this.value;clearTimeout(pyT);pyT=setTimeout(()=>loadPy(),280)"></div>
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>Payments</h1></div></div>
+    <div class="tools tight"><div class="find"><input id="pyQ" type="search" aria-label="Search payments" placeholder="Customer, number, reference" value="${esc(pyQ)}" oninput="pyQ=this.value;clearTimeout(pyT);pyT=setTimeout(()=>loadPy(),280)"></div>${can("books_approve")?`<button class="btn btn-green nw" onclick="addPayment()">Add payment</button>`:""}
     <div class="tabs">${[["","All"],...MODES].map(([k,l])=>`<button class="tab" data-p="${k}" onclick="pyF='${k}';loadPy()">${l}</button>`).join("")}</div></div><div id="pyL"><div class="spin"></div></div>`;await loadPy();
 }
 async function loadPy(more){
@@ -645,7 +693,7 @@ async function vSettings(_,ok){
   const h=await rpc("books_home");if(!ok())return;const m=h.import;
   const sec=(t,x,b)=>`<div class="set"><div><div class="title">${t}</div><div class="m" style="margin-top:4px">${x}</div></div>${b}</div>`;
   app.innerHTML=`<div class="hd bare"><div class="t"><h1>Settings</h1></div></div>
-    <div class="ph mob">${[["payments","Payments"],...(can("books_approve")?[["match","Match customers"]]:[])].map(([k,l])=>`<button class="btn btn-ghost btn-block" onclick="go('${k}')">${l}</button>`).join("")}<button class="btn btn-ghost btn-block" onclick="location.href='./'">Back to SkyOps</button></div>
+    <div class="ph mob">${[...(can("books_approve")?[["match","Match customers"]]:[])].map(([k,l])=>`<button class="btn btn-ghost btn-block" onclick="go('${k}')">${l}</button>`).join("")}<button class="btn btn-ghost btn-block" onclick="location.href='./'">Back to SkyOps</button></div>
     ${isOwner()?sec("Zoho data",m?`Backup of ${fmtDT(m.backup_at)}. ${m.invoices} invoices, ${m.payments} payments, ${m.credits} credit notes and adjustments.<br>${m.different?`<span style="color:var(--red)">${m.different} customers do not match Zoho</span>`:`All ${m.customers} customers match Zoho.`}`:"Not loaded yet",`<button class="btn btn-ghost" onclick="importForm()">Load Zoho backup</button>`):""}
     ${sec("Excel backup","Dues, invoices, payments and your SkyOps records in one Excel file.",`<button class="btn btn-ghost" id="xlB" onclick="excel()">Download Excel</button>`)}
     ${sec("Activity log","Who approved, edited or deleted what.",`<button class="btn btn-ghost" onclick="go('log')">Open log</button>`)}
