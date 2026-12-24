@@ -272,7 +272,7 @@ const SUPABASE_URL = "https://olocrafxytrdajcejgsm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
 /* ===================================================================== */
 
-const APP_VERSION = "34";
+const APP_VERSION = "35";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const app = $("app");
@@ -669,6 +669,21 @@ function matchedItems(o){
   const hits=o.order_items.filter(l=>(l.item_name||"").toLowerCase().includes(s)
     ||((items.find(x=>x.id===l.item_id)?.code||"").toLowerCase()===s)).map(l=>l.item_name);
   return hits.length?`<div class="sub" style="color:var(--gold-deep);margin-top:3px">Contains: ${esc(hits.slice(0,3).join(", "))}${hits.length>3?` +${hits.length-3} more`:""}</div>`:"";
+}
+/* v35: the vendor's own invoice came with the goods, or later */
+function invChip(g,tappable=true){
+  if(!g.inv_received&&g.zoho_entered)return "";
+  const tap=(tappable&&isAdmin())?` style="cursor:pointer" onclick="event.stopPropagation();toggleInvRec('${g.id}',${!g.inv_received})"`:"";
+  return g.inv_received?`<span class="chip ch-green"${tap}>INVOICE RECEIVED ✓</span>`:`<span class="chip ch-amber"${tap}>INVOICE NOT RECEIVED</span>`;
+}
+async function toggleInvRec(id,val,fromDetail){
+  if(!val&&!confirm("Mark the vendor's invoice as NOT received?"))return;
+  const {data,error}=await sb.from("grns").update(val?{inv_received:true,inv_received_by:me.id,inv_received_at:new Date().toISOString()}
+    :{inv_received:false,inv_received_by:null,inv_received_at:null}).eq("id",id).select("id");
+  if(error||!data?.length){toast(error?.message||"Only the owner or a manager can change this");return;}
+  toast(val?"Invoice received ✓":"Marked not received");
+  if(fromDetail)openGRN(id);
+  renderGRN();
 }
 function billChip(o,tappable=true){
   const tap=(tappable&&isAdmin())?` style="cursor:pointer" onclick="event.stopPropagation();toggleBillSent('${o.id}',${!o.bill_sent})"`:"";
@@ -1532,8 +1547,8 @@ function drawGRNs(){
         ${g.verified?`<span class="chip ch-blue">VERIFIED</span>`:`<span class="chip ch-amber">UNVERIFIED</span>`}
         ${g.zoho_entered?`<span class="chip ch-green">BILL ENTERED ✓</span>`:`<span class="chip ch-red">BILL NOT ENTERED</span>`}
       </div>
-      <div class="sub">${g.cartons} carton${g.cartons!==1?"s":""} · ${g.grn_items.length} item line${g.grn_items.length!==1?"s":""}
-        ${g.supplier?" · from "+grnMark(g.supplier,words):""} · by ${grnMark(pname(g.created_by)||"",words)}</div>
+      <div class="row" style="margin-top:6px"><div class="sub" style="flex:1">${g.cartons} carton${g.cartons!==1?"s":""} · ${g.grn_items.length} item line${g.grn_items.length!==1?"s":""}
+        ${g.supplier?" · from "+grnMark(g.supplier,words):""} · by ${grnMark(pname(g.created_by)||"",words)}</div>${invChip(g)}</div>
       ${hitLines.length?`<div class="sub" style="margin-top:4px">${hitLines.slice(0,4).map(l=>`${grnMark(l.item_name,words)} ×${l.qty}`).join(" · ")}${hitLines.length>4?` · +${hitLines.length-4} more`:""}</div>`:""}
       ${words.length&&g.note&&words.some(w=>g.note.toLowerCase().includes(w))?`<div class="sub" style="margin-top:4px">📝 ${grnMark(g.note,words)}</div>`:""}
     </div>`;}).join("");
@@ -1553,6 +1568,7 @@ function grnForm(){
     <input id="gItem" placeholder="Search item to add…" oninput="pickGrnItem()">
     <div class="pick hide" id="grnItemPick"></div>
     <div id="gLines" style="margin-top:8px"></div>
+    <label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;margin:16px 0 4px;cursor:pointer"><input id="gInv" type="checkbox" style="width:20px;height:20px;flex:none"> Vendor's invoice received with the goods</label>
     <label>Note (optional)</label><textarea id="gNote" rows="2"></textarea>
     <div style="height:16px"></div>
     <button class="btn btn-blue btn-block" onclick="saveGRN()">Save GRN</button>`);
@@ -1587,7 +1603,7 @@ async function saveGRN(){
   if(!grnLines.length){toast("Add at least one item");return;}
   if(grnLines.some(l=>!(l.qty>0))){toast("Check quantities");return;}
   const {data:g,error}=await sb.from("grns").insert({grn_date:$("gDate").value,cartons,
-    note:$("gNote").value.trim(),created_by:me.id}).select().single();
+    note:$("gNote").value.trim(),created_by:me.id,...($("gInv").checked?{inv_received:true,inv_received_by:me.id,inv_received_at:new Date().toISOString()}:{})}).select().single();
   if(error){toast(error.message);return;}
   await sb.from("grn_items").insert(grnLines.map(l=>({grn_id:g.id,item_id:l.item_id,item_name:l.item_name,unit:l.unit,qty:l.qty})));
   const sup=$("gSupplier")?.value.trim();
@@ -1615,6 +1631,8 @@ async function openGRN(id){
     ${g.zoho_entered?`<div class="sub">✓ Bill entered by ${esc(pname(g.zoho_by))} · ${fmtDT(g.zoho_at)}</div>`:""}
     <div style="height:16px"></div>
     ${isOwner()&&!g.verified?`<button class="btn btn-blue btn-block" onclick="verifyGRN('${g.id}')">✓ Mark Verified</button><div style="height:8px"></div>`:""}
+    <div class="row" style="margin-bottom:8px"><span class="sub" style="flex:1">Vendor's invoice${g.inv_received&&g.inv_received_at?`: ${esc(pname(g.inv_received_by))} · ${fmtDT(g.inv_received_at)}`:""}</span>${invChip(g,false)}</div>
+    ${isAdmin()?`<button class="btn ${g.inv_received?"btn-ghost":"btn-green"} btn-block" onclick="toggleInvRec('${g.id}',${!g.inv_received},true)">${g.inv_received?"Undo: invoice not received":"Mark invoice RECEIVED"}</button><div style="height:8px"></div>`:""}
     ${isOwner()&&g.verified?`<button class="btn ${g.zoho_entered?"btn-ghost":"btn-blue"} btn-block" onclick="openBooks('edit/g~${g.id}')">${g.zoho_entered?"Open bill in Books":"Make purchase bill in Books"}</button><div style="height:8px"></div>`:""}
     ${isOwner()&&!g.zoho_entered?`<button class="btn btn-ghost btn-block" onclick="zohoGRN('${g.id}')">✓ Entered in Zoho</button>`:""}
     ${isOwner()?`<div style="height:8px"></div><button class="btn btn-red btn-block" onclick="delGRN('${g.id}')">Delete GRN</button>`:""}`);
