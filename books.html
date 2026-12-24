@@ -119,6 +119,9 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 .tot{background:var(--soft);box-shadow:-12px 0 var(--soft),12px 0 var(--soft)}.rt{gap:0 14px!important}.rb{display:block;height:4px;background:var(--gold);margin-top:7px;max-width:100%}
 @media(max-width:1180px){.cs{grid-template-columns:var(--c2)}.tr.rt,.th.rt,.tr.tot{grid-template-columns:var(--c);gap:0 10px!important;font-size:13.5px}}
 @media(max-width:860px){.cs{grid-template-columns:1fr 1fr;gap:8px 12px}.cs .nm{grid-column:1/-1}.cs .qt{display:none}.cs label .ph{display:block;font-size:12.5px;margin-bottom:3px}.cs>span:last-child{grid-column:1/-1;text-align:left}.cs>span:last-child:empty{display:none}.tr.rt,.tr.tot{grid-template-columns:var(--p);font-size:14.5px}.rg{gap:26px}.tot{box-shadow:none;padding-left:10px;padding-right:10px}}
+/* v4.5 */
+.imb{padding:8px 0;min-height:44px}#imB.on{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+@media(max-width:860px){#imB.on{top:52px}}
 </style>
 </head>
 <body>
@@ -129,7 +132,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="4.4", LS="skyopstest_";
+const BOOKS_VERSION="4.5", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
 let FIRM={inv_name:"Testing & Training",inv_line:"Uttarakhand, India",name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
@@ -759,15 +762,28 @@ async function openAdj(id){const a=await q(sb.from("books_adjusts").select("*").
   modal(`<h2>${ADJ[a.kind]} ${a.number}</h2><div class="sub">${fmtD(a.date)}, by ${esc(pname(a.created_by))}</div>${a.note?`<div class="sub">${esc(a.note)}</div>`:""}<div style="margin-top:12px">${adjText(a).map(t=>`<div class="itemline"><span class="nm">${esc(t)}</span></div>`).join("")}</div>
     ${can("books_approve")?`<button class="btn btn-ghost btn-block" style="margin-top:18px;color:var(--red)" onclick="if(confirm('Delete this stock entry? The quantities go back.'))act('books_delete_adjust',{p_id:'${id}'},'Deleted')">Delete</button>`:""}`);}
 /* ---------- match SkyOps items ---------- */
-async function vItems(_,ok){const [u]=await Promise.all([rpc("books_unmatched_items"),loadStock()]);if(!ok())return;S.uni=u;const free=S.items_;
-  const sug=n=>free.map(p=>[alike(n,p.name),p]).filter(x=>x[0]>=.5).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
-  app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="go('stock')">‹ Stock</button><h1 class="only">Match items</h1><p style="max-width:72ch">${u.length} SkyOps item${u.length===1?" has":"s have"} a different name from Zoho. Choose the same Zoho item, so orders and bills take stock from the right place.</p></div></div>
-    ${u.slice(0,S.unN||60).map((c,i)=>`<div class="mt" id="im_${c.id}"><div class="nm">${esc(c.name)}${c.code?` <span class="m">${esc(c.code)}</span>`:""}</div><div class="row" style="flex-wrap:wrap">${sug(c.name).map(p=>`<button class="btn btn-ghost btn-sm" style="text-align:left" onclick="linkItem('${c.id}','${p.id}')">${esc(p.name)} <span class="m">${esc(p.code)}</span></button>`).join("")}
-      <button class="btn btn-sm lnk" onclick="findItem(${i})">Search</button><button class="btn btn-sm lnk" onclick="linkItem('${c.id}',null)">No stock needed</button></div></div>`).join("")||`<div class="empty">All SkyOps items are matched</div>`}${u.length>(S.unN||60)?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.unN=${(S.unN||60)+60};render(true)">Show more</button>`:""}`;}
-const linkItem=(i,b)=>once(async()=>{try{await rpc("books_link_item",{p_item:i,p_bitem:b});toast(b?"Matched":"Marked: no stock");$("im_"+i)?.remove();if($("modalHost").innerHTML)closeModal();}catch(e){toast(nice(e),5000);}});
+let imF="all",imT=new Set();
+const imOld=()=>{const d=new Date(isoIST()+"T00:00Z");d.setUTCMonth(d.getUTCMonth()-6);return d.toISOString().slice(0,10);};
+const imList=()=>{const o=imOld();return S.uni.filter(c=>imF==="all"||(imF==="new")===(!!c.last&&c.last>=o));};
+async function vItems(_,ok){const [u]=await Promise.all([rpc("books_unmatched_items"),loadStock()]);if(!ok())return;S.uni=u;imT=new Set([...imT].filter(i=>u.some(c=>c.id===i)));
+  app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="go('stock')">‹ Stock</button><h1 class="only">Match items</h1><p style="max-width:74ch"><span id="imH"></span> Choose the same Zoho item, so orders and bills take stock from the right place.${isOwner()?" Delete the ones you do not need any more.":""}</p></div></div><div class="tools" style="padding-top:0"><div class="tabs">${[["all","All"],["new","Ordered in 6 months"],["old","Not ordered in 6 months"]].map(([k,l])=>`<button class="tab" data-im="${k}" onclick="imF='${k}';imT.clear();S.unN=0;drawIm()">${l}</button>`).join("")}</div></div><div id="imB"></div><div id="imL"></div>`;drawIm();
+}
+function drawIm(){if(!$("imL"))return;const l=imList(),N=S.unN||60,O=isOwner(),n=S.uni.length;document.querySelectorAll("[data-im]").forEach(b=>b.classList.toggle("on",b.dataset.im===imF));$("imH").textContent=`${n} SkyOps item${n===1?" has":"s have"} a different name from Zoho.`;
+  const sug=c=>c.sg||(c.sg=S.items_.map(p=>[alike(c.name,p.name),p]).filter(x=>x[0]>=.5).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]));
+  $("imL").innerHTML=l.slice(0,N).map(c=>`<div class="mt" id="im_${c.id}"><div class="row" style="align-items:flex-start;gap:12px">${O?`<input type="checkbox" class="ck" style="margin-top:2px" aria-label="Tick ${esc(c.name)}" ${imT.has(c.id)?"checked":""} onchange="imT[this.checked?'add':'delete']('${c.id}');drawImB()">`:""}<div class="nm">${esc(c.name)}${c.code?` <span class="m">${esc(c.code)}</span>`:""}<div class="sub" style="font-weight:400">${c.n?`${c.n} order${c.n===1?"":"s"}, last ${fmtD(c.last)}`:"Never ordered"}${c.open?`, <span style="color:var(--amber)">${c.open} open now</span>`:""}</div></div></div><div class="row" style="flex-wrap:wrap">${sug(c).map(p=>`<button class="btn btn-ghost btn-sm" style="text-align:left" onclick="linkItem('${c.id}','${p.id}')">${esc(p.name)} <span class="m">${esc(p.code)}</span></button>`).join("")}
+      <button class="btn btn-sm lnk" onclick="findItem(${S.uni.indexOf(c)})">Search</button><button class="btn btn-sm lnk" onclick="linkItem('${c.id}',null)">No stock needed</button>${O?`<button class="btn btn-sm lnk" style="color:var(--red)" onclick="imDrop(['${c.id}'])">Delete</button>`:""}</div></div>`).join("")||`<div class="empty">${n?"Nothing here":"All SkyOps items are matched"}</div>`;
+  if(l.length>N)$("imL").insertAdjacentHTML("beforeend",`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.unN=${N+60};drawIm()">Show more</button>`);drawImB();}
+function drawImB(){const l=imList(),n=imT.size;$("imB").className=n?"on":"";$("imB").innerHTML=isOwner()&&l.length?`<div class="row imb"><button class="btn btn-sm lnk" style="padding-left:0" onclick="${n?"imT.clear()":"imList().forEach(c=>imT.add(c.id))"};drawIm()">${n?"Untick all":`Tick all ${l.length}`}</button><div class="sp"></div>${n?`<button class="btn btn-sm" style="background:var(--red);color:#fff" onclick="imDrop([...imT])">Delete ${n} ticked</button>`:""}</div>`:"";}
+function imGone(ids){const g=new Set(ids);S.uni=S.uni.filter(c=>!g.has(c.id));ids.forEach(i=>imT.delete(i));drawIm();}
+function imDrop(ids){const l=ids.map(i=>S.uni.find(c=>c.id===i)).filter(Boolean),r=l.filter(c=>c.last&&c.last>=imOld());
+  modal(`<h2>Delete ${l.length===1?esc(l[0].name):l.length+" items"}?</h2><p class="m">${l.length===1?"It leaves":"They leave"} the SkyOps item list, so staff cannot add ${l.length===1?"it":"them"} to new orders. Past orders and bills keep the name. This cannot be undone.</p>${r.length?`<div class="notif" style="cursor:default;margin-top:12px">${r.length===1&&l.length===1?"This item was":`${r.length} of these ${r.length===1?"was":"were"}`} ordered in the last 6 months${l.length>1?`: ${r.slice(0,8).map(c=>esc(c.name)).join(", ")}${r.length>8?` and ${r.length-8} more`:""}`:""}.</div>`:""}
+    <button class="btn btn-block" style="margin-top:16px;background:var(--red);color:#fff" onclick="imDropGo()">Delete ${l.length===1?"item":l.length+" items"}</button><button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="closeModal()">Cancel</button>`);S.imD=l.map(c=>c.id);}
+const imDropGo=()=>once(async()=>{try{const r=await rpc("books_drop_items",{p:S.imD}),k=new Set(r.kept.map(x=>x.id));imGone(S.imD.filter(i=>!k.has(i)));
+  if(r.kept.length)modal(`<h2>${r.done} deleted, ${r.kept.length} kept</h2><p class="m">These are on orders that are not dispatched yet. Delete them after dispatch.</p>${r.kept.map(x=>`<div class="kv"><span>${esc(x.name)}</span><b>${esc(x.why)}</b></div>`).join("")}`);else{closeModal();toast(r.done===1?"Item deleted":r.done+" items deleted");}}catch(e){toast(nice(e),6000);}});
+const linkItem=(i,b)=>once(async()=>{try{await rpc("books_link_item",{p_item:i,p_bitem:b});toast(b?"Matched":"Marked: no stock");imGone([i]);if($("modalHost").innerHTML)closeModal();}catch(e){toast(nice(e),5000);}});
 function findItem(n){const c=S.uni[n];modal(`<h2>${esc(c.name)}</h2><label for="fiQ">Search Zoho items</label><input id="fiQ" autocomplete="off" oninput="fiGo('${c.id}')"><div class="pick" id="fiP"></div><button class="btn btn-ghost btn-block" style="margin-top:14px" onclick="linkNew(${n})">New item in stock, starting at zero</button>`);$("fiQ").focus();}
 function fiGo(id){const w=$("fiQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);$("fiP").innerHTML=w.length?S.items_.filter(p=>w.every(x=>(p.name+" "+p.code).toLowerCase().includes(x))).slice(0,20).map(p=>`<div onclick="linkItem('${id}','${p.id}')">${esc(p.name)} <span class="sub">${esc(p.code)}</span></div>`).join("")||"<div>No match</div>":"";}
-const linkNew=n=>once(async()=>{const c=S.uni[n];try{const id=await rpc("books_save_item",{p_id:null,p:{name:c.name,code:c.code,unit:"pcs"}});await rpc("books_link_item",{p_item:c.id,p_bitem:id});toast("Added");$("im_"+c.id)?.remove();closeModal();}catch(e){toast(nice(e),5000);}});
+const linkNew=n=>once(async()=>{const c=S.uni[n];try{const id=await rpc("books_save_item",{p_id:null,p:{name:c.name,code:c.code,unit:"pcs"}});await rpc("books_link_item",{p_item:c.id,p_bitem:id});toast("Added");imGone([c.id]);closeModal();}catch(e){toast(nice(e),5000);}});
 /* ================= PURCHASES (owner only) ================= */
 let byF="grn",byQ="",byT,bySeq=0,vnV="ledger",vnP=null;
 async function vBuy(){
@@ -1012,7 +1028,7 @@ const firmSave=()=>once(async()=>{const f={inv_name:$("f1").value.trim(),inv_lin
 const saveMatches=()=>once(async()=>{try{const [p,z]=await Promise.all([all(()=>sb.from("books_parties").select("id,name,customer_id").order("id")),all(()=>sb.from("books_party_zoho").select("*").order("zoho_id"))]);const m={};z.forEach(x=>(m[x.party_id]=m[x.party_id]||[]).push(x.zoho_id));
   const o=p.filter(x=>m[x.id]&&(x.customer_id||m[x.id].length>1)).map(x=>({name:x.name,customer_id:x.customer_id,zoho:m[x.id]}));const it=await rpc("books_item_file");save(new File([JSON.stringify({kind:"skyops-matches",at:new Date().toISOString(),list:o,items:it})],`Matches and costs ${isoIST()}.json`,{type:"application/json"}));}catch(e){toast(nice(e),5000);}});
 const loadMatches=f=>once(async()=>{if(!f)return;$("mtF").value="";let d;try{d=JSON.parse(await f.text());}catch(e){}if(d?.kind!=="skyops-matches"){toast("This is not a customer matches file");return;}
-  if(!confirm(`Load ${d.list.length} customer matches${d.items?`, ${d.items.links.length} item matches and ${d.items.costs.length} costs`:""}?`))return;try{const r=await rpc("books_load_matches",{p:d.list});if(d.items)await rpc("books_load_items",{p:d.items});toast(`${r.matched} matched, ${r.merged} joined${r.missing?`, ${r.missing} not found in the Zoho data`:""}`,6000);render(true);}catch(e){toast(nice(e),5000);}});
+  if(!confirm(`Load ${d.list.length} customer matches${d.items?`, ${d.items.links.length} item matches, ${d.items.costs.length} costs, and delete ${(d.items.drops||[]).length} SkyOps items you removed`:""}?`))return;try{const r=await rpc("books_load_matches",{p:d.list});if(d.items)await rpc("books_load_items",{p:d.items});toast(`${r.matched} matched, ${r.merged} joined${r.missing?`, ${r.missing} not found in the Zoho data`:""}`,6000);render(true);}catch(e){toast(nice(e),5000);}});
 /* ================= PAYMENTS ================= */
 let pyF="",pyQ="",pyT,pySeq=0;
 async function vPayments(){
@@ -1068,7 +1084,7 @@ async function vSettings(_,ok){
     ${sec("Activity log","Who approved, edited or deleted what.",`<button class="btn btn-ghost" onclick="go('log')">Open log</button>`)}
     ${isOwner()?sec("Purchase costs","Load costs from Purchase Tracker and the SANITO Excel, or type them.",`<button class="btn btn-ghost" onclick="go('costs')">Open costs</button>`):""}
     ${isOwner()?sec("Name on PDFs",`Invoices and credit notes: ${esc(FIRM.inv_name)}, ${esc(FIRM.inv_line)}<br>Statements and receipts: ${esc(FIRM.name)}, ${esc(FIRM.line)}`,`<button class="btn btn-ghost" onclick="firmForm()">Change</button>`):""}
-    ${isOwner()?sec("Matches and costs","Save the customer matches, item matches and checked costs made here, so they can be loaded into the live app later.",`<div class="row"><button class="btn btn-ghost" onclick="saveMatches()">Save file</button><button class="btn btn-ghost" onclick="$('mtF').click()">Load file</button><input id="mtF" type="file" accept=".json" class="hide" onchange="loadMatches(this.files[0])"></div>`):""}
+    ${isOwner()?sec("Matches and costs","Save the customer matches, item matches and checked costs made here, so they can be loaded into the live app later. Items you deleted are in the same file.",`<div class="row"><button class="btn btn-ghost" onclick="saveMatches()">Save file</button><button class="btn btn-ghost" onclick="$('mtF').click()">Load file</button><input id="mtF" type="file" accept=".json" class="hide" onchange="loadMatches(this.files[0])"></div>`):""}
     ${isOwner()?sec("Who can use Books","Switch powers on or off for each person in SkyOps, under Team.",""):""}`;
 }
 async function vLog(_,ok){
