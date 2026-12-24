@@ -1,285 +1,96 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16140F">
+<meta name="theme-color" content="#1D1A16">
 <title>TEST · Books</title>
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<style>
-:root{
-  --bg:#f4f6fb; --bg2:#ffffff; --bg3:#eef1f8; --text:#0f172a; --muted:#64748b;
-  --line:#e2e8f0; --shadow:0 2px 12px rgba(15,23,42,.07);
-  --blue:#2563eb; --teal:#0d9488; --amber:#d97706; --purple:#7c3aed;
-  --green:#16a34a; --red:#dc2626; --pink:#db2777; --cyan:#0891b2;
-  --blue-s:#dbeafe; --teal-s:#ccfbf1; --amber-s:#fef3c7; --purple-s:#ede9fe;
-  --green-s:#dcfce7; --red-s:#fee2e2; --pink-s:#fce7f3; --cyan-s:#cffafe;
+<style>:root{--bg:#fff;--panel:#fff;--soft:#FAF8F3;--text:#231F1A;--muted:#6F675B;--line:#E9E4DA;--line2:#CFC6B4;--gold:#A67C1E;--gold-deep:#8C6714;--btn:#1D1A16;--btn-t:#fff;
+ --green:#2F7F6C;--blue:#4D74B3;--amber:#C48A1A;--red:#B23F3F;--shade:rgba(29,26,22,.45);color-scheme:light}
+[data-theme=dark]{--bg:#191714;--panel:#211E1A;--soft:#26221D;--text:#F1EBDF;--muted:#A99F8E;--line:#35302A;--line2:#4C453B;--gold:#E0BE66;--gold-deep:#E0BE66;--btn:#E0BE66;--btn-t:#1D1A16;
+ --green:#6FBFA9;--blue:#8BACE0;--amber:#E0B050;--red:#E58A84;--shade:rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14.5px/1.45 Montserrat,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}.sp{flex:1}.row{display:flex;align-items:center;gap:10px}
+/* shell */
+#shell{display:flex;min-height:100vh;align-items:stretch}
+#side{width:218px;flex:none;background:#1D1A16;color:#CFC6B5}#side>div{position:sticky;top:0;height:calc(100vh - 32px);display:flex;flex-direction:column;padding:24px 0 18px;overflow-y:auto}
+.brand{font:600 28px/1.1 'Cormorant Garamond',serif;color:#E0BE66;padding:0 24px 26px}
+#side button{display:flex;align-items:center;width:100%;border:0;background:none;text-align:left;padding:13px 24px;font-weight:500;color:#CFC6B5}
+#side button:hover{color:#fff}#side button.on{color:#fff;background:#322C24;box-shadow:inset 3px 0 #E0BE66}#side b{margin-left:auto;color:#E0BE66;font-weight:600}#side .end{margin-top:auto;padding-top:20px}
+#side :focus-visible{outline-offset:-3px}
+#main{flex:1;min-width:0}#app{padding:0 44px 60px;max-width:1500px}
+#hdr{display:none}#tabs{display:none}
+/* page head */
+.hd{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;padding:32px 0 24px;border-bottom:1px solid var(--line);margin-bottom:26px}.hd>.t{flex:1;min-width:220px}
+.hd h1{font-size:23px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.hd p{color:var(--muted)}.big{font:600 54px/1.08 'Cormorant Garamond',serif;font-variant-numeric:lining-nums tabular-nums}.modal .big{font-size:38px}
+.crumb{border:0;background:none;padding:0 0 8px;color:var(--gold-deep);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:54px;align-items:start}
+.cols h2,.h2{font-size:16px;font-weight:600;margin:0 0 8px}.blk{margin-bottom:34px}
+/* rows that are a table on a computer and two lines on a phone */
+.tr,.th{display:grid;grid-template-columns:var(--c);gap:0 18px;align-items:center;border-bottom:1px solid var(--line)}
+.th{color:var(--muted);font-size:13px;padding:9px 0;font-weight:500}.tr{padding:14px 0;cursor:pointer}.tr:hover{background:var(--soft);box-shadow:-12px 0 var(--soft),12px 0 var(--soft)}
+.tr>*{min-width:0;overflow-wrap:anywhere}.r{text-align:right}.tr .nm{font-weight:500}.tr b{font-weight:600}.m{color:var(--muted)}
+.ph{display:none}.tr .meta{display:block;color:var(--muted);font-size:13px;margin-top:2px;font-weight:400}.tr .meta.ph{display:none}
+.sub{color:var(--muted);font-size:13px}.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:var(--muted)}.kv b{color:var(--text);font-weight:600}
+.bar{display:flex;gap:2px;height:6px;margin:8px 0}.bar i{min-width:3px}.dot2{display:inline-block;width:8px;height:8px;margin-right:8px}
+.ap{padding:14px 0;border-bottom:1px solid var(--line)}.ap b{float:right;font-weight:600}.ap .go{border:0;background:none;color:var(--gold-deep);font-weight:600;padding:8px 0 0;display:block}
+.notif{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--gold);background:var(--soft);padding:12px 16px;margin-bottom:18px;font-weight:500}.notif-red{border-color:var(--red);color:var(--red)}
+/* controls */
+.btn{border:1px solid transparent;border-radius:3px;padding:11px 19px;font-weight:600;background:none;text-decoration:none;display:inline-block;color:var(--text);text-align:center}
+.btn-green,.btn-blue{background:var(--btn);color:var(--btn-t)}.btn-ghost{border-color:var(--line2)}.btn-red{background:var(--red);color:#fff}[data-theme=dark] .btn-red{color:#1D1A16}.btn-sm{padding:8px 14px;font-size:13.5px}.btn-block{width:100%;display:block}.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:24px;flex-wrap:wrap}.tab{border:0;background:none;padding:7px 0;color:var(--muted);font-weight:500;border-bottom:2px solid transparent}.tab.on{color:var(--text);border-color:var(--gold);font-weight:600}
+.tools{display:flex;gap:14px 28px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.tools .find{flex:1 1 260px;max-width:420px}
+#pfMode .tab{border:1px solid var(--line2);border-radius:3px;padding:9px 15px}#pfMode .tab.on{background:var(--btn);color:var(--btn-t);border-color:var(--btn)}
+label{display:block;font-size:13.5px;font-weight:500;color:var(--muted);margin:16px 0 6px}
+input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:3px;padding:11px 13px;font-size:15px}input::placeholder{color:var(--muted);opacity:.8}
+.ck{width:20px;height:20px;padding:0;flex:none;accent-color:var(--gold-deep)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.invck{display:flex;align-items:center;gap:11px;font-size:14px;color:var(--text);margin:0;padding:9px 0;cursor:pointer}
+.pick{border:1px solid var(--line2);border-top:0;max-height:270px;overflow:auto;background:var(--panel)}.pick>div{padding:12px 13px;border-bottom:1px solid var(--line);cursor:pointer}.pick>div:hover{background:var(--soft)}
+.chip{font-size:12.5px;font-weight:600;white-space:nowrap}.ch-green{color:var(--green)}.ch-amber{color:var(--amber)}.ch-red{color:var(--red)}.ch-purple,.ch-gray{color:var(--muted)}
+.card{background:var(--soft);padding:14px 16px;margin-bottom:12px}.title{font-weight:600}.itemline{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.itemline .nm{flex:1;font-weight:500}.u{color:var(--muted);font-weight:400;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:70px 20px}.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:90px auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1D1A16;color:#fff;border:1px solid #4C453B;padding:12px 20px;border-radius:3px;z-index:200;font-weight:500;max-width:min(92vw,520px)}
+/* side panel for details and forms */
+.modal-bg{position:fixed;inset:0;background:var(--shade);z-index:100;display:flex;justify-content:flex-end}
+.modal{background:var(--panel);width:min(500px,100%);height:100%;overflow-y:auto;padding:30px 32px 40px}.modal h2{font:600 28px/1.2 'Cormorant Garamond',serif;font-variant-numeric:lining-nums}
+.modal>.row{flex-wrap:wrap}
+.tw{overflow-x:auto}.lt{width:100%;border-collapse:collapse}.lt th{text-align:left;color:var(--muted);font-size:13px;font-weight:500;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}.lt td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.lt .n{text-align:right;white-space:nowrap}.lt th:last-child,.lt td:last-child{padding-right:0}
+.pdfv canvas{width:100%;height:auto;display:block;margin-bottom:10px;background:#fff;border:1px solid var(--line)}
+@media(max-width:1180px){#app{padding:0 30px 50px}.cols{gap:8px;grid-template-columns:minmax(0,1fr)}.cols>.first{order:-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 36px}.wide{display:none!important}.tr,.th{grid-template-columns:var(--c2,var(--c))}}
+@media(max-width:860px){
+ #side{display:none}body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}#app{padding:0 18px 30px}
+ #hdr{display:flex;align-items:center;gap:10px;background:#1D1A16;color:#E0BE66;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;position:sticky;top:0;z-index:20}#hdr h1{font:600 23px/1.1 'Cormorant Garamond',serif;flex:1}#hdr button{border:0;background:none;color:#CFC6B5;font-weight:600;padding:4px 0;min-width:34px;min-height:34px}#hdr #backBtn{font-size:30px;line-height:1;text-align:left;margin:-6px 0 0}
+ #tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}#tabs button{border:0;background:none;padding:17px 2px;font-size:12.5px;font-weight:600;color:var(--muted)}#tabs button.on{color:var(--gold-deep)}#tabs b{color:var(--red);margin-left:3px}
+ .hd{padding:20px 0 18px;margin-bottom:20px}.hd>.t{flex:1 0 100%}.hd .only{display:none}.hd.bare{display:none}.crumb{display:none}.big{font-size:44px}
+ .cols>.first{display:block}.th,.lg{display:none!important}.ph{display:inline}.tr .meta.ph{display:block}
+ .tr{grid-template-columns:var(--p,minmax(0,1fr) auto);padding:13px 0}.tr:hover{background:none;box-shadow:none}.tabs{gap:20px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{white-space:nowrap}.tools{padding-top:18px}.tools .find{max-width:none;flex-basis:100%}
+ #pfMode .tab{padding:9px 12px}.modal-bg{align-items:flex-end}.modal{height:auto;max-height:93vh;padding:22px 20px calc(26px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0}.toast{bottom:78px}
 }
-html[data-theme="dark"]{
-  --bg:#0b1020; --bg2:#141b31; --bg3:#1c2440; --text:#e8edf7; --muted:#8b96b3;
-  --line:#26304f; --shadow:0 2px 14px rgba(0,0,0,.35);
-  --blue:#5b8def; --teal:#2dd4bf; --amber:#fbbf24; --purple:#a78bfa;
-  --green:#4ade80; --red:#f87171; --pink:#f472b6; --cyan:#22d3ee;
-  --blue-s:#1a2a52; --teal-s:#0f3a38; --amber-s:#3d2f0e; --purple-s:#2b2150;
-  --green-s:#123322; --red-s:#3d1520; --pink-s:#3a1530; --cyan-s:#0e3340;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);
-  min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input,select,textarea{font-family:inherit;font-size:15px;width:100%;padding:11px 12px;border-radius:10px;
-  border:1.5px solid var(--line);background:var(--bg2);color:var(--text);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px}
-.hide{display:none!important}
-
-/* ---- header ---- */
-header{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--line);
-  padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
-.logo{font-weight:900;font-size:18px;letter-spacing:1px;
-  background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hspacer{flex:1}
-.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;
-  justify-content:center;font-size:17px;border:1px solid var(--line)}
-.userchip{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;background:var(--purple-s);color:var(--purple)}
-.backbtn{font-size:14px;font-weight:700;color:var(--blue);padding:6px 4px}
-
-/* ---- login ---- */
-.login-wrap{max-width:380px;margin:12vh auto;padding:24px}
-.login-card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
-.login-card h1{font-size:26px;margin-bottom:2px}
-.login-card p{color:var(--muted);font-size:13px;margin-bottom:14px}
-
-/* ---- buttons ---- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;
-  padding:12px 18px;border-radius:11px;transition:opacity .15s}
-.btn:active{opacity:.7}
-.btn-block{width:100%}
-.btn-blue{background:var(--blue);color:#fff}.btn-green{background:var(--green);color:#08210f}
-html[data-theme="light"] .btn-green{color:#fff}
-.btn-red{background:var(--red);color:#fff}.btn-amber{background:var(--amber);color:#231802}
-html[data-theme="light"] .btn-amber{color:#fff}
-.btn-ghost{background:var(--bg3);border:1px solid var(--line)}
-.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
-
-/* ---- home ---- */
-.page{max-width:760px;margin:0 auto;padding:16px 14px 40px}
-.notif{border-radius:14px;padding:13px 15px;margin-bottom:10px;font-size:13.5px;font-weight:600;
-  display:flex;align-items:center;gap:10px;border:1px solid var(--line);cursor:pointer}
-.notif .nico{font-size:19px}
-.notif-amber{background:var(--amber-s);color:var(--amber)}
-.notif-blue{background:var(--blue-s);color:var(--blue)}
-.notif-red{background:var(--red-s);color:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
-.mod{position:relative;border-radius:18px;padding:18px 16px;border:1px solid var(--line);background:var(--bg2);
-  box-shadow:var(--shadow);cursor:pointer;transition:transform .1s}
-.mod:active{transform:scale(.97)}
-.mod .mico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px}
-.mod h3{font-size:15px}
-.mod p{font-size:11.5px;color:var(--muted);margin-top:3px}
-.mod .badge{position:absolute;top:12px;right:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
-  background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.mod.soon{opacity:.45;cursor:default}
-.mod.soon .tag{position:absolute;top:12px;right:12px;font-size:9.5px;font-weight:800;color:var(--muted);
-  border:1px solid var(--line);padding:3px 7px;border-radius:999px}
-.c-blue .mico{background:var(--blue-s);color:var(--blue)} .c-teal .mico{background:var(--teal-s);color:var(--teal)}
-.c-amber .mico{background:var(--amber-s);color:var(--amber)} .c-purple .mico{background:var(--purple-s);color:var(--purple)}
-.c-green .mico{background:var(--green-s);color:var(--green)} .c-red .mico{background:var(--red-s);color:var(--red)}
-.c-pink .mico{background:var(--pink-s);color:var(--pink)} .c-cyan .mico{background:var(--cyan-s);color:var(--cyan)}
-
-/* ---- lists & cards ---- */
-.tabs{display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto}
-.tab{padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg3);
-  border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
-.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:15px;padding:14px 15px;margin-bottom:10px;box-shadow:var(--shadow)}
-.card.tap{cursor:pointer}
-.row{display:flex;align-items:center;gap:8px}
-.row .sp{flex:1}
-.title{font-weight:800;font-size:15px}
-.sub{font-size:12px;color:var(--muted);margin-top:2px}
-.chip{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.3px}
-.ch-amber{background:var(--amber-s);color:var(--amber)} .ch-blue{background:var(--blue-s);color:var(--blue)}
-.ch-green{background:var(--green-s);color:var(--green)} .ch-red{background:var(--red-s);color:var(--red)}
-.ch-purple{background:var(--purple-s);color:var(--purple)} .ch-teal{background:var(--teal-s);color:var(--teal)}
-.ch-gray{background:var(--bg3);color:var(--muted)}
-.searchbar{position:sticky;top:60px;z-index:10;padding:2px 0 12px;background:var(--bg)}
-.empty{text-align:center;color:var(--muted);padding:44px 10px;font-size:14px}
-
-/* ---- order detail ---- */
-.itemline{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.itemline:last-child{border-bottom:none}
-.itemline .nm{flex:1;font-size:14px;font-weight:600}
-.itemline .u{font-size:11px;color:var(--muted)}
-.qtybox{width:74px;text-align:center;padding:8px 6px}
-.oosbtn{font-size:10px;font-weight:800;padding:5px 8px;border-radius:8px;background:var(--bg3);border:1px solid var(--line);color:var(--muted)}
-.oosbtn.on{background:var(--red-s);color:var(--red);border-color:var(--red)}
-/* ---- chat ---- */
-.chatwrap{max-width:760px;margin:0 auto;padding:12px 12px 90px}
-.bubwrap{display:flex;flex-direction:column}
-.bubble{max-width:78%;padding:9px 13px;border-radius:16px;margin:3px 0;font-size:14px;width:fit-content;word-break:break-word}
-.b-me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.b-them{background:var(--bg2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
-.bubble img{max-width:230px;border-radius:10px;display:block;cursor:pointer}
-.bt{font-size:10px;color:var(--muted);margin:0 4px 8px}
-.bt-me{align-self:flex-end}.bt-them{align-self:flex-start}
-.chatbar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:40;justify-content:center}
-.chatbar .inner{display:flex;gap:8px;width:100%;max-width:736px}
-.timeline{margin-top:8px}
-.tl{display:flex;gap:10px;padding:7px 0;font-size:12.5px}
-.tl .dot{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}
-.tl .t{color:var(--muted);font-size:11px}
-
-/* ---- modal ---- */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
-.modal{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:92vh;
-  overflow-y:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
-.modal h2{font-size:18px;margin-bottom:4px}
-.pick{max-height:210px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;margin-top:6px}
-.pick div{padding:11px 13px;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
-.pick div:active{background:var(--bg3)}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);
-  padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:200;box-shadow:var(--shadow);max-width:90vw}
-.spin{border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;width:30px;height:30px;
-  margin:60px auto;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-#printArea{display:none}
-@media print{
-  body>*:not(#printArea){display:none!important}
-  #printArea{display:block!important}
-  body{background:#fff!important;padding:0!important}
-  @page{size:A4;margin:12mm}
-}
-.ps{font-family:'Montserrat',Arial,sans-serif;color:#000;font-size:11.5pt}
-.ps h1{font-family:'Cormorant Garamond',serif;font-size:22pt;margin:0;letter-spacing:3px}
-.ps .phead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
-.ps .pmeta{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-bottom:10px;font-size:11pt}
-.ps .pnote{border:2px solid #000;padding:7px 10px;margin:8px 0 12px;font-weight:600}
-.ps table{width:100%;border-collapse:collapse;font-size:10.5pt}
-.ps th,.ps td{border:1px solid #000;padding:5px 6px;text-align:left;vertical-align:top}
-.ps th{background:#eee;font-weight:700}
-.ps td.n,.ps th.n{text-align:center;width:60px}
-.ps tr{page-break-inside:avoid}
-.ps .psign{display:flex;justify-content:space-between;margin-top:34px;font-size:10.5pt}
-.ps .psign div{border-top:1px solid #000;padding-top:4px;width:30%;text-align:center}
-.ps .pfoot{margin-top:14px;font-size:8.5pt;color:#444}
-/* ================= AMAZZA THEME — le luxe silencieux ================= */
-:root{
-  --bg:#F3EFE5; --bg2:#FFFDF8; --glass:rgba(255,253,248,.78); --bg3:#EAE4D4; --text:#272320; --muted:#8A8275;
-  --line:#DFD7C5; --shadow:0 4px 22px rgba(39,35,32,.06);
-  --gold:#C5A23E; --gold-deep:#9A7E2C; --gold-soft:#D9BE6A;
-  --blue:#71829A; --teal:#6F9490; --amber:#A9853B; --purple:#8B7E9B;
-  --green:#7E9370; --red:#B06A5A; --pink:#A97E8D; --cyan:#6E93A3;
-  --blue-s:#E7EAEE; --teal-s:#E4ECEA; --amber-s:#EFE7D1; --purple-s:#EAE6EF;
-  --green-s:#E7ECE0; --red-s:#F1E2DD; --pink-s:#F0E4E8; --cyan-s:#E2ECF0;
-}
-html[data-theme="dark"]{
-  --bg:#16140F; --bg2:#231F16; --glass:rgba(32,28,19,.78); --bg3:#272216; --text:#F0EBDD; --muted:#9b9281;
-  --line:#3A331F; --shadow:0 6px 24px rgba(0,0,0,.45);
-  --gold:#D9BE6A; --gold-deep:#C5A23E; --gold-soft:#E7D391;
-  --blue:#96A6BC; --teal:#8FB3AD; --amber:#CBA95C; --purple:#A79ABA;
-  --green:#9AAE8B; --red:#C4826F; --pink:#C39AA8; --cyan:#8FB2C2;
-  --blue-s:#242A33; --teal-s:#1F2C2A; --amber-s:#322A14; --purple-s:#2A2433;
-  --green-s:#242B1E; --red-s:#33211A; --pink-s:#2F2226; --cyan-s:#1F2B31;
-}
-body{font-family:'Montserrat',-apple-system,'Segoe UI',sans-serif;letter-spacing:.1px}
-h1,h2,.logo,.login-card h1{font-family:'Cormorant Garamond',serif;font-weight:600}
-.logo{background:none;-webkit-background-clip:unset;background-clip:unset;color:var(--gold-deep);
-  letter-spacing:4px;font-size:21px}
-.login-card h1{letter-spacing:5px;font-size:34px}
-.modal h2{font-size:23px;letter-spacing:.5px}
-header{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
-  background:var(--glass);border-bottom:1px solid var(--line)}
-.login-card,.modal{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.mod{border-radius:18px}
-.mod .mico{width:40px;height:40px;border-radius:13px}
-.mod h3{font-weight:600;font-size:14.5px;letter-spacing:.2px}
-.title{font-weight:600}
-label{font-weight:600;letter-spacing:.6px}
-.chip{font-weight:600;letter-spacing:.5px}
-.tab{font-weight:600}
-.tab.on{background:var(--text);border-color:var(--text);color:var(--bg)}
-html[data-theme="dark"] .tab.on{background:var(--gold);border-color:var(--gold);color:#16140F}
-.btn{font-weight:600;letter-spacing:.3px;border-radius:12px}
-.btn-blue{background:var(--text);color:var(--bg)}
-html[data-theme="dark"] .btn-blue{background:var(--gold);color:#16140F}
-.btn-green{background:var(--green);color:#fff}
-html[data-theme="dark"] .btn-green{background:var(--green);color:#16140F}
-.btn-amber{background:var(--amber);color:#fff}
-html[data-theme="dark"] .btn-amber{background:var(--amber);color:#16140F}
-.btn-red{background:var(--red);color:#fff}
-html[data-theme="dark"] .btn-red{background:var(--red);color:#16140F}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-.userchip{background:transparent;border:1px solid var(--gold);color:var(--gold-deep)}
-html[data-theme="dark"] .userchip{color:var(--gold)}
-.notif{font-weight:500;border-radius:15px}
-.tl .dot{background:var(--gold)}
-.spin{border-top-color:var(--gold)}
-.b-me{background:var(--text);color:var(--bg)}
-html[data-theme="dark"] .b-me{background:var(--gold);color:#16140F}
-.chatbar{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:var(--glass)}
-.backbtn{color:var(--gold-deep);font-weight:600}
-html[data-theme="dark"] .backbtn{color:var(--gold)}
-.mod.soon .tag{font-weight:600}
-.icode{font-size:9.5px;color:var(--muted);letter-spacing:.5px;font-weight:600}
-.notecard{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--amber-s);
-  border:1px solid var(--amber);border-left:4px solid var(--amber);font-size:13.5px;font-weight:500;word-break:break-word}
-.tdchk{width:27px;height:27px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg3);
-  color:var(--green);font-weight:800;font-size:14px;flex-shrink:0}
-.tdchk.on{background:var(--green-s);border-color:var(--green)}
-.notecard .nlbl{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--amber);display:block;margin-bottom:3px}
-/* compact home — all modules visible without scrolling */
-.grid{gap:10px;margin-top:12px}
-.mod{padding:13px 12px;border-radius:15px}
-.mod .mico{width:34px;height:34px;border-radius:11px;margin-bottom:8px}
-.mod h3{font-size:13px}
-.mod p{font-size:10.5px;margin-top:2px}
-.notif{padding:11px 13px;font-size:12.5px;border-radius:13px;margin-bottom:8px}
-.notif .nico svg{width:16px;height:16px}
-/* dispatched month folding */
-.mdet{margin-bottom:8px}
-.mdet summary{cursor:pointer;font-weight:600;font-size:13px;letter-spacing:.6px;
-  color:var(--gold-deep);padding:11px 6px;list-style:none;user-select:none}
-html[data-theme="dark"] .mdet summary{color:var(--gold)}
-.mdet summary::-webkit-details-marker{display:none}
-.mdet summary::before{content:"▸  "}
-.mdet[open] summary::before{content:"▾  "}
-
-/* ---- books ---- */
-.big{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
-.mid{font-size:16px;font-weight:600;margin-top:3px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 .card{margin:0;padding:11px 12px}
-.bar{display:flex;gap:2px;height:9px;border-radius:6px;overflow:hidden;margin:13px 0 10px}.bar i{min-width:3px}
-.ages{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:10px}.ages b{float:right;color:var(--text);font-weight:600}
-.dot2{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ck{width:21px;height:21px;padding:0;flex-shrink:0;accent-color:var(--gold-deep)}
-.invck{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500;color:var(--text);margin:0;padding:8px 0;cursor:pointer}.invck .sub{display:inline}
-.led{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.led:last-child{border:none}.led .nm{font-size:14px;font-weight:600;overflow-wrap:anywhere}
-.tw{overflow-x:auto}.lt{width:100%;border-collapse:collapse;font-size:13px}.lt th{text-align:left;color:var(--muted);font-size:11px;font-weight:600;padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}.lt td{padding:8px 6px 8px 0;border-bottom:1px dashed var(--line);vertical-align:top}.lt .n{text-align:right;white-space:nowrap}
-.pdfv canvas{width:100%;height:auto;display:block;margin-bottom:10px;border-radius:6px;background:#fff}
-a.btn{text-decoration:none}button:focus-visible,a:focus-visible,.ck:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.btn:disabled{opacity:.5}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.mod{transition:none}}
-@media(max-width:430px){.grid3{grid-template-columns:1fr 1fr}.grid3 .card:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.mt{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:10px 28px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.mt .nm{font-weight:600;overflow-wrap:anywhere}.lnk{color:var(--gold-deep);padding-inline:8px}
+.set{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line);max-width:860px}.set>.btn{flex:none}
+.lg2{display:grid;grid-template-columns:150px 1fr;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.mob{padding:20px 0 6px}.mob .btn{margin-bottom:10px}
+@media(max-width:860px){.mt,.lg2{grid-template-columns:1fr}.ph.mob{display:block}.set{align-items:flex-start;flex-direction:column;gap:12px}.stack{display:block!important;margin-bottom:7px}.hd .btn{flex:1 1 auto;padding:11px 7px;font-size:13.5px;white-space:nowrap}}
+.x{float:right;border:0;background:none;color:var(--gold-deep);font-weight:600;padding:4px 0 12px 20px;margin-top:-8px}.x+*{clear:right}
 </style>
 </head>
 <body>
-<header id="hdr">
-  <button class="backbtn" id="backBtn" onclick="goBack()">‹ SkyOps</button>
-  <div class="logo" id="ttl" style="letter-spacing:2px">BOOKS</div>
-  <div class="hspacer"></div>
-  <button class="iconbtn" id="themeBtn" title="Theme" aria-label="Change theme"></button>
-</header>
 <div style="background:#b91c1c;color:#fff;text-align:center;font-weight:700;font-size:12px;letter-spacing:.6px;padding:7px 10px">TEST COPY · NOT THE REAL BOOKS</div>
-<div id="app"><div class="spin"></div></div>
+<div id="shell"><aside id="side"><div><div class="brand">Sky Impex</div><nav id="menu" aria-label="Main"></nav><div class="end"><button onclick="flipTheme()" id="themeBtn"></button><button onclick="location.href='./'">Back to SkyOps</button></div></div></aside>
+<div id="main"><header id="hdr"><button id="backBtn" onclick="goBack()" aria-label="Back">‹</button><h1 id="ttl">Books</h1><button onclick="flipTheme()" id="themeBtn2" aria-label="Change theme"></button></header><div id="app"><div class="spin"></div></div></div></div>
+<nav id="tabs" aria-label="Main"></nav>
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="1.1", LS="skyopstest_";
+const BOOKS_VERSION="2.0", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
 const FIRM={name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
@@ -307,16 +118,16 @@ async function all(mk){const o=[];for(let f=0;;f+=1000){const d=await q(mk().ran
 const libs={};
 const lib=u=>libs[u]||(libs[u]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(new Error("Could not load a needed file. Check the internet and try again."));};document.head.appendChild(s);}));
 const CDN="https://cdnjs.cloudflare.com/ajax/libs/";
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(LS+"theme",t);}catch(e){}
-  $("themeBtn").textContent=t==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#16140F":"#F3EFE5";}
-$("themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-let th="dark";try{th=localStorage.getItem(LS+"theme")||"dark";}catch(e){}setTheme(th);
-function modal(h){$("modalHost").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`;
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(LS+"books_theme",t);}catch(e){}
+  $("themeBtn").textContent=t==="dark"?"Light screen":"Dark screen";$("themeBtn2").textContent=t==="dark"?"☀":"☾";document.querySelector('meta[name="theme-color"]').content="#1D1A16";}
+const flipTheme=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+let th="light";try{th=localStorage.getItem(LS+"books_theme")||"light";}catch(e){}setTheme(th);
+function modal(h){$("modalHost").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true"><button class="x" onclick="closeModal()">Close</button>${h}</div></div>`;
   document.body.style.overflow="hidden";if(history.state?.m!==1)history.pushState({m:1},"",location.hash);}
 function closeModal(){if(history.state?.m===1)history.back();else clearModal();}
 function clearModal(){$("modalHost").innerHTML="";document.body.style.overflow="";}
 /* ---------- screens and back button ---------- */
-const ROUTES={home:[vHome,"BOOKS"],approve:[vApprove,"To Approve"],customers:[vCustomers,"Customers"],party:[vParty,"Ledger"],invoices:[vInvoices,"Invoices"],
+const ROUTES={home:[vHome,"Sky Impex Books"],approve:[vApprove,"To Approve"],customers:[vCustomers,"Customers"],party:[vParty,"Ledger"],invoices:[vInvoices,"Invoices"],
   payments:[vPayments,"Payments"],match:[vMatch,"Match customers"],settings:[vSettings,"Settings"],log:[vLog,"Activity log"]};
 const cur=()=>{const [r,a]=(location.hash.slice(1)||"home").split("/");return ROUTES[r]?[r,a]:["home"];};
 function go(h){if(location.hash==="#"+h)render();else location.hash=h;}
@@ -324,11 +135,20 @@ function goBack(){const [r]=cur();if($("modalHost").innerHTML){closeModal();retu
 let lastHash=location.hash, depth=0;
 addEventListener("popstate",()=>{if(history.state?.m!==1&&$("modalHost").innerHTML)clearModal();});
 addEventListener("hashchange",()=>{depth++;lastHash=location.hash;render();});
+const MENU=[["home","Home"],["approve","To approve"],["customers","Customers"],["invoices","Invoices"],["payments","Payments"],["match","Match customers"],["settings","Settings"]];
+let waiting=0;
+function drawMenu(){const [r]=cur(),on=r==="party"?"customers":r==="log"?"settings":r,n=k=>k==="approve"&&waiting?`<b>${waiting}</b>`:"";
+  $("menu").innerHTML=MENU.filter(m=>m[0]!=="match"||can("books_approve")).map(([k,l])=>`<button class="${on===k?"on":""}" ${on===k?'aria-current="page"':""} onclick="go('${k}')">${l}${n(k)}</button>`).join("");
+  $("tabs").innerHTML=[["home","Home"],["approve","Approve"],["customers","Customers"],["invoices","Invoices"],["settings","More"]].map(([k,l])=>`<button class="${on===k||(k==="settings"&&["payments","match"].includes(on))?"on":""}" onclick="go('${k}')">${l}${n(k)}</button>`).join("");}
+async function countWaiting(){const {count}=await sb.from("payments").select("id",{count:"exact",head:true}).eq("books_status","PENDING");if(count!=null&&count!==waiting){waiting=count;drawMenu();}}
+/* rows can be opened with the keyboard too */
+addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("tr")){e.preventDefault();e.target.click();}if(e.key==="Escape"&&$("modalHost").innerHTML)closeModal();});
+const tr=(c,go,cells)=>`<div class="tr" role="button" tabindex="0" style="${c}" onclick="${go}">${cells}</div>`;
 let seq=0;
 async function render(keep){
   const [r,a]=cur(), my=++seq;if(!me)return;
   if(!keep){S={depth};scrollTo(0,0);app.innerHTML=`<div class="spin"></div>`;}
-  $("ttl").textContent=ROUTES[r][1];$("backBtn").textContent=r==="home"?"‹ SkyOps":"‹ Back";
+  $("ttl").textContent=ROUTES[r][1];$("backBtn").classList.toggle("hide",!["party","log","payments","match"].includes(r));drawMenu();countWaiting().catch(()=>{});
   try{await ROUTES[r][0](a,()=>my===seq);}
   catch(e){if(my===seq)app.innerHTML=`<div class="empty">${esc(nice(e))}<br><br><button class="btn btn-ghost btn-sm" onclick="render()">Try again</button></div>`;}
 }
@@ -351,41 +171,42 @@ async function start(){
 /* ================= HOME ================= */
 async function vHome(_,ok){
   const h=await rpc("books_home");if(!ok())return;S.home=h;const d=h.dues,p=h.pending;
-  if(!h.import&&isOwner()&&!h.parties){app.innerHTML=`<div class="page"><div class="card" style="text-align:center;padding:26px 18px"><div class="title" style="font-size:17px">Load your Zoho data</div>
+  if(!h.import&&isOwner()&&!h.parties){app.innerHTML=`<div style="max-width:520px;padding:60px 0"><h1 style="font-size:23px">Load your Zoho data</h1>
     <div class="sub" style="margin:8px 0 16px;font-size:13px">Books is empty. Choose the backup ZIP that Zoho gave you. Only customers, invoices, payments and credit notes are used.</div>
-    <button class="btn btn-blue" onclick="importForm()">Load Zoho backup</button></div></div>`;return;}
-  const tot=num(d.a0)+num(d.a31)+num(d.a61)+num(d.a91), seg=[["0 to 30 days",d.a0,"--green"],["31 to 60",d.a31,"--blue"],["61 to 90",d.a61,"--amber"],["Over 90",d.a91,"--red"]];
-  app.innerHTML=`<div class="page">
-    ${p.n?`<button class="notif notif-amber" style="width:100%;text-align:left" onclick="go('approve')">${p.n} payment${p.n>1?"s":""} to approve: ${rs(p.amount)}</button>`:""}
-    ${h.unmatched&&h.parties&&can("books_approve")?`<button class="notif notif-blue" style="width:100%;text-align:left" onclick="go('match')">${h.unmatched} SkyOps customer${h.unmatched>1?"s are":" is"} not matched to Books yet</button>`:""}
-    <div class="card tap" onclick="S.f='due';go('customers')"><div class="sub">Customers owe you</div><div class="big">${rs(d.total)}</div>
-      <div class="sub">${d.n} customers${num(d.advance)?` · advance with you ${rs(d.advance)}`:""}</div>
-      ${tot?`<div class="bar" aria-hidden="true">${seg.map(s=>num(s[1])?`<i style="flex:${num(s[1])};background:var(${s[2]})"></i>`:"").join("")}</div>
-      <div class="ages">${seg.map(s=>`<div><span class="dot2" style="background:var(${s[2]})"></span>${s[0]}<b>${rs(s[1])}</b></div>`).join("")}</div>`:""}</div>
-    <div class="grid3"><div class="card"><div class="sub">Received today</div><div class="mid">${rs(h.today)}</div></div>
-      <div class="card"><div class="sub">Received this month</div><div class="mid">${rs(h.month)}</div></div>
-      <div class="card"><div class="sub">Invoiced this month</div><div class="mid">${rs(h.month_sales)}</div></div></div>
-    <div class="grid">${[["approve","To Approve","Payments from staff",p.n],["customers","Customers","Dues and ledgers"],["invoices","Invoices","Search and view"],["payments","Payments","All receipts"],
-      ["match","Match","SkyOps and Books names",h.unmatched],["settings","Settings","Zoho data, backup, log"]].filter(x=>x[0]!=="match"||can("books_approve")).map(x=>`<button class="mod" style="text-align:left" onclick="go('${x[0]}')">${x[3]?`<span class="badge">${x[3]}</span>`:""}<h3>${x[1]}</h3><p>${x[2]}</p></button>`).join("")}</div>
-    <div class="sub" style="text-align:center;margin-top:20px;font-size:11px">${h.import?`Zoho data up to ${fmtDT(h.import.backup_at)} · `:""}BOOKS v${BOOKS_VERSION}</div></div>`;
+    <button class="btn btn-blue" onclick="importForm()">Load Zoho backup</button></div>`;return;}
+  const [top,pend]=await Promise.all([q(sb.from("books_party_bal").select("id,name,dues,a91,last_pay").gt("dues",0).order("dues",{ascending:false}).limit(8)),loadPending("PENDING",4)]);if(!ok())return;
+  app.innerHTML=`<div class="hd"><div class="t"><p>${d.n} customers owe you</p><div class="big">${rs(d.total)}</div>${num(d.advance)?`<p>${rs(d.advance)} advance is with you from others</p>`:""}</div>${can("books_approve")?`<button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}</div>
+    ${h.unmatched&&h.parties&&can("books_approve")?`<button class="notif" onclick="go('match')">${h.unmatched} SkyOps customer${h.unmatched>1?"s are":" is"} not matched to Books yet</button>`:""}
+    <div class="cols"><div class="blk"><h2>Highest dues</h2>${cuRows(top)}<button class="btn btn-ghost btn-sm" style="margin-top:18px" onclick="cuF='due';go('customers')">See all customers</button></div>
+    <div class="first"><div class="blk"><h2>To approve</h2>${pend.map(r=>{const b=S.bal[r.customer_id];return `<div class="ap"><b>${rs(r.amount)}</b>${esc(r.customers?.name)}<div class="sub">${modeName(r.mode)}, collected by ${esc(pname(r.created_by))}</div>${can("books_approve")?`<button class="go" onclick="${b?`quick('${r.id}')`:`openPending('${r.id}')`}">${b?"Approve payment":"Match customer"}</button>`:""}</div>`;}).join("")||`<div class="sub">Nothing is waiting</div>`}${p.n>pend.length?`<button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="go('approve')">See all ${p.n}</button>`:""}</div>
+      <div class="blk"><h2>Age of dues</h2>${ages(d)}</div>
+      <div class="blk"><h2>Money</h2><div class="kv">Received today<b>${rs(h.today)}</b></div><div class="kv">Received this month<b>${rs(h.month)}</b></div><div class="kv">Invoiced this month<b>${rs(h.month_sales)}</b></div></div></div></div>
+    <div class="sub">${h.import?`Zoho data up to ${fmtDT(h.import.backup_at)}. `:""}Books v${BOOKS_VERSION}</div>`;
 }
+function ages(d){const seg=[["0 to 30 days",d.a0,"--green"],["31 to 60",d.a31,"--blue"],["61 to 90",d.a61,"--amber"],["Over 90",d.a91,"--red"]];
+  return `<div class="bar" aria-hidden="true">${seg.map(s=>num(s[1])?`<i style="flex:${num(s[1])};background:var(${s[2]})"></i>`:"").join("")}</div>${seg.map(s=>`<div class="kv"><span><span class="dot2" style="background:var(${s[2]})"></span>${s[0]}</span><b>${rs(s[1])}</b></div>`).join("")}`;}
+const CU="--c:minmax(0,1fr) 120px 140px 150px";
+const cuRows=l=>`<div class="th" style="${CU}"><span>Customer</span><span>Last paid</span><span class="r">Over 90 days</span><span class="r">Dues</span></div>`+l.map(r=>tr(CU,`go('party/${r.id}')`,`<span class="nm">${esc(r.name)}<span class="meta ph">${r.last_pay?"Last paid "+fmtD(r.last_pay):"No payment yet"}${num(r.a91)?`, <span style="color:var(--red)">${rs(r.a91)} over 90 days</span>`:""}</span></span><span class="m lg">${r.last_pay?fmtD(r.last_pay):""}</span><span class="r lg" ${num(r.a91)?'style="color:var(--red)"':'class="m"'}>${num(r.a91)?rs(r.a91):"0"}</span><b class="r" ${num(r.dues)<0?'style="color:var(--green)"':""}>${num(r.dues)<0?rs(-r.dues)+" advance":rs(r.dues)}</b>`)).join("");
 /* ================= APPROVE ================= */
 let apTab="PENDING";
-async function vApprove(_,ok){
-  const rows=await q(sb.from("payments").select("*, customers(name)").eq("books_status",apTab).order("created_at",{ascending:apTab==="PENDING"}).limit(300));
+async function loadPending(st,lim){
+  const rows=await q(sb.from("payments").select("*, customers(name)").eq("books_status",st).order("created_at",{ascending:st==="PENDING"}).limit(lim));
   const ids=[...new Set(rows.map(r=>r.customer_id))], bal={};
   for(let i=0;i<ids.length;i+=100)(await q(sb.from("books_party_bal").select("id,name,customer_id,dues").in("customer_id",ids.slice(i,i+100)))).forEach(b=>bal[b.customer_id]=b);
-  if(!ok())return;S.rows=rows;S.bal=bal;S.sel=new Set();const edit=apTab==="PENDING"&&can("books_approve");
-  app.innerHTML=`<div class="page"><div class="tabs">${[["PENDING","Pending"],["APPROVED","Approved"],["REJECTED","Rejected"]].map(([k,l])=>`<button class="tab ${apTab===k?"on":""}" onclick="apTab='${k}';render()">${l}</button>`).join("")}</div>
-    ${edit&&rows.length>1?`<div class="row" style="margin:0 2px 10px"><button class="btn btn-ghost btn-sm" onclick="selAll()">Select all matched</button><div class="sp"></div><button class="btn btn-green btn-sm hide" id="bulk" onclick="approveMany()"></button></div>`:""}
-    ${rows.map(r=>{const b=bal[r.customer_id];return `<div class="card"><div class="row" style="align-items:flex-start">
-      ${edit&&rows.length>1&&b?`<input type="checkbox" class="ck" aria-label="Select" id="ck_${r.id}" onchange="sel('${r.id}',this.checked)">`:""}
-      <div style="flex:1;min-width:0;cursor:pointer" onclick="openPending('${r.id}')"><div class="row"><span class="title">${rs(r.amount)}</span><span class="chip ch-purple">${modeName(r.mode)}</span>${r.photo?`<span class="chip ch-gray">PHOTO</span>`:""}</div>
-      <div style="font-size:14px;margin-top:4px;font-weight:500">${esc(r.customers?.name)}</div>
-      <div class="sub">${fmtDT(r.created_at)} · by ${esc(pname(r.created_by))}${b?` · owes ${rs(b.dues)}`:""}</div>
-      ${r.note?`<div class="sub">Note: ${esc(r.note)}</div>`:""}${r.reject_reason?`<div class="sub" style="color:var(--red)">Rejected: ${esc(r.reject_reason)}</div>`:""}</div>
-      ${edit?(b?`<button class="btn btn-green btn-sm" onclick="quick('${r.id}')">Approve</button>`:`<button class="btn btn-ghost btn-sm" onclick="openPending('${r.id}')">Match</button>`):""}</div></div>`;}).join("")
-      ||`<div class="empty">${apTab==="PENDING"?"Nothing to approve":"Nothing here"}</div>`}</div>`;
+  S.rows=rows;S.bal=bal;S.sel=new Set();return rows;
+}
+async function vApprove(_,ok){
+  const rows=await loadPending(apTab,300);if(!ok())return;const bal=S.bal,edit=apTab==="PENDING"&&can("books_approve"),many=edit&&rows.length>1;
+  const C=`--c:${many?"22px ":""}minmax(0,1fr) 110px 150px 130px ${edit?"110px":""};--c2:${many?"22px ":""}minmax(0,1fr) 90px 120px ${edit?"110px":""};--p:${many?"22px ":""}minmax(0,1fr) auto`;
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>To approve</h1><p>Payments collected by your staff</p></div></div>
+    <div class="tools"><div class="tabs">${[["PENDING","Pending"],["APPROVED","Approved"],["REJECTED","Rejected"]].map(([k,l])=>`<button class="tab ${apTab===k?"on":""}" onclick="apTab='${k}';render()">${l}</button>`).join("")}</div><div class="sp"></div>
+    ${many?`<button class="btn btn-ghost btn-sm" onclick="selAll()">Select all matched</button><button class="btn btn-green btn-sm hide" id="bulk" onclick="approveMany()"></button>`:""}</div>
+    ${rows.length?`<div class="th" style="${C}">${many?"<span></span>":""}<span>Customer</span><span>Mode</span><span class="r wide">Owes you</span><span class="r">Amount</span>${edit?"<span></span>":""}</div>`:""}
+    ${rows.map(r=>{const b=bal[r.customer_id];return tr(C,`openPending('${r.id}')`,`${many?(b?`<input type="checkbox" class="ck" aria-label="Select payment" id="ck_${r.id}" onclick="event.stopPropagation()" onchange="sel('${r.id}',this.checked)">`:"<span></span>"):""}
+      <span class="nm">${esc(r.customers?.name)}<span class="meta">${fmtDT(r.created_at)}, by ${esc(pname(r.created_by))}${r.photo?", with photo":""}<span class="ph">. ${modeName(r.mode)}${b?", owes "+rs(b.dues):""}</span></span>${r.note?`<span class="meta">Note: ${esc(r.note)}</span>`:""}${r.reject_reason?`<span class="meta" style="color:var(--red)">Rejected: ${esc(r.reject_reason)}</span>`:""}</span>
+      <span class="m lg">${modeName(r.mode)}</span><span class="r m lg wide">${b?rs(b.dues):"Not matched"}</span><b class="r lg">${rs(r.amount)}</b>
+      <span class="r"><b class="ph ${edit?"stack":""}">${rs(r.amount)}</b>${edit?(b?`<button class="btn btn-green btn-sm" onclick="event.stopPropagation();quick('${r.id}')">Approve</button>`:`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openPending('${r.id}')">Match</button>`):""}</span>`);}).join("")
+      ||`<div class="empty">${apTab==="PENDING"?"Nothing to approve":"Nothing here"}</div>`}`;
 }
 function sel(id,on){S.sel[on?"add":"delete"](id);const b=$("bulk");b.classList.toggle("hide",!S.sel.size);
   b.textContent=`Approve ${S.sel.size} (${rs(S.rows.filter(r=>S.sel.has(r.id)).reduce((a,r)=>a+num(r.amount),0))})`;}
@@ -509,7 +330,7 @@ async function openPayment(id){
   let p,al;try{[p,al]=await Promise.all([q(sb.from("books_payment_list").select("*").eq("id",id).maybeSingle()),q(sb.from("books_allocations").select("amount,books_invoices(id,number,date)").eq("payment_id",id))]);}catch(e){toast(nice(e));return;}
   if(!p){toast("This payment no longer exists");return;}
   S.pay={...p,own:al.map(a=>({invoice_id:a.books_invoices.id,number:a.books_invoices.number,date:a.books_invoices.date,amount:a.amount})).sort((a,b)=>a.date.localeCompare(b.date))};
-  modal(`<div class="row"><h2>${rs(p.amount)}</h2><div class="sp"></div><span class="chip ch-purple">${modeName(p.mode)}</span>${p.origin==="zoho"?`<span class="chip ch-gray">ZOHO</span>`:`<span class="chip ch-green">APPROVED</span>`}</div>
+  modal(`<div class="row"><h2>${rs(p.amount)}</h2><div class="sp"></div><span class="chip ch-purple">${modeName(p.mode)}</span>${p.origin==="zoho"?`<span class="chip ch-gray">From Zoho</span>`:`<span class="chip ch-green">Approved</span>`}</div>
     <div class="sub">Payment #${p.number} · ${fmtD(p.date)}${p.deposit?" · into "+esc(p.deposit):""}</div>
     <div style="font-weight:600;margin-top:8px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${p.party_id}'),80)">${esc(p.party)} ›</div>
     ${p.reference?`<div class="sub">Reference: ${esc(p.reference)}</div>`:""}${p.note?`<div class="sub">Note: ${esc(p.note)}</div>`:""}
@@ -529,18 +350,17 @@ function delPay(){const p=S.pay;if(confirm(`Delete payment #${p.number} of ${rs(
 let cuF="due",cuQ="",cuS="dues";
 async function vCustomers(_,ok){
   const rows=await all(()=>sb.from("books_party_bal").select("*").order("name").order("id"));if(!ok())return;S.rows=rows;
-  app.innerHTML=`<div class="page"><div class="searchbar"><input id="cuQ" type="search" placeholder="Search customer" value="${esc(cuQ)}" oninput="cuQ=this.value;drawCu()"></div>
-    <div class="row" style="flex-wrap:wrap;margin-bottom:10px"><div class="tabs" style="margin:0">${[["due","Owe you"],["old","Over 60 days"],["adv","Advance"],["all","All"]].map(([k,l])=>`<button class="tab" data-f="${k}" onclick="cuF='${k}';drawCu()">${l}</button>`).join("")}</div>
-    <div class="sp"></div><select id="cuS" aria-label="Sort" style="width:auto;padding:8px 10px;font-size:13px" onchange="cuS=this.value;drawCu()"><option value="dues">Highest dues</option><option value="name">Name</option><option value="old">Oldest dues</option></select></div><div id="cuL"></div></div>`;
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>Customers</h1><p>${rows.length} in Books</p></div>${can("books_approve")?`<button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}</div>
+    <div class="tools"><div class="find"><input id="cuQ" type="search" aria-label="Search customer" placeholder="Search customer" value="${esc(cuQ)}" oninput="cuQ=this.value;drawCu()"></div>
+    <div class="tabs">${[["due","Owe you"],["old","Over 60 days"],["adv","Advance"],["all","All"]].map(([k,l])=>`<button class="tab" data-f="${k}" onclick="cuF='${k}';drawCu()">${l}</button>`).join("")}</div>
+    <div class="sp lg"></div><select id="cuS" aria-label="Sort" style="width:auto" onchange="cuS=this.value;drawCu()"><option value="dues">Highest dues</option><option value="name">Name</option><option value="old">Oldest dues</option></select></div><div id="cuL"></div>`;
   $("cuS").value=cuS;drawCu();
 }
 function drawCu(){const s=cuQ.trim().toLowerCase();document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===cuF));
-  const old=r=>num(r.a61)+num(r.a91);
+  const old=r=>num(r.a61)+num(r.a91),N=S.cuN||80;
   let l=S.rows.filter(r=>(!s||r.name.toLowerCase().includes(s))&&(s||cuF==="all"||(cuF==="due"&&num(r.dues)>0)||(cuF==="old"&&old(r)>0)||(cuF==="adv"&&num(r.dues)<0)));
   l.sort(cuS==="name"?(a,b)=>a.name.localeCompare(b.name):cuS==="old"?(a,b)=>num(b.a91)-num(a.a91)||num(b.a61)-num(a.a61)||num(b.dues)-num(a.dues):(a,b)=>num(b.dues)-num(a.dues));
-  $("cuL").innerHTML=`<div class="sub" style="margin:0 2px 8px">${l.length} customer${l.length===1?"":"s"} · ${rs(l.reduce((a,r)=>a+num(r.dues),0))}</div>`+l.slice(0,S.cuN||80).map(r=>`<div class="card tap" onclick="go('party/${r.id}')"><div class="row"><span class="title" style="font-size:14px;flex:1">${esc(r.name)}</span><b style="color:var(${num(r.dues)>0?"--text":"--green"})">${rs(r.dues)}</b></div>
-    <div class="sub">${num(r.dues)>0?`${r.open_n} unpaid`:"Nothing due"}${num(r.a91)?` · <span style="color:var(--red)">${rs(r.a91)} over 90 days</span>`:""}${r.last_pay?` · last paid ${fmtD(r.last_pay)}`:""}</div></div>`).join("")
-    +(l.length>(S.cuN||80)?`<button class="btn btn-ghost btn-block" onclick="S.cuN=(S.cuN||80)+80;drawCu()">Show more</button>`:"")||`<div class="empty">No customers</div>`;}
+  $("cuL").innerHTML=l.length?`<div class="sub" style="margin-bottom:6px">${l.length} customer${l.length===1?"":"s"}, ${rs(l.reduce((a,r)=>a+num(r.dues),0))} in total</div>${cuRows(l.slice(0,N))}${l.length>N?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.cuN=${N+80};drawCu()">Show more</button>`:""}`:`<div class="empty">No customers</div>`;}
 /* ================= LEDGER ================= */
 const fy=()=>{const t=isoIST(),y=+t.slice(0,4)-(t.slice(5,7)<"04"?1:0);return y+"-04-01";};
 let ldR="all",ldFrom=null,ldTo=null;
@@ -548,18 +368,16 @@ async function vParty(id,ok){
   if(ldR==="fy"){ldFrom=fy();ldTo=null;}else if(ldR==="90"){ldFrom=isoIST(new Date(Date.now()-90*864e5));ldTo=null;}else if(ldR==="all"){ldFrom=ldTo=null;}
   const [p,L]=await Promise.all([q(sb.from("books_party_bal").select("*").eq("id",id).maybeSingle()),rpc("books_ledger",{p_party:id,p_from:ldFrom,p_to:ldTo})]);
   if(!ok())return;if(!p){app.innerHTML=`<div class="empty">Customer not found</div>`;return;}S.p=p;S.L=L;
-  const seg=[["0 to 30",p.a0,"--green"],["31 to 60",p.a31,"--blue"],["61 to 90",p.a61,"--amber"],["Over 90",p.a91,"--red"]];
-  app.innerHTML=`<div class="page"><div class="card"><div class="title" style="font-size:16px">${esc(p.name)}</div>${p.phone?`<div class="sub">${esc(p.phone)}</div>`:""}
-      <div class="big" style="margin-top:6px">${rs(Math.abs(p.dues))}</div><div class="sub">${num(p.dues)>0?"owes you":num(p.dues)<0?"advance with you":"nothing due"}${num(p.advance)&&num(p.dues)>0?` (after ${rs(p.advance)} advance)`:""}</div>
-      ${num(p.dues)>0?`<div class="ages">${seg.map(s=>`<div><span class="dot2" style="background:var(${s[2]})"></span>${s[0]}<b>${rs(s[1])}</b></div>`).join("")}</div>`:""}
-      <div class="row" style="margin-top:14px;flex-wrap:wrap">${can("books_approve")?`<button class="btn btn-green btn-sm" onclick="addPayment(S.p)">Add payment</button>`:""}<button class="btn btn-blue btn-sm" onclick="statement()">Share statement</button>${isOwner()?`<button class="btn btn-ghost btn-sm" onclick="partyMore()">More</button>`:""}</div></div>
-    <div class="tabs">${[["all","All"],["fy","This year"],["90","90 days"],["pick","Dates"]].map(([k,l])=>`<button class="tab ${ldR===k?"on":""}" onclick="${k==="pick"?"ldPick()":`ldR='${k}';render(true)`}">${l}</button>`).join("")}</div>
-    ${ldR==="pick"?`<div class="sub" style="margin:-4px 2px 10px">${ldFrom?fmtD(ldFrom):"Start"} to ${ldTo?fmtD(ldTo):"today"}</div>`:""}<div class="card" style="padding:4px 14px" id="ldL"></div></div>`;drawLd();
+  app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="go('customers')">‹ Customers</button><h1>${esc(p.name)}</h1><div class="big">${rs(Math.abs(p.dues))}</div><p>${num(p.dues)>0?"owes you":num(p.dues)<0?"advance with you":"nothing due"}${num(p.advance)&&num(p.dues)>0?`, after ${rs(p.advance)} advance`:""}</p></div>
+      ${can("books_approve")?`<button class="btn btn-green" onclick="addPayment(S.p)">Add payment</button>`:""}<button class="btn btn-ghost" onclick="statement()">Share statement</button>${isOwner()?`<button class="btn btn-ghost" onclick="partyMore()">More</button>`:""}</div>
+    <div class="cols"><div class="blk"><div class="tools" style="padding-top:0"><div class="tabs">${[["all","All"],["fy","This year"],["90","90 days"],["pick","Dates"]].map(([k,l])=>`<button class="tab ${ldR===k?"on":""}" onclick="${k==="pick"?"ldPick()":`ldR='${k}';render(true)`}">${l}</button>`).join("")}</div>${ldR==="pick"?`<span class="sub">${ldFrom?fmtD(ldFrom):"Start"} to ${ldTo?fmtD(ldTo):"today"}</span>`:""}</div><div id="ldL"></div></div>
+    <div class="first">${num(p.dues)>0?`<div class="blk"><h2>Age of dues</h2>${ages(p)}</div>`:""}<div class="blk lg"><h2>Since the start</h2><div class="kv">Invoiced<b>${rs(p.invoiced)}</b></div><div class="kv">Received<b>${rs(p.received)}</b></div><div class="kv">Credits and discounts<b>${rs(p.credits)}</b></div>${p.phone?`<div class="kv">Phone<b>${esc(p.phone)}</b></div>`:""}</div></div></div>`;drawLd();
 }
+const LD="--c:92px minmax(0,1fr) 122px 122px 132px;--p:minmax(0,1fr) auto";
 function drawLd(){const L=S.L,n=S.ldN||60,r=L.rows.slice().reverse();
-  $("ldL").innerHTML=r.slice(0,n).map(e=>`<div class="led" onclick="openRow('${e.kind}','${e.id}','${e.pay||""}')"><div style="flex:1;min-width:0"><div class="nm">${KIND[e.kind]}${e.ref&&e.kind!=="ADJUSTMENT"?" #"+esc(e.ref):""}</div><div class="sub">${fmtD(e.date)}${e.kind==="PAYMENT"?" · "+modeName(e.note.split(" · ")[0]):""}</div></div>
-    <div style="text-align:right"><div style="font-weight:600;color:var(${num(e.dr)?"--text":"--green"})">${num(e.dr)?"+":"-"} ${rs(num(e.dr)||num(e.cr))}</div><div class="sub">Balance ${rs(e.bal)}</div></div></div>`).join("")
-    +(r.length>n?`<button class="btn btn-ghost btn-block" style="margin:10px 0" onclick="S.ldN=(S.ldN||60)+100;drawLd()">Show older (${r.length-n})</button>`:num(L.opening)?`<div class="led" style="cursor:default"><div class="nm" style="flex:1">Opening balance</div><b>${rs(L.opening)}</b></div>`:"")||`<div class="empty">No entries in these dates</div>`;}
+  $("ldL").innerHTML=r.length||num(L.opening)?`<div class="th" style="${LD}"><span>Date</span><span>Details</span><span class="r">Invoice</span><span class="r">Received</span><span class="r">Balance</span></div>`+r.slice(0,n).map(e=>{const d=num(e.dr),nm=KIND[e.kind]+(e.ref&&e.kind!=="ADJUSTMENT"?" "+esc(e.ref):""),md=e.kind==="PAYMENT"?", "+modeName(e.note.split(" · ")[0]).toLowerCase().replace("upi","UPI"):"";
+    return tr(LD,`openRow('${e.kind}','${e.id}','${e.pay||""}')`,`<span class="m lg">${fmtD(e.date)}</span><span class="nm">${nm}${md}<span class="meta ph">${fmtD(e.date)}</span></span><span class="r lg">${d?rs(e.dr):""}</span><span class="r lg" style="color:var(--green)">${d?"":rs(e.cr)}</span><span class="r lg">${rs(e.bal)}</span><span class="r ph"><b style="color:var(${d?"--text":"--green"})">${d?"+ "+rs(e.dr):"- "+rs(e.cr)}</b><span class="meta">Balance ${rs(e.bal)}</span></span>`);}).join("")
+    +(r.length>n?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.ldN=${n+100};drawLd()">Show older (${r.length-n})</button>`:num(L.opening)?`<div class="kv" style="padding:14px 0">Opening balance<b>${rs(L.opening)}</b></div>`:""):`<div class="empty">No entries in these dates</div>`;}
 function openRow(k,id,pay){if(k==="INVOICE")openInvoice(id);else if(k==="PAYMENT"||(k==="WRITE_OFF"&&pay))openPayment(pay||id);else openCredit(id);}
 function ldPick(){modal(`<h2>Choose dates</h2><div class="two"><div><label for="lf">From</label><input id="lf" type="date" value="${ldFrom||fy()}"></div><div><label for="lt">To</label><input id="lt" type="date" value="${ldTo||isoIST()}"></div></div>
   <button class="btn btn-blue btn-block" style="margin-top:16px" onclick="ldFrom=$('lf').value||null;ldTo=$('lt').value||null;if(ldFrom&&ldTo&&ldFrom>ldTo){toast('From date is after To date');return;}ldR='pick';closeModal();setTimeout(()=>render(true),60)">Show</button>`);}
@@ -573,8 +391,8 @@ const mgDo=i=>once(async()=>{const t=S.mg[i];if(!confirm(`Merge "${S.p.name}" in
 /* ================= INVOICES ================= */
 let ivF="open",ivQ="",ivT;
 async function vInvoices(_,ok){
-  app.innerHTML=`<div class="page"><div class="searchbar"><input id="ivQ" type="search" placeholder="Search number or customer" value="${esc(ivQ)}" oninput="ivQ=this.value;clearTimeout(ivT);ivT=setTimeout(()=>loadIv(),280)"></div>
-    <div class="tabs">${[["open","Unpaid"],["all","All"],["paid","Paid"],["draft","Draft"]].map(([k,l])=>`<button class="tab ${ivF===k?"on":""}" data-v="${k}" onclick="ivF='${k}';loadIv()">${l}</button>`).join("")}</div><div id="ivL"><div class="spin"></div></div></div>`;
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>Invoices</h1></div></div><div class="tools"><div class="find"><input id="ivQ" type="search" aria-label="Search invoices" placeholder="Search number or customer" value="${esc(ivQ)}" oninput="ivQ=this.value;clearTimeout(ivT);ivT=setTimeout(()=>loadIv(),280)"></div>
+    <div class="tabs">${[["open","Unpaid"],["all","All"],["paid","Paid"],["draft","Draft"]].map(([k,l])=>`<button class="tab ${ivF===k?"on":""}" data-v="${k}" onclick="ivF='${k}';loadIv()">${l}</button>`).join("")}</div></div><div id="ivL"><div class="spin"></div></div>`;
   await loadIv();
 }
 let ivSeq=0;
@@ -585,16 +403,17 @@ async function loadIv(more){
   if(s){const v='"'+like(s).replace(/[\\"]/g,"\\$&")+'"';b=b.or(`number.ilike.${v},party.ilike.${v}`);}
   const at=more?S.iv.length:0;let d;try{d=await q(b.range(at,at+49));}catch(e){if($("ivL"))$("ivL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
   if(my!==ivSeq||!$("ivL"))return;S.iv=more?[...S.iv,...d]:d;
-  $("ivL").innerHTML=S.iv.map(i=>`<div class="card tap" onclick="openInvoice('${i.id}')"><div class="row"><span class="title" style="font-size:14px;flex:1">#${esc(i.number)} · ${esc(i.party)}</span><b>${rs(i.total)}</b></div>
-    <div class="row"><span class="sub" style="flex:1">${fmtD(i.date)}${num(i.balance)?` · ${i.days} days`:""}</span>${i.status==="draft"?`<span class="chip ch-gray">DRAFT</span>`:num(i.balance)?`<span class="chip ${i.days>60?"ch-red":"ch-amber"}">DUE ${rs(i.balance)}</span>`:`<span class="chip ch-green">PAID</span>`}</div></div>`).join("")
-    +(d.length===50?`<button class="btn btn-ghost btn-block" onclick="loadIv(true)">Show more</button>`:"")||`<div class="empty">No invoices</div>`;
+  const C="--c:110px minmax(0,1fr) 110px 100px 130px 130px;--c2:100px minmax(0,1fr) 100px 120px 120px;--p:minmax(0,1fr) auto";
+  $("ivL").innerHTML=S.iv.length?`<div class="th" style="${C}"><span>Number</span><span>Customer</span><span>Date</span><span class="wide">Age</span><span class="r">Total</span><span class="r">Balance</span></div>`+S.iv.map(i=>{const b=num(i.balance),st=i.status==="draft"?`<span class="chip ch-gray">Draft</span>`:b?`<b style="color:var(${i.days>60?"--red":"--text"})">${rs(b)}</b>`:`<span class="chip ch-green">Paid</span>`;
+    return tr(C,`openInvoice('${i.id}')`,`<span class="lg">${esc(i.number)}</span><span class="nm">${esc(i.party)}<span class="meta ph">${esc(i.number)}, ${fmtD(i.date)}${b?", "+i.days+" days":""}</span></span><span class="m lg">${fmtD(i.date)}</span><span class="m lg wide">${b?i.days+" days":""}</span><span class="r lg">${rs(i.total)}</span><span class="r lg">${st}</span><span class="r ph"><b>${rs(i.total)}</b><span class="meta">${i.status==="draft"?"Draft":b?`<span style="color:var(${i.days>60?"--red":"--muted"})">${rs(b)} due</span>`:`<span style="color:var(--green)">Paid</span>`}</span></span>`);}).join("")
+    +(d.length===50?`<button class="btn btn-ghost" style="margin-top:18px" onclick="loadIv(true)">Show more</button>`:""):`<div class="empty">No invoices${ivF!=="all"&&s?`<br><br><button class="btn btn-ghost btn-sm" onclick="ivF='all';loadIv()">Search all invoices</button>`:""}</div>`;
 }
 const lines=l=>`<div class="tw"><table class="lt"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.item_name||x.description)}</td><td class="n">${fmt(x.qty)} ${esc(x.unit)}</td><td class="n">${fmt(x.rate)}</td><td class="n">${fmt(x.amount)}</td></tr>`).join("")}</tbody></table></div>`;
 async function openInvoice(id){
   let i,l,a;try{[i,l,a]=await Promise.all([q(sb.from("books_invoice_bal").select("*").eq("id",id).maybeSingle()),q(sb.from("books_lines").select("*").eq("invoice_id",id).order("pos")),
     q(sb.from("books_allocations").select("amount,payment_id,books_payments(id,number,date,mode),books_credits(id,kind,number,date,payment_id)").eq("invoice_id",id))]);}catch(e){toast(nice(e));return;}
   if(!i){toast("Invoice not found");return;}
-  modal(`<div class="row"><h2>Invoice #${esc(i.number)}</h2><div class="sp"></div>${i.status==="draft"?`<span class="chip ch-gray">DRAFT</span>`:num(i.balance)?`<span class="chip ch-amber">DUE ${rs(i.balance)}</span>`:`<span class="chip ch-green">PAID</span>`}</div>
+  modal(`<div class="row"><h2>Invoice #${esc(i.number)}</h2><div class="sp"></div>${i.status==="draft"?`<span class="chip ch-gray">Draft</span>`:num(i.balance)?`<span class="chip ch-amber">${rs(i.balance)} due</span>`:`<span class="chip ch-green">Paid</span>`}</div>
     <div class="sub">${fmtD(i.date)}</div><div style="font-weight:600;margin:6px 0 12px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${i.party_id}'),80)">${esc(i.party)} ›</div>${i.note?`<div class="sub" style="margin-bottom:8px">${esc(i.note)}</div>`:""}
     ${lines(l)}${num(i.adjustment)?`<div class="itemline"><span class="nm">Adjustment</span>${rs(i.adjustment)}</div>`:""}${num(i.round_off)?`<div class="itemline"><span class="nm">Round off</span>${rs(i.round_off)}</div>`:""}
     <div class="itemline"><span class="nm" style="font-weight:700">Total</span><b>${rs(i.total)}</b></div>
@@ -608,9 +427,9 @@ async function openCredit(id){
 /* ================= PAYMENTS ================= */
 let pyF="",pyQ="",pyT,pySeq=0;
 async function vPayments(){
-  app.innerHTML=`<div class="page"><div class="searchbar"><input id="pyQ" type="search" placeholder="Search customer, number, reference" value="${esc(pyQ)}" oninput="pyQ=this.value;clearTimeout(pyT);pyT=setTimeout(()=>loadPy(),280)"></div>
-    <div class="row" style="margin-bottom:12px"><div class="tabs" style="margin:0">${[["","All"],...MODES].map(([k,l])=>`<button class="tab" data-p="${k}" onclick="pyF='${k}';loadPy()">${l}</button>`).join("")}</div></div>
-    ${can("books_approve")?`<button class="btn btn-green btn-sm" style="margin-bottom:12px" onclick="addPayment()">Add payment</button>`:""}<div id="pyL"><div class="spin"></div></div></div>`;await loadPy();
+  app.innerHTML=`<div class="hd"><div class="t only"><h1>Payments</h1></div>${can("books_approve")?`<button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}</div>
+    <div class="tools" style="padding-top:0"><div class="find"><input id="pyQ" type="search" aria-label="Search payments" placeholder="Search customer, number, reference" value="${esc(pyQ)}" oninput="pyQ=this.value;clearTimeout(pyT);pyT=setTimeout(()=>loadPy(),280)"></div>
+    <div class="tabs">${[["","All"],...MODES].map(([k,l])=>`<button class="tab" data-p="${k}" onclick="pyF='${k}';loadPy()">${l}</button>`).join("")}</div></div><div id="pyL"><div class="spin"></div></div>`;await loadPy();
 }
 async function loadPy(more){
   const my=++pySeq,s=pyQ.trim().replace(/^#/,"");document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("on",b.dataset.p===pyF));
@@ -618,8 +437,10 @@ async function loadPy(more){
   if(pyF)b=b.eq("mode",pyF);if(s){const v='"'+like(s).replace(/[\\"]/g,"\\$&")+'"';b=b.or(`party.ilike.${v},reference.ilike.${v}`+(/^\d{1,12}$/.test(s)?`,number.eq.${s}`:""));}
   const at=more?S.py.length:0;let d;try{d=await q(b.range(at,at+49));}catch(e){if($("pyL"))$("pyL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
   if(my!==pySeq||!$("pyL"))return;S.py=more?[...S.py,...d]:d;
-  $("pyL").innerHTML=S.py.map(p=>`<div class="card tap" onclick="openPayment('${p.id}')"><div class="row"><span class="title" style="font-size:14px;flex:1">${esc(p.party)}</span><b>${rs(p.amount)}</b></div><div class="sub">#${p.number} · ${fmtD(p.date)} · ${modeName(p.mode)}${p.reference?" · "+esc(p.reference):""}${num(p.writeoff)?` · wrote off ${rs(p.writeoff)}`:""}${num(p.unused)?` · advance ${rs(p.unused)}`:""}</div></div>`).join("")
-    +(d.length===50?`<button class="btn btn-ghost btn-block" onclick="loadPy(true)">Show more</button>`:"")||`<div class="empty">No payments</div>`;
+  const C="--c:80px minmax(0,1fr) 110px 120px minmax(0,.6fr) 130px;--c2:70px minmax(0,1fr) 100px 110px 120px;--p:minmax(0,1fr) auto";
+  $("pyL").innerHTML=S.py.length?`<div class="th" style="${C}"><span>Number</span><span>Customer</span><span>Date</span><span>Mode</span><span class="wide">Reference</span><span class="r">Amount</span></div>`+S.py.map(p=>{const ex=(num(p.writeoff)?`Wrote off ${rs(p.writeoff)}`:"")+(num(p.unused)?`${num(p.writeoff)?", ":""}${rs(p.unused)} advance`:"");
+    return tr(C,`openPayment('${p.id}')`,`<span class="lg">${p.number}</span><span class="nm">${esc(p.party)}<span class="meta ph">${p.number}, ${fmtD(p.date)}, ${modeName(p.mode)}</span>${ex?`<span class="meta">${ex}</span>`:""}</span><span class="m lg">${fmtD(p.date)}</span><span class="m lg">${modeName(p.mode)}</span><span class="m lg wide">${esc(p.reference)}</span><b class="r">${rs(p.amount)}</b>`);}).join("")
+    +(d.length===50?`<button class="btn btn-ghost" style="margin-top:18px" onclick="loadPy(true)">Show more</button>`:""):`<div class="empty">No payments</div>`;
 }
 /* ================= MATCH SKYOPS CUSTOMERS ================= */
 const words=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1);
@@ -629,10 +450,10 @@ const suggest=(name,ps)=>ps.map(p=>[alike(name,p.name),p]).filter(x=>x[0]>=.45).
 async function vMatch(_,ok){
   const [cs,ps]=await Promise.all([all(()=>sb.from("customers").select("id,name").order("name").order("id")),all(()=>sb.from("books_party_bal").select("id,name,customer_id,dues,last_inv").order("name").order("id"))]);
   if(!ok())return;const done=new Set(ps.map(p=>p.customer_id).filter(Boolean));S.free=ps.filter(p=>!p.customer_id);S.un=cs.filter(c=>!done.has(c.id));
-  app.innerHTML=`<div class="page"><div class="card" style="font-size:13px;line-height:1.55">${done.size} of ${cs.length} SkyOps customers are matched. For the rest, tap the same customer from Zoho. Tap <b>New</b> if they were never in Zoho. Until a customer is matched, their payments cannot be approved.</div>
-    ${S.un.map(c=>`<div class="card" id="mt_${c.id}"><div class="title" style="font-size:14px">${esc(c.name)}</div><div class="row" style="flex-wrap:wrap;margin-top:9px;gap:7px">
-      ${suggest(c.name,S.free).map(p=>`<button class="btn btn-ghost btn-sm" style="text-align:left" onclick="link('${c.id}','${p.id}')">${esc(p.name)} · ${rs(p.dues)}</button>`).join("")}
-      <button class="btn btn-ghost btn-sm" onclick="matchOne('${c.id}',S.un.find(x=>x.id==='${c.id}').name)">Search</button><button class="btn btn-ghost btn-sm" onclick="link('${c.id}',null)">New</button></div></div>`).join("")||`<div class="empty">All customers are matched</div>`}</div>`;
+  app.innerHTML=`<div class="hd"><div class="t"><h1 class="only">Match customers</h1><p style="max-width:70ch">${done.size} of ${cs.length} SkyOps customers are matched. For the rest, choose the same customer from Zoho, or New if they were never in Zoho. Payments of an unmatched customer cannot be approved.</p></div></div>
+    ${S.un.map(c=>`<div class="mt" id="mt_${c.id}"><div class="nm">${esc(c.name)}</div><div class="row" style="flex-wrap:wrap">
+      ${suggest(c.name,S.free).map(p=>`<button class="btn btn-ghost btn-sm" style="text-align:left" onclick="link('${c.id}','${p.id}')">${esc(p.name)} <span class="m">${rs(p.dues)}</span></button>`).join("")}
+      <button class="btn btn-sm lnk" onclick="matchOne('${c.id}',S.un.find(x=>x.id==='${c.id}').name)">Search</button><button class="btn btn-sm lnk" onclick="link('${c.id}',null)">New</button></div></div>`).join("")||`<div class="empty">All customers are matched</div>`}`;
 }
 const link=(c,p,then)=>once(async()=>{if(!p&&!confirm("Make a new customer in Books with no old dues?"))return;
   try{await rpc("books_link",{p_customer:c,p_party:p});toast(p?"Matched":"New customer added");$("mt_"+c)?.remove();if(p&&S.free)S.free=S.free.filter(x=>x.id!==p);
@@ -650,17 +471,19 @@ function moFind(){if(!$("moP"))return;const s=$("moQ").value.trim().toLowerCase(
 /* ================= SETTINGS ================= */
 async function vSettings(_,ok){
   const h=await rpc("books_home");if(!ok())return;const m=h.import;
-  app.innerHTML=`<div class="page">${isOwner()?`<div class="card"><div class="title">Zoho data</div>${m?`<div class="sub" style="font-size:13px;line-height:1.6;margin:6px 0 12px">Backup of ${fmtDT(m.backup_at)}<br>${m.invoices} invoices, ${m.payments} payments, ${m.credits} credit notes and adjustments<br>
-      ${m.different?`<span style="color:var(--red)">${m.different} customers do not match Zoho</span>`:`All ${m.customers} customers match Zoho`}</div>`:`<div class="sub" style="margin:6px 0 12px">Not loaded yet</div>`}<button class="btn btn-blue btn-sm" onclick="importForm()">Load Zoho backup</button></div>`:""}
-    <div class="card"><div class="title">Excel backup</div><div class="sub" style="margin:6px 0 12px;font-size:13px">Dues, invoices, payments and your SkyOps records in one Excel file.</div><button class="btn btn-blue btn-sm" id="xlB" onclick="excel()">Download Excel</button></div>
-    <div class="card tap" onclick="go('log')"><div class="title">Activity log</div><div class="sub">Who approved, edited or deleted what</div></div>
-    ${isOwner()?`<div class="card"><div class="title">Who can use Books</div><div class="sub" style="font-size:13px;margin-top:6px">Switch powers on or off in SkyOps > Team.</div></div>`:""}</div>`;
+  const sec=(t,x,b)=>`<div class="set"><div><div class="title">${t}</div><div class="m" style="margin-top:4px">${x}</div></div>${b}</div>`;
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>Settings</h1></div></div>
+    <div class="ph mob">${[["payments","Payments"],...(can("books_approve")?[["match","Match customers"]]:[])].map(([k,l])=>`<button class="btn btn-ghost btn-block" onclick="go('${k}')">${l}</button>`).join("")}<button class="btn btn-ghost btn-block" onclick="location.href='./'">Back to SkyOps</button></div>
+    ${isOwner()?sec("Zoho data",m?`Backup of ${fmtDT(m.backup_at)}. ${m.invoices} invoices, ${m.payments} payments, ${m.credits} credit notes and adjustments.<br>${m.different?`<span style="color:var(--red)">${m.different} customers do not match Zoho</span>`:`All ${m.customers} customers match Zoho.`}`:"Not loaded yet",`<button class="btn btn-ghost" onclick="importForm()">Load Zoho backup</button>`):""}
+    ${sec("Excel backup","Dues, invoices, payments and your SkyOps records in one Excel file.",`<button class="btn btn-ghost" id="xlB" onclick="excel()">Download Excel</button>`)}
+    ${sec("Activity log","Who approved, edited or deleted what.",`<button class="btn btn-ghost" onclick="go('log')">Open log</button>`)}
+    ${isOwner()?sec("Who can use Books","Switch powers on or off for each person in SkyOps, under Team.",""):""}`;
 }
 async function vLog(_,ok){
   const l=await q(sb.from("books_log").select("*").order("id",{ascending:false}).limit(200));if(!ok())return;
   const say=x=>x?[x.party,x.amount!=null?rs(x.amount):"",x.mode?modeName(x.mode):"",x.date?fmtD(x.date):"",num(x.writeoff)?"write-off "+rs(x.writeoff):"",x.reason||""].filter(Boolean).join(", "):"";
-  app.innerHTML=`<div class="page">${l.map(x=>`<div class="card"><div class="row"><span class="title" style="font-size:13px;flex:1">${esc(x.action)}${x.ref?" · "+esc(x.ref):""}</span><span class="sub">${fmtDT(x.at)}</span></div><div class="sub">by ${esc(x.by_name)}</div>
-    ${x.action==="PAYMENT EDITED"?`<div class="sub">Before: ${esc(say(x.old))}</div><div class="sub">After: ${esc(say(x.new))}</div>`:`<div class="sub">${esc(say(x.action==="PAYMENT DELETED"?x.old:x.new))}</div>`}</div>`).join("")||`<div class="empty">Nothing yet</div>`}</div>`;
+  app.innerHTML=`<div class="hd bare"><div class="t"><button class="crumb" onclick="go('settings')">‹ Settings</button><h1>Activity log</h1></div></div>${l.map(x=>{const a=x.action.charAt(0)+x.action.slice(1).toLowerCase().replace("zoho","Zoho").replace("books","Books");return `<div class="lg2"><span class="m">${fmtDT(x.at)}</span><span><span class="title">${esc(a)}${x.ref?", "+esc(x.ref):""}</span><span class="m">, by ${esc(x.by_name)}</span>
+    ${x.action==="PAYMENT EDITED"?`<div class="m">Before: ${esc(say(x.old))}</div><div class="m">After: ${esc(say(x.new))}</div>`:`<div class="m">${esc(say(x.action==="PAYMENT DELETED"?x.old:x.new))}</div>`}</span></div>`;}).join("")||`<div class="empty">Nothing yet</div>`}`;
 }
 /* ================= ZOHO IMPORT ================= */
 function importForm(){modal(`<h2>Load Zoho backup</h2><p class="sub" style="font-size:13px;line-height:1.6;margin:8px 0 4px">Choose the ZIP file from Zoho. Only customers, invoices, payments and credit notes are read. Expenses, bills, loans and other accounts are ignored.</p>
@@ -725,7 +548,7 @@ const pr=n=>"Rs "+fmt(n), clean=s=>String(s??"").replace(/[^\x20-\x7E]/g," ").re
 async function sharePdf(doc,name){
   const f=new File([doc.output("blob")],name.replace(/[^\w .-]/g,"")+".pdf",{type:"application/pdf"});S.file=f;
   let can=false;try{can=!!navigator.canShare?.({files:[f]});}catch(e){}
-  modal(`<div class="row"><h2 style="flex:1">${esc(name.split(" ")[0])}</h2><button class="btn btn-ghost btn-sm" onclick="closeModal()">Close</button></div>
+  modal(`<h2>${esc(name.split(" ")[0])}</h2>
     <div class="row" style="margin:12px 0;flex-wrap:wrap">${can?`<button class="btn btn-green" style="flex:1" onclick="shareFile()">Share on WhatsApp</button>`:""}<button class="btn ${can?"btn-ghost":"btn-green"}" style="flex:1" onclick="save(S.file)">Download PDF</button></div>
     <div id="pdfV" class="pdfv"><div class="sub" style="text-align:center;padding:20px">Opening preview…</div></div>`);
   const box=$("pdfV");
