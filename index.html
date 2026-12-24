@@ -272,7 +272,7 @@ const SUPABASE_URL = "https://olocrafxytrdajcejgsm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
 /* ===================================================================== */
 
-const APP_VERSION = "32";
+const APP_VERSION = "33";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const app = $("app");
@@ -556,7 +556,7 @@ async function renderHome(){
     {v:"todos",c:"c-purple",i:"todo",t:"My To-Do",d:"Private — only you",b:myTodos,show:true},
     {v:"grn",c:"c-cyan",i:"inbox",t:"Goods Received",d:"Cartons in → Zoho tick",b:isAdmin()?grnPend:0,show:isAdmin()||hasPower("grn_add")},
     {v:"payments",c:"c-pink",i:"bank",t:"Payments",d:"Collect, then approval",b:isAdmin()?payPend:0,show:isAdmin()||hasPower("payments_add")},
-    {v:"books",c:"c-green",i:"receipt",t:"Books",d:"Dues, ledger, approvals",b:booksCan("books_approve")?payPend:0,show:booksCan("books_view"),go:"openBooks()"},
+    {v:"books",c:"c-green",i:"receipt",t:"Books",d:"Bills, dues, approvals",b:booksCan("books_approve")?payPend:0,show:booksCan("books_view"),go:"openBooks()"},
     {v:"returns",c:"c-red",i:"undo",t:"Returns / Damage",d:"Verify → good / bad",b:isAdmin()?(retUnver+retVerified):(hasPower("returns_manage")?retUnver:retMine),show:isAdmin()||hasPower("returns_add")||hasPower("returns_manage")},
     {v:"lowstock",c:"c-amber",i:"trend",t:"Low Stock",d:"5-second floor signal",b:isAdmin()?lsOpen:0,show:true},
     {v:"chat",c:"c-pink",i:"chat",t:"Chat",d:"Private line to admin",b:unread,show:true},
@@ -854,6 +854,7 @@ async function openOrder(id){
     ${canCorrect?`<button class="btn btn-blue btn-block" onclick="saveCorrections('${o.id}')">Save packed-qty corrections</button><div style="height:8px"></div>`:""}
     ${canDispatch?`<div style="height:8px"></div>
       <button class="btn btn-green btn-block" onclick="markDispatched('${o.id}')">Mark DISPATCHED</button>`:""}
+    ${["PACKED","DISPATCHED"].includes(o.status)&&(booksCan("books_invoice")||booksCan("books_approve"))?`<div style="height:8px"></div><button class="btn ${o.invoice_done?"btn-ghost":"btn-blue"} btn-block" onclick="openBooks('edit/o~${o.id}')">${o.invoice_done?"Open invoice in Books":"Make invoice in Books"}</button><div style="height:8px"></div>`:""}
     ${o.status==="DISPATCHED"?`<div class="row" style="margin:6px 0 4px"><span class="sub" style="flex:1">Bill to customer</span>${billChip(o,false)}</div>
       ${o.bill_sent?`<div class="sub" style="margin-bottom:6px">Sent by ${esc(pname(o.bill_sent_by))} · ${fmtDT(o.bill_sent_at)}</div>`:""}
       ${isAdmin()?(o.bill_sent
@@ -1179,15 +1180,15 @@ function renderTeam(){
       </div>`:""}
       ${p.role!=="owner"?`<label>Books powers (all off unless you switch them on)</label>
       <div class="row" style="flex-wrap:wrap;gap:6px">
-        ${[["dues_view","See customer dues"],["books_view","Open Books (ledgers, invoices)"],["books_approve","Approve payments"]].map(([k,lbl])=>`<button class="tab ${p.powers?.[k]?"on":""}"
+        ${[["dues_view","See customer dues"],["books_view","Open Books (ledgers, invoices)"],["books_invoice","Make draft invoices"],["books_approve","Approve payments and invoices"]].map(([k,lbl])=>`<button class="tab ${p.powers?.[k]?"on":""}"
           onclick="toggleBooks('${p.id}','${k}')">${lbl}</button>`).join("")}
       </div>`:""}
     </div>`).join("")}</div>`;
 }
 async function toggleBooks(id,key){
   const p=profiles.find(x=>x.id===id), powers={...(p.powers||{}),[key]:!p.powers?.[key]};
-  if(key==="books_approve"&&powers[key])powers.books_view=true;      // approving needs viewing
-  if(key==="books_view"&&!powers[key])powers.books_approve=false;
+  if((key==="books_approve"||key==="books_invoice")&&powers[key])powers.books_view=true;      // both need viewing
+  if(key==="books_view"&&!powers[key]){powers.books_approve=false;powers.books_invoice=false;}
   const {error}=await sb.from("profiles").update({powers}).eq("id",id);
   if(error){toast(error.message);return;}
   await refreshProfiles();renderTeam();
@@ -1910,6 +1911,7 @@ async function openReturn(id){
       </select>`:""}
     <div style="height:16px"></div>
     ${canVerify?`<button class="btn btn-blue btn-block" onclick="verifyReturn('${r.id}')">Save Verification</button>`:""}
+    ${r.kind==="RETURN"&&r.status!=="UNVERIFIED"&&booksCan("books_approve")?`<button class="btn btn-blue btn-block" onclick="openBooks('edit/r~${r.id}')">Credit note in Books</button><div style="height:8px"></div>`:""}
     ${isAdmin()&&r.status==="VERIFIED"?`<button class="btn btn-green btn-block" onclick="closeReturn('${r.id}')">✓ Mark Closed (action taken)</button>`:""}
     ${isOwner()?`<div style="height:8px"></div><button class="btn btn-red btn-block" onclick="delReturn('${r.id}')">Delete</button>`:""}`);
 }

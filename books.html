@@ -80,6 +80,16 @@ input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--
 .mob{padding:20px 0 6px}.mob .btn{margin-bottom:10px}
 @media(max-width:860px){.mt,.lg2{grid-template-columns:1fr}.ph.mob{display:block}.set{align-items:flex-start;flex-direction:column;gap:12px}.stack{display:block!important;margin-bottom:7px}.hd .btn{flex:1 1 auto;padding:11px 7px;font-size:13.5px;white-space:nowrap}}
 .x{float:right;border:0;background:none;color:var(--gold-deep);font-weight:600;padding:4px 0 12px 20px;margin-top:-8px}.x+*{clear:right}
+/* v3.0: bills */
+.kvb{width:100%;border:0;background:none;text-align:left;border-bottom:1px solid var(--line);color:var(--gold-deep);font-weight:600}
+.bf{display:grid;grid-template-columns:minmax(0,1.4fr) 180px minmax(0,1.2fr);gap:0 28px;align-items:start}.bf label{margin-top:0}.bp{min-height:46px;font-size:17px}.bp b{font-weight:600;overflow-wrap:anywhere}
+#bL{margin-top:30px}.bl{display:grid;grid-template-columns:var(--c);gap:0 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.bl .nm{font-weight:500;overflow-wrap:anywhere}.bl .nm .m{font-weight:400}.bl .meta{display:block;font-size:13px;color:var(--amber);font-weight:500;margin-top:2px}.bl label{margin:0}.bl input{padding:9px 11px;text-align:right}.bl b{font-weight:600}
+.un{position:relative;display:block}.un i{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--muted);pointer-events:none}.un input{padding-left:42px}
+.need{border-color:var(--red)}.rm{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:8px}.rm:hover{color:var(--red)}.hint{grid-column:2/6;text-align:right;color:var(--muted);font-size:13px}.hint:empty{display:none}.hint button{border:0;background:none;color:var(--gold-deep);padding:7px 0 0;font-size:13px}
+.badd{max-width:560px;padding-top:4px}.bt{display:grid;grid-template-columns:minmax(0,1fr) 400px;margin-top:26px;padding-bottom:40px}.bt>*{grid-column:2}.bb{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.bb .btn-green{flex:1}.acts{white-space:nowrap}
+input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@media(max-width:860px){.bf{grid-template-columns:minmax(0,1fr);gap:14px}#bL{margin-top:20px}.bl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(76px,auto);gap:10px 12px}.bl .no{display:none}.bl .nm{grid-column:1/3}.bl .rm{grid-row:1;grid-column:3;justify-self:end;margin:-6px -8px 0 0}.bl .ph{display:block;font-size:12.5px;margin-bottom:3px}.bl .am{align-self:end;padding-bottom:11px}.hint{grid-column:1/-1;text-align:left}.bt{grid-template-columns:minmax(0,1fr)}.bt>*{grid-column:1}.bb .btn{flex:1 1 auto}.acts{display:flex;gap:8px;justify-content:flex-start;padding-top:9px}.acts .btn-green,.acts .btn-ghost{order:-1}.hd .only+.btn{flex:1}.tabs{max-width:100%}}
+@media(min-width:861px) and (max-width:1180px){.bl{--c:22px minmax(0,1fr) 118px 118px 100px 30px!important;gap:0 12px}}
 </style>
 </head>
 <body>
@@ -90,10 +100,10 @@ input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="2.0", LS="skyopstest_";
+const BOOKS_VERSION="3.0", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
-const FIRM={name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
+let FIRM={inv_name:"Testing & Training",inv_line:"Uttarakhand, India",name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
 let me=null, profiles=[], S={};          // S = data behind the open screen
 /* ---------- helpers ---------- */
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -104,12 +114,12 @@ const fmtD=s=>s?new Date(s.slice(0,10)+"T00:00").toLocaleDateString("en-IN",{day
 const fmtDT=s=>s?new Date(s).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
 const isoIST=(d=new Date())=>new Date(d.getTime()+19800000).toISOString().slice(0,10);
 const pname=id=>profiles.find(p=>p.id===id)?.name||"";
-const can=p=>me&&(me.role==="owner"||me.powers?.[p]===true), isOwner=()=>me?.role==="owner";
+const can=p=>me&&(me.role==="owner"||me.powers?.[p]===true), isOwner=()=>me?.role==="owner", canBill=()=>can("books_invoice")||can("books_approve");
 const MODES=[["CASH","Cash"],["UPI","UPI"],["BANK","Bank transfer"],["CHEQUE","Cheque"]], modeName=m=>m==="ONLINE"?"Online":(MODES.find(x=>x[0]===m)||[,m])[1];
 const KIND={INVOICE:"Invoice",PAYMENT:"Payment",CREDIT_NOTE:"Credit note",REFUND:"Refund",WRITE_OFF:"Written off",ADJUSTMENT:"Old Zoho adjustment"};
 let busy=false;
 async function once(fn){if(busy){toast("Please wait, saving…");return;}busy=true;try{return await fn();}finally{busy=false;}}
-function toast(m,ms=3000){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
+function toast(m,ms=3000){document.querySelector(".toast")?.remove();const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
 const nice=e=>{const m=e?.message||String(e);return /fetch|network/i.test(m)?"No internet. Nothing was saved.":/timeout/i.test(m)?"The database took too long. Please try again.":m;};
 async function rpc(n,a){const {data,error}=await sb.rpc(n,a);if(error)throw error;return data;}
 async function q(b){const {data,error}=await b;if(error)throw error;return data;}
@@ -128,7 +138,7 @@ function closeModal(){if(history.state?.m===1)history.back();else clearModal();}
 function clearModal(){$("modalHost").innerHTML="";document.body.style.overflow="";}
 /* ---------- screens and back button ---------- */
 const ROUTES={home:[vHome,"Sky Impex Books"],approve:[vApprove,"To Approve"],customers:[vCustomers,"Customers"],party:[vParty,"Ledger"],invoices:[vInvoices,"Invoices"],
-  payments:[vPayments,"Payments"],match:[vMatch,"Match customers"],settings:[vSettings,"Settings"],log:[vLog,"Activity log"]};
+  payments:[vPayments,"Payments"],edit:[vEdit,"Bill"],match:[vMatch,"Match customers"],settings:[vSettings,"Settings"],log:[vLog,"Activity log"]};
 const cur=()=>{const [r,a]=(location.hash.slice(1)||"home").split("/");return ROUTES[r]?[r,a]:["home"];};
 function go(h){if(location.hash==="#"+h)render();else location.hash=h;}
 function goBack(){const [r]=cur();if($("modalHost").innerHTML){closeModal();return;}if(r==="home"){location.href="./";return;}if(S.depth>0)history.back();else go("home");}
@@ -136,11 +146,12 @@ let lastHash=location.hash, depth=0;
 addEventListener("popstate",()=>{if(history.state?.m!==1&&$("modalHost").innerHTML)clearModal();});
 addEventListener("hashchange",()=>{depth++;lastHash=location.hash;render();});
 const MENU=[["home","Home"],["approve","To approve"],["customers","Customers"],["invoices","Invoices"],["payments","Payments"],["match","Match customers"],["settings","Settings"]];
-let waiting=0;
-function drawMenu(){const [r]=cur(),on=r==="party"?"customers":r==="log"?"settings":r,n=k=>k==="approve"&&waiting?`<b>${waiting}</b>`:"";
+let waiting=0, toBill=0;
+function drawMenu(){const [r]=cur(),on=r==="party"?"customers":r==="log"?"settings":r==="edit"?"invoices":r,n=k=>k==="approve"&&waiting?`<b>${waiting}</b>`:k==="invoices"&&toBill?`<b>${toBill}</b>`:"";
   $("menu").innerHTML=MENU.filter(m=>m[0]!=="match"||can("books_approve")).map(([k,l])=>`<button class="${on===k?"on":""}" ${on===k?'aria-current="page"':""} onclick="go('${k}')">${l}${n(k)}</button>`).join("");
   $("tabs").innerHTML=[["home","Home"],["approve","Approve"],["customers","Customers"],["invoices","Invoices"],["settings","More"]].map(([k,l])=>`<button class="${on===k||(k==="settings"&&["payments","match"].includes(on))?"on":""}" onclick="go('${k}')">${l}${n(k)}</button>`).join("");}
-async function countWaiting(){const {count}=await sb.from("payments").select("id",{count:"exact",head:true}).eq("books_status","PENDING");if(count!=null&&count!==waiting){waiting=count;drawMenu();}}
+async function countWaiting(){const [a,b]=await Promise.all([sb.from("payments").select("id",{count:"exact",head:true}).eq("books_status","PENDING"),sb.from("books_invoices").select("id",{count:"exact",head:true}).eq("status","draft")]);
+  if(a.count!=null){waiting=a.count+(b.count||0);drawMenu();}}
 /* rows can be opened with the keyboard too */
 addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("tr")){e.preventDefault();e.target.click();}if(e.key==="Escape"&&$("modalHost").innerHTML)closeModal();});
 const tr=(c,go,cells)=>`<div class="tr" role="button" tabindex="0" style="${c}" onclick="${go}">${cells}</div>`;
@@ -148,7 +159,7 @@ let seq=0;
 async function render(keep){
   const [r,a]=cur(), my=++seq;if(!me)return;
   if(!keep){S={depth};scrollTo(0,0);app.innerHTML=`<div class="spin"></div>`;}
-  $("ttl").textContent=ROUTES[r][1];$("backBtn").classList.toggle("hide",!["party","log","payments","match"].includes(r));drawMenu();countWaiting().catch(()=>{});
+  $("ttl").textContent=ROUTES[r][1];$("backBtn").classList.toggle("hide",!["party","log","payments","match","edit"].includes(r));drawMenu();countWaiting().catch(()=>{});
   try{await ROUTES[r][0](a,()=>my===seq);}
   catch(e){if(my===seq)app.innerHTML=`<div class="empty">${esc(nice(e))}<br><br><button class="btn btn-ghost btn-sm" onclick="render()">Try again</button></div>`;}
 }
@@ -159,7 +170,7 @@ async function start(){
   try{
     const [p,ps]=await Promise.all([q(sb.from("profiles").select("*").eq("id",session.user.id).single()),q(sb.from("profiles").select("id,name,role"))]);
     if(!p.active){app.innerHTML=`<div class="empty">Your login is switched off.</div>`;return;}
-    me=p;profiles=ps;
+    me=p;profiles=ps;sb.from("books_settings").select("value").eq("key","firm").maybeSingle().then(({data})=>{if(data)FIRM={...FIRM,...data.value};});
   }catch(e){app.innerHTML=`<div class="empty">${esc(nice(e))}<br><br><button class="btn btn-ghost btn-sm" onclick="location.reload()">Try again</button></div>`;return;}
   if(!can("books_view")){me=null;app.innerHTML=`<div class="empty">You do not have access to Books.<br><br><a class="btn btn-ghost" href="./">Back to SkyOps</a></div>`;return;}
   const pay=location.hash.match(/^#pay=([0-9a-f-]{36})$/);
@@ -170,15 +181,16 @@ async function start(){
 }
 /* ================= HOME ================= */
 async function vHome(_,ok){
-  const h=await rpc("books_home");if(!ok())return;S.home=h;const d=h.dues,p=h.pending;
+  const h=await rpc("books_home");if(!ok())return;S.home=h;toBill=num(h.to_bill)+num(h.to_credit);const d=h.dues,p=h.pending;
   if(!h.import&&isOwner()&&!h.parties){app.innerHTML=`<div style="max-width:520px;padding:60px 0"><h1 style="font-size:23px">Load your Zoho data</h1>
     <div class="sub" style="margin:8px 0 16px;font-size:13px">Books is empty. Choose the backup ZIP that Zoho gave you. Only customers, invoices, payments and credit notes are used.</div>
     <button class="btn btn-blue" onclick="importForm()">Load Zoho backup</button></div>`;return;}
   const [top,pend]=await Promise.all([q(sb.from("books_party_bal").select("id,name,dues,a91,last_pay").gt("dues",0).order("dues",{ascending:false}).limit(8)),loadPending("PENDING",4)]);if(!ok())return;
-  app.innerHTML=`<div class="hd"><div class="t"><p>${d.n} customers owe you</p><div class="big">${rs(d.total)}</div>${num(d.advance)?`<p>${rs(d.advance)} advance is with you from others</p>`:""}</div>${can("books_approve")?`<button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}</div>
+  app.innerHTML=`<div class="hd"><div class="t"><p>${d.n} customers owe you</p><div class="big">${rs(d.total)}</div>${num(d.advance)?`<p>${rs(d.advance)} advance is with you from others</p>`:""}</div>${can("books_approve")?`<button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}${canBill()?`<button class="btn btn-ghost" onclick="go('edit/n')">New invoice</button>`:""}</div>
     ${h.unmatched&&h.parties&&can("books_approve")?`<button class="notif" onclick="go('match')">${h.unmatched} SkyOps customer${h.unmatched>1?"s are":" is"} not matched to Books yet</button>`:""}
     <div class="cols"><div class="blk"><h2>Highest dues</h2>${cuRows(top)}<button class="btn btn-ghost btn-sm" style="margin-top:18px" onclick="cuF='due';go('customers')">See all customers</button></div>
     <div class="first"><div class="blk"><h2>To approve</h2>${pend.map(r=>{const b=S.bal[r.customer_id];return `<div class="ap"><b>${rs(r.amount)}</b>${esc(r.customers?.name)}<div class="sub">${modeName(r.mode)}, collected by ${esc(pname(r.created_by))}</div>${can("books_approve")?`<button class="go" onclick="${b?`quick('${r.id}')`:`openPending('${r.id}')`}">${b?"Approve payment":"Match customer"}</button>`:""}</div>`;}).join("")||`<div class="sub">Nothing is waiting</div>`}${p.n>pend.length?`<button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="go('approve')">See all ${p.n}</button>`:""}</div>
+      ${canBill()&&(toBill||num(h.drafts))?`<div class="blk"><h2>To bill</h2>${[[h.to_bill,"packed order","bill"],[h.drafts,"draft invoice","draft"],[h.to_credit,"return","bill"]].filter(x=>num(x[0])).map(x=>`<button class="kv kvb" onclick="ivF='${x[2]}';go('invoices')">${x[1].charAt(0).toUpperCase()+x[1].slice(1)}s<b>${x[0]}</b></button>`).join("")}</div>`:""}
       <div class="blk"><h2>Age of dues</h2>${ages(d)}</div>
       <div class="blk"><h2>Money</h2><div class="kv">Received today<b>${rs(h.today)}</b></div><div class="kv">Received this month<b>${rs(h.month)}</b></div><div class="kv">Invoiced this month<b>${rs(h.month_sales)}</b></div></div></div></div>
     <div class="sub">${h.import?`Zoho data up to ${fmtDT(h.import.backup_at)}. `:""}Books v${BOOKS_VERSION}</div>`;
@@ -196,17 +208,18 @@ async function loadPending(st,lim){
   S.rows=rows;S.bal=bal;S.sel=new Set();return rows;
 }
 async function vApprove(_,ok){
-  const rows=await loadPending(apTab,300);if(!ok())return;const bal=S.bal,edit=apTab==="PENDING"&&can("books_approve"),many=edit&&rows.length>1;
+  const [rows,dr]=await Promise.all([loadPending(apTab,300),apTab==="PENDING"?q(sb.from("books_invoice_bal").select("id,number,date,party,total,created_by").eq("status","draft").order("created_at",{ascending:false}).order("date",{ascending:false}).limit(100)):[]]);if(!ok())return;const bal=S.bal,edit=apTab==="PENDING"&&can("books_approve"),many=edit&&rows.length>1;
   const C=`--c:${many?"22px ":""}minmax(0,1fr) 110px 150px 130px ${edit?"110px":""};--c2:${many?"22px ":""}minmax(0,1fr) 90px 120px ${edit?"110px":""};--p:${many?"22px ":""}minmax(0,1fr) auto`;
-  app.innerHTML=`<div class="hd bare"><div class="t"><h1>To approve</h1><p>Payments collected by your staff</p></div></div>
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>To approve</h1><p>Draft invoices and payments collected by your staff</p></div></div>
     <div class="tools"><div class="tabs">${[["PENDING","Pending"],["APPROVED","Approved"],["REJECTED","Rejected"]].map(([k,l])=>`<button class="tab ${apTab===k?"on":""}" onclick="apTab='${k}';render()">${l}</button>`).join("")}</div><div class="sp"></div>
     ${many?`<button class="btn btn-ghost btn-sm" onclick="selAll()">Select all matched</button><button class="btn btn-green btn-sm hide" id="bulk" onclick="approveMany()"></button>`:""}</div>
+    ${dr.length?`<h2 class="h2" style="margin-top:18px">Draft invoices</h2>${dr.map(i=>tr("--c:minmax(0,1fr) 130px 110px;--c2:minmax(0,1fr) 120px 100px",`openInvoice('${i.id}')`,`<span class="nm">${esc(i.party)}<span class="meta">${fmtD(i.date)}${i.created_by?", by "+esc(pname(i.created_by)):""}</span></span><b class="r lg">${rs(i.total)}</b><span class="r"><b class="ph">${rs(i.total)}</b><span class="lg" style="color:var(--gold-deep);font-weight:600">Open</span></span>`)).join("")}${rows.length?`<h2 class="h2" style="margin-top:34px">Payments</h2>`:""}`:""}
     ${rows.length?`<div class="th" style="${C}">${many?"<span></span>":""}<span>Customer</span><span>Mode</span><span class="r wide">Owes you</span><span class="r">Amount</span>${edit?"<span></span>":""}</div>`:""}
     ${rows.map(r=>{const b=bal[r.customer_id];return tr(C,`openPending('${r.id}')`,`${many?(b?`<input type="checkbox" class="ck" aria-label="Select payment" id="ck_${r.id}" onclick="event.stopPropagation()" onchange="sel('${r.id}',this.checked)">`:"<span></span>"):""}
       <span class="nm">${esc(r.customers?.name)}<span class="meta">${fmtDT(r.created_at)}, by ${esc(pname(r.created_by))}${r.photo?", with photo":""}<span class="ph">. ${modeName(r.mode)}${b?", owes "+rs(b.dues):""}</span></span>${r.note?`<span class="meta">Note: ${esc(r.note)}</span>`:""}${r.reject_reason?`<span class="meta" style="color:var(--red)">Rejected: ${esc(r.reject_reason)}</span>`:""}</span>
       <span class="m lg">${modeName(r.mode)}</span><span class="r m lg wide">${b?rs(b.dues):"Not matched"}</span><b class="r lg">${rs(r.amount)}</b>
       <span class="r"><b class="ph ${edit?"stack":""}">${rs(r.amount)}</b>${edit?(b?`<button class="btn btn-green btn-sm" onclick="event.stopPropagation();quick('${r.id}')">Approve</button>`:`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openPending('${r.id}')">Match</button>`):""}</span>`);}).join("")
-      ||`<div class="empty">${apTab==="PENDING"?"Nothing to approve":"Nothing here"}</div>`}`;
+      ||(dr.length?"":`<div class="empty">${apTab==="PENDING"?"Nothing to approve":"Nothing here"}</div>`)}`;
 }
 function sel(id,on){S.sel[on?"add":"delete"](id);const b=$("bulk");b.classList.toggle("hide",!S.sel.size);
   b.textContent=`Approve ${S.sel.size} (${rs(S.rows.filter(r=>S.sel.has(r.id)).reduce((a,r)=>a+num(r.amount),0))})`;}
@@ -350,10 +363,10 @@ function delPay(){const p=S.pay;if(confirm(`Delete payment #${p.number} of ${rs(
 let cuF="due",cuQ="",cuS="dues";
 async function vCustomers(_,ok){
   const rows=await all(()=>sb.from("books_party_bal").select("*").order("name").order("id"));if(!ok())return;S.rows=rows;
-  app.innerHTML=`<div class="hd bare"><div class="t"><h1>Customers</h1><p>${rows.length} in Books</p></div>${can("books_approve")?`<button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}</div>
+  app.innerHTML=`<div class="hd bare"><div class="t"><h1>Customers</h1><p>${rows.length} in Books</p></div>${can("books_approve")?`<button class="btn btn-ghost" onclick="partyForm()">New customer</button><button class="btn btn-green" onclick="addPayment()">Add payment</button>`:""}</div>
     <div class="tools"><div class="find"><input id="cuQ" type="search" aria-label="Search customer" placeholder="Search customer" value="${esc(cuQ)}" oninput="cuQ=this.value;drawCu()"></div>
     <div class="tabs">${[["due","Owe you"],["old","Over 60 days"],["adv","Advance"],["all","All"]].map(([k,l])=>`<button class="tab" data-f="${k}" onclick="cuF='${k}';drawCu()">${l}</button>`).join("")}</div>
-    <div class="sp lg"></div><select id="cuS" aria-label="Sort" style="width:auto" onchange="cuS=this.value;drawCu()"><option value="dues">Highest dues</option><option value="name">Name</option><option value="old">Oldest dues</option></select></div><div id="cuL"></div>`;
+    <div class="sp lg"></div>${can("books_approve")?`<button class="btn btn-ghost btn-sm ph" onclick="partyForm()">New customer</button>`:""}<select id="cuS" aria-label="Sort" style="width:auto" onchange="cuS=this.value;drawCu()"><option value="dues">Highest dues</option><option value="name">Name</option><option value="old">Oldest dues</option></select></div><div id="cuL"></div>`;
   $("cuS").value=cuS;drawCu();
 }
 function drawCu(){const s=cuQ.trim().toLowerCase();document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===cuF));
@@ -369,7 +382,7 @@ async function vParty(id,ok){
   const [p,L]=await Promise.all([q(sb.from("books_party_bal").select("*").eq("id",id).maybeSingle()),rpc("books_ledger",{p_party:id,p_from:ldFrom,p_to:ldTo})]);
   if(!ok())return;if(!p){app.innerHTML=`<div class="empty">Customer not found</div>`;return;}S.p=p;S.L=L;
   app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="go('customers')">‹ Customers</button><h1>${esc(p.name)}</h1><div class="big">${rs(Math.abs(p.dues))}</div><p>${num(p.dues)>0?"owes you":num(p.dues)<0?"advance with you":"nothing due"}${num(p.advance)&&num(p.dues)>0?`, after ${rs(p.advance)} advance`:""}</p></div>
-      ${can("books_approve")?`<button class="btn btn-green" onclick="addPayment(S.p)">Add payment</button>`:""}<button class="btn btn-ghost" onclick="statement()">Share statement</button>${isOwner()?`<button class="btn btn-ghost" onclick="partyMore()">More</button>`:""}</div>
+      ${can("books_approve")?`<button class="btn btn-green" onclick="addPayment(S.p)">Add payment</button>`:""}${canBill()?`<button class="btn btn-ghost" onclick="go('edit/n~${p.id}')">New invoice</button>`:""}<button class="btn btn-ghost" onclick="statement()">Share statement</button>${can("books_approve")?`<button class="btn btn-ghost" onclick="partyMore()">More</button>`:""}</div>
     <div class="cols"><div class="blk"><div class="tools" style="padding-top:0"><div class="tabs">${[["all","All"],["fy","This year"],["90","90 days"],["pick","Dates"]].map(([k,l])=>`<button class="tab ${ldR===k?"on":""}" onclick="${k==="pick"?"ldPick()":`ldR='${k}';render(true)`}">${l}</button>`).join("")}</div>${ldR==="pick"?`<span class="sub">${ldFrom?fmtD(ldFrom):"Start"} to ${ldTo?fmtD(ldTo):"today"}</span>`:""}</div><div id="ldL"></div></div>
     <div class="first">${num(p.dues)>0?`<div class="blk"><h2>Age of dues</h2>${ages(p)}</div>`:""}<div class="blk lg"><h2>Since the start</h2><div class="kv">Invoiced<b>${rs(p.invoiced)}</b></div><div class="kv">Received<b>${rs(p.received)}</b></div><div class="kv">Credits and discounts<b>${rs(p.credits)}</b></div>${p.phone?`<div class="kv">Phone<b>${esc(p.phone)}</b></div>`:""}</div></div></div>`;drawLd();
 }
@@ -381,8 +394,9 @@ function drawLd(){const L=S.L,n=S.ldN||60,r=L.rows.slice().reverse();
 function openRow(k,id,pay){if(k==="INVOICE")openInvoice(id);else if(k==="PAYMENT"||(k==="WRITE_OFF"&&pay))openPayment(pay||id);else openCredit(id);}
 function ldPick(){modal(`<h2>Choose dates</h2><div class="two"><div><label for="lf">From</label><input id="lf" type="date" value="${ldFrom||fy()}"></div><div><label for="lt">To</label><input id="lt" type="date" value="${ldTo||isoIST()}"></div></div>
   <button class="btn btn-blue btn-block" style="margin-top:16px" onclick="ldFrom=$('lf').value||null;ldTo=$('lt').value||null;if(ldFrom&&ldTo&&ldFrom>ldTo){toast('From date is after To date');return;}ldR='pick';closeModal();setTimeout(()=>render(true),60)">Show</button>`);}
-function partyMore(){modal(`<h2>${esc(S.p.name)}</h2><p class="sub" style="margin:8px 0 14px;font-size:13px">If this customer exists twice, move this ledger into the other one. All invoices and payments go along.</p>
-  <label for="mgQ">Merge into</label><input id="mgQ" placeholder="Search the other customer" oninput="mgFind()" autocomplete="off"><div class="pick hide" id="mgP"></div>
+function partyMore(){modal(`<h2>${esc(S.p.name)}</h2><button class="btn btn-ghost btn-block" style="margin:14px 0 8px" onclick="closeModal();setTimeout(()=>go('edit/c~${S.p.id}'),80)">New credit note</button><button class="btn btn-ghost btn-block" onclick="partyForm(S.p)">Edit name and phone</button>
+  ${!isOwner()?"":`<h3 style="font-size:16px;font-weight:600;margin-top:28px">Same customer twice?</h3><p class="sub" style="margin:8px 0 14px;font-size:13px">If this customer exists twice, move this ledger into the other one. All invoices and payments go along.</p>
+  <label for="mgQ">Merge into</label><input id="mgQ" placeholder="Search the other customer" oninput="mgFind()" autocomplete="off"><div class="pick hide" id="mgP"></div>`}
   ${S.p.customer_id?`<button class="btn btn-ghost btn-block" style="margin-top:16px" onclick="if(confirm('Remove the match with the SkyOps customer?'))act('books_unlink',{p_party:S.p.id},'Match removed')">Remove match with SkyOps customer</button>`:""}`);}
 let mT;function mgFind(){clearTimeout(mT);mT=setTimeout(async()=>{const s=$("mgQ")?.value.trim();if(!s)return;const l=await q(sb.from("books_party_bal").select("id,name,dues").ilike("name",like(s)).neq("id",S.p.id).limit(10));if(!$("mgP"))return;S.mg=l;
   $("mgP").classList.remove("hide");$("mgP").innerHTML=l.map((p,i)=>`<div onclick="mgDo(${i})">${esc(p.name)} <span class="sub">owes ${rs(p.dues)}</span></div>`).join("")||"<div>No match</div>";},220);}
@@ -390,14 +404,16 @@ const mgDo=i=>once(async()=>{const t=S.mg[i];if(!confirm(`Merge "${S.p.name}" in
   try{await rpc("books_merge",{p_from:S.p.id,p_to:t.id});toast("Merged");clearModal();history.replaceState(null,"","#party/"+t.id);render();}catch(e){toast(nice(e),5000);}});
 /* ================= INVOICES ================= */
 let ivF="open",ivQ="",ivT;
+const IVT=()=>[...(canBill()?[["bill","To bill"]]:[]),["draft","Draft"],["open","Unpaid"],["paid","Paid"],["all","All"],["cn","Credit notes"]];
 async function vInvoices(_,ok){
-  app.innerHTML=`<div class="hd bare"><div class="t"><h1>Invoices</h1></div></div><div class="tools"><div class="find"><input id="ivQ" type="search" aria-label="Search invoices" placeholder="Search number or customer" value="${esc(ivQ)}" oninput="ivQ=this.value;clearTimeout(ivT);ivT=setTimeout(()=>loadIv(),280)"></div>
-    <div class="tabs">${[["open","Unpaid"],["all","All"],["paid","Paid"],["draft","Draft"]].map(([k,l])=>`<button class="tab ${ivF===k?"on":""}" data-v="${k}" onclick="ivF='${k}';loadIv()">${l}</button>`).join("")}</div></div><div id="ivL"><div class="spin"></div></div>`;
+  app.innerHTML=`<div class="hd"><div class="t only"><h1>Invoices</h1></div>${canBill()?`<button class="btn btn-green" onclick="go('edit/n')">New invoice</button>`:""}${can("books_approve")?`<button class="btn btn-ghost" onclick="go('edit/c')">New credit note</button>`:""}</div><div class="tools" style="padding-top:0"><div class="find"><input id="ivQ" type="search" aria-label="Search invoices" placeholder="Search number or customer" value="${esc(ivQ)}" oninput="ivQ=this.value;clearTimeout(ivT);ivT=setTimeout(()=>loadIv(),280)"></div>
+    <div class="tabs">${IVT().map(([k,l])=>`<button class="tab ${ivF===k?"on":""}" data-v="${k}" onclick="ivF='${k}';loadIv()">${l}</button>`).join("")}</div></div><div id="ivL"><div class="spin"></div></div>`;
   await loadIv();
 }
 let ivSeq=0;
 async function loadIv(more){
   const my=++ivSeq,s=ivQ.trim().replace(/^#/,"");document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===ivF));
+  if(ivF==="bill"){await loadBill(my,s);return;}if(ivF==="cn"){await loadCn(my,s,more);return;}
   let b=sb.from("books_invoice_bal").select("id,number,date,party,status,total,balance,days").order("date",{ascending:false}).order("number",{ascending:false}).order("id");
   if(ivF==="open")b=b.gt("balance",0);if(ivF==="paid")b=b.eq("status","final").eq("balance",0);if(ivF==="draft")b=b.eq("status","draft");
   if(s){const v='"'+like(s).replace(/[\\"]/g,"\\$&")+'"';b=b.or(`number.ilike.${v},party.ilike.${v}`);}
@@ -408,22 +424,178 @@ async function loadIv(more){
     return tr(C,`openInvoice('${i.id}')`,`<span class="lg">${esc(i.number)}</span><span class="nm">${esc(i.party)}<span class="meta ph">${esc(i.number)}, ${fmtD(i.date)}${b?", "+i.days+" days":""}</span></span><span class="m lg">${fmtD(i.date)}</span><span class="m lg wide">${b?i.days+" days":""}</span><span class="r lg">${rs(i.total)}</span><span class="r lg">${st}</span><span class="r ph"><b>${rs(i.total)}</b><span class="meta">${i.status==="draft"?"Draft":b?`<span style="color:var(${i.days>60?"--red":"--muted"})">${rs(b)} due</span>`:`<span style="color:var(--green)">Paid</span>`}</span></span>`);}).join("")
     +(d.length===50?`<button class="btn btn-ghost" style="margin-top:18px" onclick="loadIv(true)">Show more</button>`:""):`<div class="empty">No invoices${ivF!=="all"&&s?`<br><br><button class="btn btn-ghost btn-sm" onclick="ivF='all';loadIv()">Search all invoices</button>`:""}</div>`;
 }
-const lines=l=>`<div class="tw"><table class="lt"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.item_name||x.description)}</td><td class="n">${fmt(x.qty)} ${esc(x.unit)}</td><td class="n">${fmt(x.rate)}</td><td class="n">${fmt(x.amount)}</td></tr>`).join("")}</tbody></table></div>`;
+const lines=l=>`<div class="tw"><table class="lt"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.item_name||x.description)}${x.code?` <span class="m">${esc(x.code)}</span>`:""}</td><td class="n">${fmt(x.qty)} ${esc(x.unit)}</td><td class="n">${x.rate==null?`<span style="color:var(--red)">No rate</span>`:fmt(x.rate)}</td><td class="n">${fmt(x.amount)}</td></tr>`).join("")}</tbody></table></div>`;
 async function openInvoice(id){
   let i,l,a;try{[i,l,a]=await Promise.all([q(sb.from("books_invoice_bal").select("*").eq("id",id).maybeSingle()),q(sb.from("books_lines").select("*").eq("invoice_id",id).order("pos")),
     q(sb.from("books_allocations").select("amount,payment_id,books_payments(id,number,date,mode),books_credits(id,kind,number,date,payment_id)").eq("invoice_id",id))]);}catch(e){toast(nice(e));return;}
-  if(!i){toast("Invoice not found");return;}
-  modal(`<div class="row"><h2>Invoice #${esc(i.number)}</h2><div class="sp"></div>${i.status==="draft"?`<span class="chip ch-gray">Draft</span>`:num(i.balance)?`<span class="chip ch-amber">${rs(i.balance)} due</span>`:`<span class="chip ch-green">Paid</span>`}</div>
-    <div class="sub">${fmtD(i.date)}</div><div style="font-weight:600;margin:6px 0 12px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${i.party_id}'),80)">${esc(i.party)} ›</div>${i.note?`<div class="sub" style="margin-bottom:8px">${esc(i.note)}</div>`:""}
+  if(!i){toast("Invoice not found");return;}S.inv={...i,lines:l};const dft=i.status==="draft";
+  modal(`<div class="row"><h2>${dft?"Draft invoice":"Invoice #"+esc(i.number)}</h2><div class="sp"></div>${i.status==="draft"?`<span class="chip ch-gray">Draft</span>`:num(i.balance)?`<span class="chip ch-amber">${rs(i.balance)} due</span>`:`<span class="chip ch-green">Paid</span>`}</div>
+    <div class="sub">${fmtD(i.date)}<span id="ivOrd"></span></div><div style="font-weight:600;margin:6px 0 12px;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${i.party_id}'),80)">${esc(i.party)} ›</div>${i.note?`<div class="sub" style="margin-bottom:8px">${esc(i.note)}</div>`:""}
     ${lines(l)}${num(i.adjustment)?`<div class="itemline"><span class="nm">Adjustment</span>${rs(i.adjustment)}</div>`:""}${num(i.round_off)?`<div class="itemline"><span class="nm">Round off</span>${rs(i.round_off)}</div>`:""}
     <div class="itemline"><span class="nm" style="font-weight:700">Total</span><b>${rs(i.total)}</b></div>
     ${a.length?`<label>Settled by</label>${a.map(x=>x.books_payments?`<div class="itemline" style="cursor:pointer" onclick="openPayment('${x.payment_id}')"><span class="nm">Payment #${x.books_payments.number} <span class="u">${fmtD(x.books_payments.date)} · ${modeName(x.books_payments.mode)}</span></span>${rs(x.amount)}</div>`
-      :`<div class="itemline"><span class="nm">${KIND[x.books_credits.kind]} <span class="u">${fmtD(x.books_credits.date)}</span></span>${rs(x.amount)}</div>`).join("")}`:""}`);
+      :`<div class="itemline" ${x.books_credits.kind==="CREDIT_NOTE"?`style="cursor:pointer" onclick="openCredit('${x.books_credits.id}')"`:""}><span class="nm">${KIND[x.books_credits.kind]}${x.books_credits.kind==="CREDIT_NOTE"?" "+esc(x.books_credits.number):""} <span class="u">${fmtD(x.books_credits.date)}</span></span>${rs(x.amount)}</div>`).join("")}`:""}
+    ${dft&&can("books_approve")?`<button class="btn btn-green btn-block" style="margin-top:18px" onclick="approveInv()">Approve</button>`:""}
+    <button class="btn ${dft?"btn-ghost":"btn-green"} btn-block" style="margin-top:${dft?8:18}px" onclick="invoicePdf()">${dft?"Preview PDF":"Share PDF"}</button>
+    ${(dft?canBill():can("books_approve"))?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal();setTimeout(()=>go('edit/i~${i.id}'),80)">Edit</button>`:""}
+    ${(dft?canBill():isOwner())?`<button class="btn btn-ghost btn-block" style="margin-top:8px;color:var(--red)" onclick="delInv()">Delete</button>`:""}
+    ${i.origin==="zoho"?`<div class="sub" style="margin-top:10px">This came from Zoho. If you load a new Zoho backup, Zoho's version comes back.</div>`:i.approved_by?`<div class="sub" style="margin-top:10px">Approved by ${esc(pname(i.approved_by))}, ${fmtDT(i.approved_at)}</div>`:""}`);
+  if(i.order_id){const {data:o}=await sb.from("orders").select("order_no").eq("id",i.order_id).maybeSingle();if(o&&$("ivOrd"))$("ivOrd").textContent=`, SkyOps order #${o.order_no}`;}
 }
+const approveInv=()=>once(async()=>{const i=S.inv;try{await rpc("books_approve_invoice",{p_id:i.id,p_rev:i.rev});toast("Approved");await render(true);openInvoice(i.id);}catch(e){toast(nice(e),5000);}});
+function delInv(){const i=S.inv,d=i.status==="draft";if(confirm(d?`Delete this draft for ${i.party}?`:`Delete invoice #${i.number} of ${rs(i.total)} for ${i.party}?\n\nTheir dues go down, and number ${i.number} will not be used again.${i.order_id?" The SkyOps order goes back to the To bill list.":""}`))act("books_delete_invoice",{p_id:i.id},"Deleted");}
 async function openCredit(id){
   let c,l;try{[c,l]=await Promise.all([q(sb.from("books_credits").select("*").eq("id",id).maybeSingle()),q(sb.from("books_lines").select("*").eq("credit_id",id).order("pos"))]);}catch(e){toast(nice(e));return;}
-  if(c)modal(`<h2>${KIND[c.kind]}${c.number&&c.kind!=="ADJUSTMENT"?" "+esc(c.number):""}</h2><div class="sub">${fmtD(c.date)}</div><div class="big" style="margin:8px 0">${rs(c.amount)}</div>${c.note?`<div class="sub" style="margin-bottom:8px">${esc(c.note)}</div>`:""}${l.length?lines(l):""}`);
+  if(!c)return;const pt=(await sb.from("books_parties").select("name").eq("id",c.party_id).maybeSingle()).data?.name||"",cn=c.kind==="CREDIT_NOTE";S.cn={...c,party:pt,lines:l};
+  modal(`<h2>${KIND[c.kind]}${c.number&&c.kind!=="ADJUSTMENT"?" "+esc(c.number):""}</h2><div class="sub">${fmtD(c.date)}</div><div style="font-weight:600;margin:6px 0 0;cursor:pointer;color:var(--gold-deep)" onclick="closeModal();setTimeout(()=>go('party/${c.party_id}'),80)">${esc(pt)} ›</div><div class="big" style="margin:8px 0">${rs(c.amount)}</div>${c.note?`<div class="sub" style="margin-bottom:8px">${esc(c.note)}</div>`:""}${l.length?lines(l):""}
+    ${cn?`<button class="btn btn-green btn-block" style="margin-top:18px" onclick="invoicePdf(true)">Share PDF</button>
+    ${can("books_approve")?`<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal();setTimeout(()=>go('edit/k~${c.id}'),80)">Edit</button>`:""}
+    ${isOwner()?`<button class="btn btn-ghost btn-block" style="margin-top:8px;color:var(--red)" onclick="if(confirm('Delete credit note ${esc(c.number)}? The customer\\'s dues go up again.'))act('books_delete_credit',{p_id:'${c.id}'},'Deleted')">Delete</button>`:""}
+    ${c.origin==="zoho"?`<div class="sub" style="margin-top:10px">This came from Zoho. If you load a new Zoho backup, Zoho's version comes back.</div>`:""}`:""}`);
 }
+/* ================= TO BILL AND CREDIT NOTES (tabs of Invoices) ================= */
+async function loadBill(my,s){
+  let d;try{d=await rpc("books_to_bill");}catch(e){if($("ivL"))$("ivL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
+  if(my!==ivSeq||!$("ivL"))return;S.tb=d;toBill=d.orders.length+d.returns.length;drawMenu();
+  const f=l=>l.filter(o=>!s||o.customer.toLowerCase().includes(s.toLowerCase())||String(o.no)===s),A=can("books_approve");
+  const C="--c:90px minmax(0,1fr) 130px 80px 282px;--c2:80px minmax(0,1fr) 110px 282px;--p:minmax(0,1fr)";
+  const sec=(k,t,l,btn)=>l.length?`<div class="row" style="margin-top:${k==="order"?6:34}px"><h2 class="h2" style="margin:0">${t}</h2><div class="sp"></div>${A&&l.length>1?`<button class="btn btn-sm lnk" onclick="skipOld('${k}')">Clear old ones</button>`:""}</div>
+    <div class="th" style="${C}"><span>${k==="order"?"Order":"Return"}</span><span>Customer</span><span>${k==="order"?"Packed":"Verified"}</span><span class="wide">Items</span><span></span></div>`+l.slice(0,S.tbN||100).map(o=>`<div class="tr" style="${C};cursor:default"><span class="lg">#${o.no}</span><span class="nm">${esc(o.customer)}<span class="meta ph">${k==="order"?"Order":"Return"} #${o.no}, ${fmtD(o.at)}, ${o.items} item${o.items===1?"":"s"}</span></span><span class="m lg">${fmtD(o.at)}</span><span class="m lg wide">${o.items}</span>
+      <span class="r acts">${A&&!o.draft?`<button class="btn btn-sm lnk" onclick="skip('${k}',['${o.id}'])">${k==="order"?"Already billed":"Already settled"}</button>`:""}<button class="btn ${o.draft?"btn-ghost":"btn-green"} btn-sm" onclick="${o.draft?`openInvoice('${o.draft}')`:`go('edit/${k==="order"?"o":"r"}~${o.id}')`}">${o.draft?"Open draft":btn}</button></span></div>`).join(""):"";
+  const o=f(d.orders),rt=can("books_approve")?f(d.returns):[];
+  $("ivL").innerHTML=sec("order","Packed orders",o,"Make invoice")+sec("return","Verified returns",rt,"Make credit note")+(Math.max(o.length,rt.length)>(S.tbN||100)?`<button class="btn btn-ghost" style="margin-top:18px" onclick="S.tbN=${(S.tbN||100)+200};loadIv()">Show more</button>`:"")||`<div class="empty">Every packed order is billed</div>`;
+}
+const skip=(k,ids)=>once(async()=>{if(!confirm(k==="order"?`Mark ${ids.length===1?"this order":ids.length+" orders"} as already billed? No invoice is made in Books.`:`Mark ${ids.length===1?"this return":ids.length+" returns"} as already settled? No credit note is made.`))return;
+  try{await rpc("books_skip",{p_kind:k,p_ids:ids,p_on:true});if($("modalHost").innerHTML)closeModal();toast("Removed from the list");loadIv();}catch(e){toast(nice(e),5000);}});
+function skipOld(k){modal(`<h2>Clear old ones</h2><p class="sub" style="margin:8px 0;font-size:13px">Use this for ${k==="order"?"orders you already billed":"returns you already settled"} in Zoho. They leave this list and nothing is added to the customer's dues.</p>
+  <label for="skD">${k==="order"?"Packed":"Verified"} on or before</label><input id="skD" type="date" max="${isoIST()}" onchange="skN('${k}')"><div class="sub" id="skN" style="margin-top:8px"></div>
+  <button class="btn btn-green btn-block" style="margin-top:16px" onclick="const l=skL('${k}');if(l.length)skip('${k}',l);else toast('Nothing to clear on that date')">${k==="order"?"Mark as already billed":"Mark as already settled"}</button>`);}
+const skL=k=>{const d=$("skD").value;return d?S.tb[k==="order"?"orders":"returns"].filter(o=>!o.draft&&isoIST(new Date(o.at))<=d).map(o=>o.id):[];};
+function skN(k){$("skN").textContent=skL(k).length+" will be cleared";}
+async function loadCn(my,s,more){
+  let b=sb.from("books_credits").select("id,number,date,amount,note,books_parties!inner(name)").eq("kind","CREDIT_NOTE").order("date",{ascending:false}).order("number",{ascending:false});
+  if(s)b=/^(cn-?)?\d+$/i.test(s)?b.ilike("number",like(s.replace(/^cn-?/i,""))):b.ilike("books_parties.name",like(s));
+  const at=more?S.iv.length:0;let d;try{d=await q(b.range(at,at+49));}catch(e){if($("ivL"))$("ivL").innerHTML=`<div class="empty">${esc(nice(e))}</div>`;return;}
+  if(my!==ivSeq||!$("ivL"))return;S.iv=more?[...S.iv,...d]:d;const C="--c:120px minmax(0,1fr) 120px 140px;--p:minmax(0,1fr) auto";
+  $("ivL").innerHTML=S.iv.length?`<div class="th" style="${C}"><span>Number</span><span>Customer</span><span>Date</span><span class="r">Amount</span></div>`+S.iv.map(c=>tr(C,`openCredit('${c.id}')`,`<span class="lg">${esc(c.number)}</span><span class="nm">${esc(c.books_parties.name)}<span class="meta ph">${esc(c.number)}, ${fmtD(c.date)}</span></span><span class="m lg">${fmtD(c.date)}</span><b class="r">${rs(c.amount)}</b>`)).join("")+(d.length===50?`<button class="btn btn-ghost" style="margin-top:18px" onclick="loadIv(true)">Show more</button>`:""):`<div class="empty">No credit notes</div>`;
+}
+/* ================= INVOICE AND CREDIT NOTE FORM =================
+   #edit/n new, n~party, o~order, i~invoice, c new credit note, c~party, r~return, k~credit note */
+let B=null;
+const bKey=a=>LS+"bill_"+a, uuid=()=>crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const amt=l=>r2(num(l.qty)*num(l.rate)), blank=v=>v===""||v==null;
+async function vEdit(a,ok){
+  a=a||"n";const [k,id]=a.split("~"),cn=["c","r","k"].includes(k);
+  if(!(cn?can("books_approve"):canBill())){app.innerHTML=`<div class="empty">You do not have permission for this.</div>`;return;}
+  const base={a,cn,id:uuid(),isNew:true,date:isoIST(),note:"",party:null,lines:[],skipped:[],title:cn?"New credit note":"New invoice",extra:0};
+  let d=null;try{d=JSON.parse(localStorage.getItem(bKey(a))||"null");}catch(e){}
+  if(d&&Date.now()-d.t>7*864e5)d=null;
+  const bal=pid=>q(sb.from("books_party_bal").select("id,name,dues").eq("id",pid).maybeSingle());let x=base;
+  if(k==="o"||k==="r"){
+    const o=await rpc("books_bill_source",{p_kind:k==="o"?"order":"return",p_id:id});if(!ok())return;
+    if(o.done){localStorage.removeItem(bKey(a));history.replaceState(null,"","#invoices");await render();k==="o"?openInvoice(o.done):openCredit(o.done);return;}
+    if(o.billed&&!d&&!confirm(k==="o"?`Order #${o.no} is marked as already billed. Make an invoice anyway? This adds to the customer's dues.`:`Return #${o.no} is marked as already settled. Make a credit note anyway?`)){history.replaceState(null,"","#invoices");await render();return;}
+    const has=o.lines.filter(l=>num(l.qty)>0);
+    Object.assign(x,{src:{k,id,no:o.no,customer:o.customer,customer_id:o.customer_id,note:o.note},title:k==="o"?`Invoice for order #${o.no}`:`Credit note for return #${o.no}`,
+      sub:`${k==="o"?"Packed":"Verified"} ${fmtDT(o.packed_at)}${o.by?" by "+esc(o.by):""}`,lines:has.map(l=>({...l,rate:"",src:k==="o"?(num(l.ordered)!==num(l.qty)?`Ordered ${fmt(l.ordered)}, packed ${fmt(l.qty)}`:""):(num(l.bad)?`${fmt(l.good)} good, ${fmt(l.bad)} damaged`:"")})),
+      skipped:k==="o"?o.lines.filter(l=>!(num(l.qty)>0)).map(l=>({...l,qty:l.ordered,none:l.qty==null})):[],party:o.party?await bal(o.party):null});
+  }else if(k==="i"||k==="k"){
+    const [h,l]=await Promise.all([q(k==="i"?sb.from("books_invoice_bal").select("*").eq("id",id).maybeSingle():sb.from("books_credits").select("*").eq("id",id).maybeSingle()),q(sb.from("books_lines").select("*").eq(k==="i"?"invoice_id":"credit_id",id).order("pos"))]);
+    if(!ok())return;if(!h){app.innerHTML=`<div class="empty">This was deleted</div>`;return;}
+    Object.assign(x,{id,isNew:false,rev:h.rev,status:h.status||"final",date:h.date,note:h.note,extra:num(h.adjustment)+num(h.round_off),was:h.status==="draft"?0:num(k==="i"?h.total:h.amount),wasParty:h.party_id,number:h.number,order:h.order_id,
+      title:k==="i"?(h.status==="draft"?"Edit draft invoice":"Edit invoice #"+h.number):"Edit credit note "+h.number,party:await bal(h.party_id),
+      lines:l.map(v=>({item_id:v.item_id,name:v.item_name||v.description,description:v.item_name?v.description:"",code:v.code,unit:v.unit,qty:num(v.qty)||"",rate:v.rate==null?"":num(v.rate)}))});
+  }else if(id)x.party=await bal(id);
+  if(!ok())return;
+  if(d&&d.v&&(x.isNew||d.v.rev===x.rev)){x={...x,...d.v,party:d.v.party?await bal(d.v.party.id):null};if(x.party||x.lines.length)toast("Unfinished entry restored");}
+  if(!ok())return;B=x;B.first=JSON.stringify(bData());S.bill=B;drawBill();
+  if(!B.party&&B.src)billMatch();else await bRates();
+}
+const bData=()=>({id:B.id,rev:B.rev,date:B.date,note:B.note,party:B.party&&{id:B.party.id,name:B.party.name},lines:B.lines.map(({hint,...l})=>l),skipped:B.skipped});
+function bKeep(){if(!B)return;try{const v=JSON.stringify(bData());if(v===B.first)localStorage.removeItem(bKey(B.a));else localStorage.setItem(bKey(B.a),JSON.stringify({t:Date.now(),v:JSON.parse(v)}));}catch(e){}}
+function bDrop(){try{localStorage.removeItem(bKey(B.a));}catch(e){}B=null;}
+function billMatch(){const b=B;matchOne(b.src.customer_id,b.src.customer,()=>render());}
+function drawBill(){
+  const b=B,fin=!b.isNew&&b.status==="final",A=can("books_approve"),lock=!!b.src||!!b.order;
+  app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="goBack()">‹ Back</button><h1>${esc(b.title)}</h1>${b.sub?`<p>${b.sub}</p>`:""}</div></div>
+    <div class="bf"><div><label for="bP">Customer</label>${b.party?`<div class="row bp"><b>${esc(b.party.name)}</b>${lock?"":`<button class="btn btn-sm lnk" onclick="B.party=null;drawBill();$('bP').focus()">Change</button>`}</div>`
+        :b.src?`<button class="btn btn-ghost btn-block" onclick="billMatch()">Match ${esc(b.src.customer)} to Books</button>`
+        :`<input id="bP" autocomplete="off" placeholder="Search customer" oninput="bFind()"><div class="pick hide" id="bPP"></div>`}</div>
+      <div><label for="bD">Date</label><input id="bD" type="date" max="${isoIST()}" value="${b.date}" onchange="B.date=this.value;bKeep()"></div>
+      <div><label for="bN">Note (optional, not printed)</label><input id="bN" value="${esc(b.note)}" oninput="B.note=this.value;bKeep()"></div></div>
+    ${b.src?.note?`<div class="notif" style="cursor:default;margin-top:18px">${b.cn?"Return":"Order"} note: ${esc(b.src.note)}</div>`:""}
+    <div id="bL"></div>
+    <div class="badd"><label for="bI">Add item</label><input id="bI" autocomplete="off" placeholder="Item name or code" oninput="bSeek()" onkeydown="bKeyI(event)"><div class="pick hide" id="bIP"></div></div>
+    <div id="bS"></div>
+    <div class="bt"><div id="bT"></div><div class="bb">${fin||b.cn?`<button class="btn btn-green" id="bGo" onclick="bSave(true)">${b.isNew?"Save credit note":"Save changes"}</button>`
+      :`${A?`<button class="btn btn-green" id="bGo" onclick="bSave(true)">Approve invoice</button>`:""}<button class="btn ${A?"btn-ghost":"btn-green"}" onclick="bSave(false)">Save draft</button>`}<button class="btn lnk" onclick="bCancel()">Discard</button></div></div>`;
+  bLines();
+}
+const BL="--c:26px minmax(0,1fr) 130px 130px 120px 34px";
+function bLines(){
+  const b=B;$("bL").innerHTML=b.lines.length?`<div class="th blh" style="${BL}"><span>#</span><span>Item</span><span class="r">Quantity</span><span class="r">Rate</span><span class="r">Amount</span><span></span></div>`+b.lines.map((l,i)=>`<div class="bl" style="${BL}"><span class="m no">${i+1}</span><div class="nm">${esc(l.name)}${l.code?` <span class="m">${esc(l.code)}</span>`:""}${l.src?`<span class="meta">${esc(l.src)}</span>`:""}</div>
+      <label class="q"><span class="ph">Quantity</span><span class="un"><input type="number" min="0" step="any" inputmode="decimal" id="bq${i}" aria-label="Quantity of ${esc(l.name)}" value="${blank(l.qty)?"":l.qty}" oninput="bSet(${i},'qty',this.value)" onkeydown="if(event.key==='Enter')$('br${i}').focus()"><i>${esc((l.unit||"").toLowerCase())}</i></span></label>
+      <label class="ra"><span class="ph">Rate</span><input type="number" step="any" inputmode="decimal" id="br${i}" aria-label="Rate of ${esc(l.name)}" value="${blank(l.rate)?"":l.rate}" oninput="bSet(${i},'rate',this.value)" onkeydown="if(event.key==='Enter')bNext(${i})"></label>
+      <b class="r am" id="ba${i}"></b><button class="rm" aria-label="Remove ${esc(l.name)}" onclick="B.lines.splice(${i},1);bLines()">×</button><div class="hint" id="bh${i}"></div></div>`).join(""):`<div class="sub" style="padding:26px 0 4px">No items yet. Search below to add one.</div>`;
+  $("bS").innerHTML=b.skipped.length?`<div class="card" style="margin-top:18px"><b style="font-weight:600">Not packed, so not on this bill</b>${b.skipped.map((l,i)=>`<div class="row" style="padding:6px 0"><span style="flex:1">${esc(l.name)}, ordered ${fmt(l.ordered)}${l.none?`<span class="m">, packed quantity was not entered</span>`:""}</span><button class="btn btn-sm lnk" onclick="const l=B.skipped.splice(${i},1)[0];B.lines.push({...l,rate:'',src:'Ordered '+fmt(l.ordered)+', check quantity'});bLines();bRates()">Add</button></div>`).join("")}</div>`:"";
+  b.lines.forEach((_,i)=>bLine(i));bTotal();bKeep();
+}
+function bLine(i){const l=B.lines[i],h=l.hint;if(!$("ba"+i))return;$("ba"+i).textContent=blank(l.rate)?"":rs(amt(l));
+  let t="",use=null;if(h){if(h.rate!=null){if(blank(l.rate)||num(l.rate)!==num(h.rate)){t=`Last time ${rs(h.rate)}, ${fmtD(h.date)}`;use=h.rate;}}
+    else if(h.any!=null){if(num(l.rate)!==num(h.any)||blank(l.rate)){t=`New for this customer. Last sold at ${rs(h.any)}, ${fmtD(h.any_date)}`;use=h.any;}}else if(blank(l.rate))t="Never sold before. Enter the rate.";}
+  $("bh"+i).innerHTML=t?(use!=null?`<button onclick="bUse(${i},${num(use)})">${t}. <u>Use</u></button>`:t):"";$("br"+i).classList.toggle("need",blank(l.rate));$("bq"+i).classList.toggle("need",!(num(l.qty)>0));}
+function bUse(i,v){B.lines[i].rate=v;B.lines[i].auto=false;$("br"+i).value=v;bLine(i);bTotal();bKeep();}
+function bSet(i,k,v){const l=B.lines[i];l[k]=v===""?"":Number(v);if(k==="rate")l.auto=false;bLine(i);bTotal();bKeep();}
+function bNext(i){const n=B.lines.findIndex((l,j)=>j>i&&(blank(l.rate)||!(num(l.qty)>0)));if(n>=0)$((num(B.lines[n].qty)>0?"br":"bq")+n).focus();else $("bI").focus();}
+const bSum=()=>r2(B.lines.reduce((a,l)=>a+amt(l),0)+B.extra);
+function bTotal(){const t=bSum(),b=B,miss=b.lines.filter(l=>blank(l.rate)||!(num(l.qty)>0)).length,same=b.party&&b.party.id===b.wasParty?num(b.was):0,now=b.party?num(b.party.dues):0,aft=r2(b.cn?now+same-t:now-same+t);
+  $("bT").innerHTML=`${b.extra?`<div class="kv">Items<b>${rs(t-b.extra)}</b></div><div class="kv">Adjustment from Zoho<b>${rs(b.extra)}</b></div>`:""}<div class="kv" style="align-items:baseline"><span>Total, ${b.lines.length} item${b.lines.length===1?"":"s"}</span><span class="big" style="font-size:42px;color:var(--text)">${rs(t)}</span></div>
+    ${b.party?`<div class="kv">Dues now<b>${rs(now)}</b></div><div class="kv">Dues after this<b>${rs(aft)}</b></div>`:""}${miss?`<div style="color:var(--red);padding:6px 0">${miss} item${miss>1?"s need":" needs"} a quantity or rate</div>`:""}`;}
+async function bRates(){const b=B;if(!b.party||!b.lines.length)return;
+  let h;try{h=await rpc("books_rates",{p_party:b.party.id,p_names:b.lines.map(l=>l.name)});}catch(e){toast("Old rates could not be loaded. "+nice(e),5000);return;}
+  if(B!==b)return;const key=n=>n.toLowerCase().trim().replace(/\s+/g," ");
+  b.lines.forEach((l,i)=>{l.hint=h[key(l.name)]||l.hint;if((blank(l.rate)||l.auto)&&l.hint){l.rate=l.hint.rate!=null?num(l.hint.rate):"";l.auto=true;if($("br"+i))$("br"+i).value=l.rate;}bLine(i);});bTotal();
+  if(b.isNew&&!b.touched&&b.src){b.touched=1;b.first=JSON.stringify(bData());}bKeep();}
+let bPT,bIT;
+function bFind(){clearTimeout(bPT);bPT=setTimeout(async()=>{const s=$("bP")?.value.trim();if(!s){$("bPP")?.classList.add("hide");return;}
+  try{const l=await q(sb.from("books_party_bal").select("id,name,dues").ilike("name",like(s)).order("dues",{ascending:false}).limit(12));if(!$("bPP"))return;S.found=l;$("bPP").classList.remove("hide");
+  $("bPP").innerHTML=l.map((p,i)=>`<div onclick="bParty(S.found[${i}])">${esc(p.name)} <span class="sub">owes ${rs(p.dues)}</span></div>`).join("")+(can("books_approve")?`<div onclick="partyForm(null,p=>bParty(p),$('bP').value)">+ New customer</div>`:l.length?"":"<div>No match</div>");}catch(e){toast(nice(e));}},220);}
+function bParty(p){B.party=p;drawBill();bRates();$("bI").focus();}
+function bSeek(){clearTimeout(bIT);S.items=null;bIT=setTimeout(async()=>{const s=$("bI")?.value.trim();if(!s){$("bIP")?.classList.add("hide");return;}
+  let l;try{l=await rpc("books_items",{p_q:s});}catch(e){toast(nice(e));return;}
+  if($("bI")?.value.trim()!==s)return;S.items=l;$("bIP").classList.remove("hide");$("bIP").innerHTML=l.map((p,i)=>`<div onclick="bAdd(${i})">${esc(p.name)} <span class="sub">${esc(p.code)}</span></div>`).join("")+(l.some(p=>p.name.toLowerCase()===s.toLowerCase())?"":`<div onclick="bAdd(-1)">+ Add "${esc(s)}" as typed</div>`);
+  if(S.wantFirst){S.wantFirst=false;if(l.length)bAdd(0);}},180);}
+function bKeyI(e){if(e.key!=="Enter")return;e.preventDefault();if(S.items){bAdd(S.items.length?0:-1);}else if($("bI").value.trim())S.wantFirst=true;}
+function bAdd(i){const p=i<0?{name:$("bI").value.trim(),unit:"PCS",code:""}:S.items[i];if(!p?.name)return;$("bI").value="";$("bIP").classList.add("hide");S.items=null;
+  const at=B.lines.findIndex(l=>l.name===p.name);if(at>=0){toast("Already on this bill");$("bq"+at).focus();$("bq"+at).select();return;}
+  B.lines.push({item_id:p.item_id||null,name:p.name,code:p.code||"",unit:p.unit||"",qty:"",rate:""});bLines();bRates();$("bq"+(B.lines.length-1)).focus();}
+async function bCancel(){if(localStorage.getItem(bKey(B.a))&&!confirm(B.isNew?"Discard this entry?":"Discard your changes?"))return;bDrop();if(S.depth>0)history.back();else go("invoices");}
+const bSave=fin=>once(async()=>{const b=B;
+  if(!b.party){toast("Choose the customer");return;}if(!b.date){toast("Enter the date");return;}if(!b.lines.length){toast("Add at least one item");return;}
+  const bad=fin?b.lines.findIndex(l=>blank(l.rate)||!(num(l.qty)>0)):-1;if(bad>=0){const l=b.lines[bad],e=$((num(l.qty)>0?"br":"bq")+bad);toast(`Enter the ${num(l.qty)>0?"rate":"quantity"} of ${l.name}`);e.scrollIntoView({block:"center"});e.focus();return;}
+  if(bSum()<0||(b.cn&&bSum()<=0)){toast("The total must be above zero");return;}
+  const p={new:b.isNew,rev:b.rev,party_id:b.party.id,date:b.date,note:b.note,order_id:b.src?.k==="o"?b.src.id:null,return_id:b.src?.k==="r"?b.src.id:null,
+    lines:b.lines.map(l=>({item_id:l.item_id||"",name:l.name,description:l.description||"",code:l.code||"",qty:num(l.qty),unit:l.unit||"",rate:blank(l.rate)?null:num(l.rate)}))};
+  document.querySelectorAll(".bb button").forEach(x=>x.disabled=true);
+  try{await rpc(b.cn?"books_save_credit":"books_save_invoice",b.cn?{p_id:b.id,p}:{p_id:b.id,p,p_final:fin});
+    bDrop();toast(b.cn?"Credit note saved":fin?(b.status==="final"?"Saved":"Approved"):b.status==="final"?"Saved":"Draft saved");ivF=b.cn?"cn":fin?"open":"draft";ivQ="";history.replaceState(null,"","#invoices");await render();b.cn?openCredit(b.id):openInvoice(b.id);
+  }catch(e){toast(nice(e),6000);document.querySelectorAll(".bb button").forEach(x=>x.disabled=false);}});
+/* ================= CUSTOMER FORM, NAMES, MATCHES FILE ================= */
+let PF=null;
+function partyForm(p,then,name){PF={id:p?.id||null,then};modal(`<h2>${p?"Edit customer":"New customer"}</h2><label for="pN">Name</label><input id="pN" value="${esc(p?.name||name||"")}" autocomplete="off"><label for="pH">Phone (optional)</label><input id="pH" type="tel" value="${esc(p?.phone||"")}">
+  ${p?"":`<label class="invck" style="margin-top:14px"><input type="checkbox" class="ck" id="pS" checked><span>Also add to SkyOps, so staff can make orders</span></label>`}
+  <button class="btn btn-green btn-block" style="margin-top:18px" onclick="partySave()">Save</button>`);$("pN").focus();}
+const partySave=()=>once(async()=>{const nm=$("pN").value.trim();if(!nm){toast("Enter the name");return;}const f=PF;
+  try{const id=await rpc("books_save_party",{p_id:f.id,p:{name:nm,phone:$("pH").value.trim(),skyops:!!$("pS")?.checked}});toast("Saved");
+    if(f.then){const p=await q(sb.from("books_party_bal").select("id,name,dues").eq("id",id).single());closeModal();f.then(p);}
+    else{closeModal();setTimeout(()=>f.id?render(true):go("party/"+id),80);}}catch(e){toast(nice(e),5000);}});
+function firmForm(){modal(`<h2>Name on PDFs</h2><label for="f1">Invoices and credit notes: name</label><input id="f1" value="${esc(FIRM.inv_name)}"><label for="f2">Address line</label><input id="f2" value="${esc(FIRM.inv_line)}"><label for="f3" style="margin-top:30px">Statements and receipts: name</label><input id="f3" value="${esc(FIRM.name)}"><label for="f4">Address line</label><input id="f4" value="${esc(FIRM.line)}">
+  <button class="btn btn-green btn-block" style="margin-top:18px" onclick="firmSave()">Save</button>`);}
+const firmSave=()=>once(async()=>{const f={inv_name:$("f1").value.trim(),inv_line:$("f2").value.trim(),name:$("f3").value.trim(),line:$("f4").value.trim()};try{await rpc("books_set_firm",{p:f});FIRM=f;toast("Saved");closeModal();setTimeout(()=>render(true),60);}catch(e){toast(nice(e),5000);}});
+const saveMatches=()=>once(async()=>{try{const [p,z]=await Promise.all([all(()=>sb.from("books_parties").select("id,name,customer_id").order("id")),all(()=>sb.from("books_party_zoho").select("*").order("zoho_id"))]);const m={};z.forEach(x=>(m[x.party_id]=m[x.party_id]||[]).push(x.zoho_id));
+  const o=p.filter(x=>m[x.id]&&(x.customer_id||m[x.id].length>1)).map(x=>({name:x.name,customer_id:x.customer_id,zoho:m[x.id]}));save(new File([JSON.stringify({kind:"skyops-matches",at:new Date().toISOString(),list:o})],`Customer matches ${isoIST()}.json`,{type:"application/json"}));}catch(e){toast(nice(e),5000);}});
+const loadMatches=f=>once(async()=>{if(!f)return;$("mtF").value="";let d;try{d=JSON.parse(await f.text());}catch(e){}if(d?.kind!=="skyops-matches"){toast("This is not a customer matches file");return;}
+  if(!confirm(`Load ${d.list.length} customer matches?`))return;try{const r=await rpc("books_load_matches",{p:d.list});toast(`${r.matched} matched, ${r.merged} joined${r.missing?`, ${r.missing} not found in the Zoho data`:""}`,6000);render(true);}catch(e){toast(nice(e),5000);}});
 /* ================= PAYMENTS ================= */
 let pyF="",pyQ="",pyT,pySeq=0;
 async function vPayments(){
@@ -477,17 +649,19 @@ async function vSettings(_,ok){
     ${isOwner()?sec("Zoho data",m?`Backup of ${fmtDT(m.backup_at)}. ${m.invoices} invoices, ${m.payments} payments, ${m.credits} credit notes and adjustments.<br>${m.different?`<span style="color:var(--red)">${m.different} customers do not match Zoho</span>`:`All ${m.customers} customers match Zoho.`}`:"Not loaded yet",`<button class="btn btn-ghost" onclick="importForm()">Load Zoho backup</button>`):""}
     ${sec("Excel backup","Dues, invoices, payments and your SkyOps records in one Excel file.",`<button class="btn btn-ghost" id="xlB" onclick="excel()">Download Excel</button>`)}
     ${sec("Activity log","Who approved, edited or deleted what.",`<button class="btn btn-ghost" onclick="go('log')">Open log</button>`)}
+    ${isOwner()?sec("Name on PDFs",`Invoices and credit notes: ${esc(FIRM.inv_name)}, ${esc(FIRM.inv_line)}<br>Statements and receipts: ${esc(FIRM.name)}, ${esc(FIRM.line)}`,`<button class="btn btn-ghost" onclick="firmForm()">Change</button>`):""}
+    ${isOwner()?sec("Customer matches","Save the matches made here, so they can be loaded into the live app later.",`<div class="row"><button class="btn btn-ghost" onclick="saveMatches()">Save file</button><button class="btn btn-ghost" onclick="$('mtF').click()">Load file</button><input id="mtF" type="file" accept=".json" class="hide" onchange="loadMatches(this.files[0])"></div>`):""}
     ${isOwner()?sec("Who can use Books","Switch powers on or off for each person in SkyOps, under Team.",""):""}`;
 }
 async function vLog(_,ok){
   const l=await q(sb.from("books_log").select("*").order("id",{ascending:false}).limit(200));if(!ok())return;
-  const say=x=>x?[x.party,x.amount!=null?rs(x.amount):"",x.mode?modeName(x.mode):"",x.date?fmtD(x.date):"",num(x.writeoff)?"write-off "+rs(x.writeoff):"",x.reason||""].filter(Boolean).join(", "):"";
+  const say=x=>x?[x.party,x.number&&x.number!=="Draft"&&x.lines?"#"+x.number:"",x.lines?x.lines.length+(x.lines.length===1?" item":" items"):"",x.amount!=null?rs(x.amount):"",x.mode?modeName(x.mode):"",x.date?fmtD(x.date):"",num(x.writeoff)?"write-off "+rs(x.writeoff):"",x.reason||""].filter(Boolean).join(", "):"";
   app.innerHTML=`<div class="hd bare"><div class="t"><button class="crumb" onclick="go('settings')">‹ Settings</button><h1>Activity log</h1></div></div>${l.map(x=>{const a=x.action.charAt(0)+x.action.slice(1).toLowerCase().replace("zoho","Zoho").replace("books","Books");return `<div class="lg2"><span class="m">${fmtDT(x.at)}</span><span><span class="title">${esc(a)}${x.ref?", "+esc(x.ref):""}</span><span class="m">, by ${esc(x.by_name)}</span>
-    ${x.action==="PAYMENT EDITED"?`<div class="m">Before: ${esc(say(x.old))}</div><div class="m">After: ${esc(say(x.new))}</div>`:`<div class="m">${esc(say(x.action==="PAYMENT DELETED"?x.old:x.new))}</div>`}</span></div>`;}).join("")||`<div class="empty">Nothing yet</div>`}`;
+    ${/EDITED$/.test(x.action)?`<div class="m">Before: ${esc(say(x.old))}</div><div class="m">After: ${esc(say(x.new))}</div>`:`<div class="m">${esc(say(/DELETED$/.test(x.action)?x.old:x.new))}</div>`}</span></div>`;}).join("")||`<div class="empty">Nothing yet</div>`}`;
 }
 /* ================= ZOHO IMPORT ================= */
 function importForm(){modal(`<h2>Load Zoho backup</h2><p class="sub" style="font-size:13px;line-height:1.6;margin:8px 0 4px">Choose the ZIP file from Zoho. Only customers, invoices, payments and credit notes are read. Expenses, bills, loans and other accounts are ignored.</p>
-  <p class="sub" style="font-size:13px;line-height:1.6">Loading again replaces the earlier Zoho data. Payments approved in Books stay.</p>
+  <p class="sub" style="font-size:13px;line-height:1.6">Loading again replaces the earlier Zoho data. Payments, invoices and credit notes made in Books stay.</p>
   <label for="zF">Backup ZIP</label><input id="zF" type="file" accept=".zip,application/zip" onchange="readZip(this.files[0])"><div id="zS" role="status" style="margin-top:14px;font-size:13.5px;line-height:1.6"></div>`);}
 let Z=null;
 async function readZip(file){
@@ -510,7 +684,7 @@ function prepare(C,I,P,K,KI,R,A){
   const party=C.filter(c=>t(c["Contact Type"]).toLowerCase()!=="vendor").map(c=>({z:t(c["Contact ID"]),name:t(c["Display Name"])||t(c["Contact Name"])||t(c["Company Name"]),phone:t(c.MobilePhone)||t(c.Phone),active:t(c.Status)!=="Inactive"}));
   const ids=new Set(party.map(p=>p.z)), chk=(id,name)=>{if(!ids.has(id)){ids.add(id);party.push({z:id,name:t(name)||"Unknown",phone:"",active:false});}return id;};
   const group=(rows,key)=>{const m=new Map();rows.forEach(r=>{const k=t(r[key]);if(!k)return;m.has(k)?m.get(k).push(r):m.set(k,[r]);});return m;};
-  const ln=(r,q)=>[t(r["Item Name"]),t(r["Item Desc"]),Number(r.Quantity)||0,t(r["Usage unit"]),Number(r["Item Price"])||0,n(r["Item Total"],q)];
+  const ln=(r,q)=>[t(r["Item Name"]),t(r["Item Desc"]),Number(r.Quantity)||0,t(r["Usage unit"]),Number(r["Item Price"])||0,n(r["Item Total"],q),t(r["Item.CF.ITEM CODE"])];
   const byNo=new Map();
   const invoice=[...group(I,"Invoice ID")].map(([z,r])=>{const h=r[0],w="invoice "+t(h["Invoice Number"]);const o={z,no:t(h["Invoice Number"]),date:day(h["Invoice Date"],w),due:t(h["Due Date"]).slice(0,10),p:chk(t(h["Customer ID"]),h["Customer Name"]),
       status:t(h["Invoice Status"]),total:n(h.Total,w),bal:n(h.Balance,w),adj:n(h.Adjustment,w),ro:n(h["Round Off"],w),note:t(h.Subject)||t(h.PurchaseOrder),lines:r.map(x=>ln(x,w))};
@@ -544,11 +718,42 @@ const sendZoho=()=>once(async()=>{
 /* ================= PDF AND EXCEL ================= */
 const pdfLib=()=>lib(CDN+"jspdf/2.5.1/jspdf.umd.min.js").then(()=>lib(CDN+"jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"));
 const pr=n=>"Rs "+fmt(n), clean=s=>String(s??"").replace(/[^\x20-\x7E]/g," ").replace(/\s+/g," ").trim();
+/* v3.0: invoice and credit note PDF, "Classic gold". The letters come from books-fonts.js, loaded only when a PDF is made. */
+const INK=[28,26,23],GREY=[107,101,92],GOLD=[184,146,58],DGOLD=[138,106,31];
+function drawBillPdf(d){
+  const doc=new jspdf.jsPDF({compress:true}),F=window.BOOKS_FONTS;[["CG","CG"],["MR","MR"],["MM","MM"],["MB","MB"]].forEach(([k,n])=>{doc.addFileToVFS(k+".ttf",F[k]);doc.addFont(k+".ttf",n,"normal");});
+  const L=16,R=194,T=(t,x,y,f,z,c,al)=>{doc.setFont(f,"normal").setFontSize(z).setTextColor(...(c||INK)).text(t,x,y,al?{align:al}:undefined);},C=s=>String(s??"").replace(/[^\x20-\x7E₹]/g," ").replace(/\s+/g," ").trim(),W=(t,f,z,w)=>doc.setFont(f,"normal").setFontSize(z).splitTextToSize(t,w),dm=s=>s?s.split("-").reverse().join("/"):"";
+  const nm=W(C(d.firm.inv_name),"CG",25,112);T(nm,L,24,"CG",25);let y=24+(nm.length-1)*9.5;if(d.firm.inv_line)T(C(d.firm.inv_line),L,y+6.5,"MR",9,GREY);
+  T(d.title,R,24,"CG",25,DGOLD,"right");T(d.sub,R,30.5,"MR",9,GREY,"right");y+=17;doc.setDrawColor(...GOLD).setLineWidth(.5).line(L,y,R,y);
+  const meta=d.meta,my=y+8;meta.forEach(([k,v],i)=>{T(k,138,my+i*5.4,"MR",9.5,GREY);T(v,R,my+i*5.4,"MB",9.5,INK,"right");});
+  const pn=W(C(d.party),"MB",14,112),base=my+(Math.max(meta.length,2)-1)*5.4;const py=Math.max(base-(pn.length-1)*6.2,my+5.5);T(d.forl,L,py-6,"MR",8.5,GREY);T(pn,L,py,"MB",14);
+  const top=Math.max(base,py+(pn.length-1)*6.2)+8;
+  doc.autoTable({startY:top,margin:{left:L,right:16,top:16,bottom:22},theme:"plain",rowPageBreak:"avoid",head:[["#","Description","Item code","Qty","Rate","Amount"]],
+    body:d.lines.map((l,i)=>[i+1,C(l.name)+(l.description?"\n"+C(l.description):""),C(l.code),fmt(l.qty)+(l.unit?" "+C(l.unit).toLowerCase():""),l.rate==null?"":fmt(l.rate,1),fmt(l.amount,1)]),
+    styles:{font:"MR",fontStyle:"normal",fontSize:10,textColor:INK,cellPadding:{top:2.6,bottom:2.6,left:0,right:3},valign:"top",overflow:"linebreak"},headStyles:{font:"MM",fontStyle:"normal",fontSize:8.5,textColor:GREY,cellPadding:{top:0,bottom:2.2,left:0,right:3}},
+    columnStyles:{0:{cellWidth:9,textColor:GREY},1:{font:"MM"},2:{cellWidth:25},3:{cellWidth:20,halign:"right"},4:{cellWidth:24,halign:"right"},5:{cellWidth:28,halign:"right",font:"MB",cellPadding:{top:2.6,bottom:2.6,left:0,right:0}}},
+    didParseCell:c=>{if(c.section==="head"&&c.column.index>2){c.cell.styles.halign="right";if(c.column.index===5)c.cell.styles.cellPadding={top:0,bottom:2.2,left:0,right:0};}
+      if(c.section==="body"&&c.column.index===3)c.cell.text=[""];},
+    didDrawCell:c=>{const o=c.cell;if(c.section==="body"&&c.column.index===3){const l=d.lines[c.row.index],u=l.unit?" "+C(l.unit).toLowerCase():"",x=o.x+o.width-3,by=o.y+2.6+3.53*.86;doc.setFont("MR","normal").setFontSize(8.2);const w=doc.getTextWidth(u);T(u,x-w,by,"MR",8.2,GREY);T(fmt(l.qty),x-w,by,"MR",10,INK,"right");}
+      if(c.column.index===5){doc.setDrawColor(...(c.section==="head"?INK:[228,223,213])).setLineWidth(c.section==="head"?.35:.2).line(L,o.y+o.height,R,o.y+o.height);}}});
+  y=doc.lastAutoTable.finalY;const ex=d.extra?6:0;if(y+42+ex>275){doc.addPage();y=14;}
+  const X=120;T("Sub total",X,y+9,"MR",10);T(fmt(d.total-(d.extra||0),1),R,y+9,"MR",10,INK,"right");if(ex){T("Adjustment",X,y+15,"MR",10);T((d.extra<0?"-":"")+fmt(Math.abs(d.extra),1),R,y+15,"MR",10,INK,"right");}
+  doc.setDrawColor(...GOLD).setLineWidth(.5).line(X,y+13+ex,R,y+13+ex);T("Total",X,y+22+ex,"MB",10);T("₹"+fmt(d.total,1),R,y+22+ex,"CG",25,INK,"right");
+  T("Total in words",L,y+9,"MR",8.5,GREY);T(W(inWords(d.total).replace(/^Rupees /,"Indian Rupee "),"MM",9,94),L,y+14,"MM",9);T(d.thanks,L,y+34+ex,"MR",9.5);
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);T(W(C(d.foot),"MR",7.5,140)[0],L,287,"MR",7.5,GREY);T(`Page ${i} of ${n}`,R,287,"MR",7.5,GREY,"right");
+    if(d.draft)T("DRAFT, not approved yet",105,287,"MB",8,[178,63,63],"center");}
+  return doc;
+}
+const invoicePdf=cn=>once(async()=>{const x=cn?S.cn:S.inv,dft=!cn&&x.status==="draft",no=dft?"Draft":x.number;toast("Making the PDF…");
+  try{await Promise.all([pdfLib(),lib("books-fonts.js")]);const dm=s=>s.split("-").reverse().join("/"),due=x.due_date||x.date,ls=x.lines.map(l=>({name:l.item_name||l.description,description:l.item_name&&l.description!==l.item_name?l.description:"",code:l.code,qty:num(l.qty),unit:l.unit,rate:l.rate,amount:num(l.amount)}));
+    const doc=drawBillPdf({firm:FIRM,title:cn?"Credit Note":"Estimate",sub:cn?"Not a tax credit note":"Order statement, not a tax invoice",forl:"For",party:x.party,draft:dft,lines:ls,total:num(cn?x.amount:x.total),extra:cn?r2(num(x.amount)-ls.reduce((a,l)=>a+l.amount,0)):num(x.adjustment)+num(x.round_off),
+      meta:cn?[["Number",no],["Date",dm(x.date)]]:[["Number",no],["Invoice date",dm(x.date)],...(due===x.date?[["Terms","Due on Receipt"]]:[]),["Due date",dm(due)]],thanks:cn?"This amount is reduced from your dues.":"Thanks for your business.",foot:no+", "+x.party});
+    S.sent=!cn&&!dft&&x.order_id?x.id:null;await sharePdf(doc,(cn?"Credit note ":"Invoice ")+no+" "+clean(x.party),(cn?"Credit note ":dft?"Draft invoice":"Invoice ")+(dft?"":no));}catch(e){toast(nice(e),5000);}});
 /* v1.1: the PDF is shown inside Books, so no other window or PDF viewer is needed */
-async function sharePdf(doc,name){
+async function sharePdf(doc,name,title){
   const f=new File([doc.output("blob")],name.replace(/[^\w .-]/g,"")+".pdf",{type:"application/pdf"});S.file=f;
   let can=false;try{can=!!navigator.canShare?.({files:[f]});}catch(e){}
-  modal(`<h2>${esc(name.split(" ")[0])}</h2>
+  modal(`<h2>${esc(title||name.split(" ")[0])}</h2>
     <div class="row" style="margin:12px 0;flex-wrap:wrap">${can?`<button class="btn btn-green" style="flex:1" onclick="shareFile()">Share on WhatsApp</button>`:""}<button class="btn ${can?"btn-ghost":"btn-green"}" style="flex:1" onclick="save(S.file)">Download PDF</button></div>
     <div id="pdfV" class="pdfv"><div class="sub" style="text-align:center;padding:20px">Opening preview…</div></div>`);
   const box=$("pdfV");
@@ -560,7 +765,7 @@ async function sharePdf(doc,name){
     if(pdf.numPages>max)box.insertAdjacentHTML("beforeend",`<div class="sub" style="text-align:center;padding:10px">${pdf.numPages-max} more pages are in the PDF</div>`);
   }catch(e){if(box.isConnected)box.innerHTML=`<div class="sub" style="text-align:center;padding:20px">Preview is not available, but the PDF is ready. Use the button above.</div>`;}
 }
-async function shareFile(){try{await navigator.share({files:[S.file]});}catch(e){if(e.name!=="AbortError")toast("Sharing did not open. Use Download PDF, then attach it in WhatsApp.",6000);}}
+async function shareFile(){try{await navigator.share({files:[S.file]});if(S.sent){const id=S.sent;S.sent=null;sb.rpc("books_bill_sent",{p_id:id}).then(({data})=>{if(data)toast("SkyOps order marked: bill sent");});}}catch(e){if(e.name!=="AbortError")toast("Sharing did not open. Use Download PDF, then attach it in WhatsApp.",6000);}}
 function save(f){const a=document.createElement("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5);toast("Saved in Downloads: "+f.name,5000);}
 function pdfHead(doc,title){doc.setFont("helvetica","bold").setFontSize(18).text(FIRM.name,14,18);doc.setFont("helvetica","normal").setFontSize(9).setTextColor(90).text(FIRM.line,14,23);doc.setTextColor(0).setFont("helvetica","bold").setFontSize(12).text(title,196,18,{align:"right"});doc.setDrawColor(150).line(14,27,196,27);doc.setFont("helvetica","normal").setFontSize(10);}
 const statement=()=>once(async()=>{toast("Making the statement…");try{await pdfLib();const p=S.p,L=S.L,doc=new jspdf.jsPDF();pdfHead(doc,"ACCOUNT STATEMENT");
@@ -587,7 +792,7 @@ const excel=()=>once(async()=>{const b=$("xlB"),say=t=>{if($("xlB"))b.textConten
   const v=t=>all(()=>sb.from(t).select("*").order("id"));
   say("Dues…");add("Customer dues",(await v("books_party_bal")).sort((x,y)=>num(y.dues)-num(x.dues)).map(r=>({Customer:r.name,Phone:r.phone,Dues:num(r.dues),Advance:num(r.advance),"0-30 days":num(r.a0),"31-60":num(r.a31),"61-90":num(r.a61),"Over 90":num(r.a91),Invoiced:num(r.invoiced),Received:num(r.received),Credits:num(r.credits),"Last payment":r.last_pay||""})));
   say("Invoices…");const iv=await v("books_invoice_bal"),no=Object.fromEntries(iv.map(i=>[i.id,i]));add("Invoices",iv.sort((x,y)=>x.date<y.date?1:-1).map(i=>({Number:i.number,Date:i.date,Customer:i.party,Status:i.status,Total:num(i.total),Settled:num(i.settled),Balance:num(i.balance)})));
-  add("Invoice items",(await v("books_lines")).filter(l=>l.invoice_id).map(l=>({Invoice:no[l.invoice_id]?.number,Date:no[l.invoice_id]?.date,Customer:no[l.invoice_id]?.party,Item:l.item_name||l.description,Qty:num(l.qty),Unit:l.unit,Rate:num(l.rate),Amount:num(l.amount)})));
+  add("Invoice items",(await v("books_lines")).filter(l=>l.invoice_id).map(l=>({Invoice:no[l.invoice_id]?.number,Date:no[l.invoice_id]?.date,Customer:no[l.invoice_id]?.party,Item:l.item_name||l.description,Code:l.code,Qty:num(l.qty),Unit:l.unit,Rate:num(l.rate),Amount:num(l.amount)})));
   say("Payments…");add("Payments",(await v("books_payment_list")).sort((x,y)=>y.number-x.number).map(p=>({Number:p.number,Date:p.date,Customer:p.party,Mode:modeName(p.mode),Amount:num(p.amount),"Written off":num(p.writeoff),Advance:num(p.unused),Reference:p.reference,Note:p.note})));
   const pn=Object.fromEntries((await v("books_parties")).map(p=>[p.id,p.name]));add("Credits",(await v("books_credits")).map(c=>({Type:KIND[c.kind],Number:c.number,Date:c.date,Customer:pn[c.party_id],Amount:num(c.amount),Note:c.note})));
   say("SkyOps…");const cs=await v("customers"),cn=Object.fromEntries(cs.map(c=>[c.id,c.name])),od=await v("orders"),on=Object.fromEntries(od.map(o=>[o.id,o]));

@@ -1,6 +1,6 @@
 // SKYOPS service worker — network-first for app shell (same fix as LEDGERAPP)
-const CACHE = "skyopstest-v32";
-const ASSETS = ["./", "./index.html", "./books.html", "./manifest.json"];
+const CACHE = "skyopstest-v33";
+const ASSETS = ["./", "./index.html", "./books.html", "./books-fonts.js", "./manifest.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
