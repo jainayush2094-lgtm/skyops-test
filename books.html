@@ -129,7 +129,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="4.2", LS="skyopstest_";
+const BOOKS_VERSION="4.3", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
 let FIRM={inv_name:"Testing & Training",inv_line:"Uttarakhand, India",name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
@@ -891,7 +891,7 @@ const flat=n=>n.toLowerCase().replace(/[^a-z0-9]/g,"");
 const SAME={"linea pillar cock":"nova square pillar cock 6''"};
 async function vCosts(_,ok){
   if(!isOwner()){app.innerHTML=`<div class="empty">Only the owner can see costs.</div>`;return;}
-  S.cs=await rpc("books_costs");if(!ok())return;if(CF)csMatch();
+  S.cs=await rpc("books_costs");if(!ok())return;if(!S.cs.length){app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="go('stock')">‹ Stock</button><h1 class="only">Purchase costs</h1></div></div><div class="notif" style="cursor:default"><b style="font-weight:600">Books has no stock items yet.</b> Load your Zoho backup ZIP in Settings first. Then the costs can be matched with the items.<div style="margin-top:12px"><button class="btn btn-green" onclick="go('settings')">Open Settings</button></div></div>`;return;}if(CF)csMatch();
   app.innerHTML=`<div class="hd"><div class="t"><button class="crumb" onclick="go('stock')">‹ Stock</button><h1 class="only">Purchase costs</h1><p style="max-width:74ch">Profit uses the cost shown here plus the extra per piece (packing, GST, damage). When you approve a purchase bill, its rate is averaged with the pieces already in stock.</p></div>
       <button class="btn ${CF?"btn-ghost":"btn-green"}" onclick="$('csI').click()">Choose cost files</button><input id="csI" type="file" multiple accept=".json,.xlsx" class="hide" onchange="csRead(this.files)"></div>
     <div id="csN"></div><div class="tools" style="padding-top:0"><div class="find"><input id="csQ" type="search" aria-label="Search item" placeholder="Item name or code" value="${esc(csQ)}" oninput="csQ=this.value;S.csM=0;drawCs()"></div>
@@ -921,7 +921,7 @@ function csMatch(){const ex=new Map(),cn=new Map();CF.names.forEach(n=>{ex.set(f
 const csVal=i=>CF?.last&&i.n.last?i.n.last:i.n.cost, csNew=i=>i.n&&(num(i.open)!==csVal(i)||num(i.extra)!==num(i.n.extra)||i.source!==i.n.src);
 function drawCs(){if(!$("csL"))return;document.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",b.dataset.c===csF));const s=csQ.trim().toLowerCase(),N=S.csM||60,L=S.cs,wait=CF?L.filter(csNew):[],v=x=>x.reduce((a,i)=>a+Math.max(0,num(i.qty))*num(i.cost),0),un=L.filter(i=>i.source==="zoho");
   $("csN").innerHTML=wait.length?`<div class="notif" style="cursor:default"><b style="font-weight:600">${wait.length} costs found in your files.</b> Check them below, then save them together.${wait.some(i=>i.n.src==="sanito")?`<div class="row" style="margin-top:10px;gap:18px;flex-wrap:wrap"><span>SANITO taps:</span><label class="invck" style="padding:0"><input type="radio" class="ck" name="csR" ${CF.last?"":"checked"} onchange="CF.last=false;drawCs()">average of all his bills</label><label class="invck" style="padding:0"><input type="radio" class="ck" name="csR" ${CF.last?"checked":""} onchange="CF.last=true;drawCs()">rate of his latest bill</label></div>`:""}<div style="margin-top:12px"><button class="btn btn-green" onclick="csSave()">Save ${wait.length} costs</button></div></div>`
-    :`<div class="notif" style="cursor:default">${un.length?`${un.length} of ${L.length} items still use the Purchase Rate from Zoho, ${rs(Math.round(v(un)))} of ${rs(Math.round(v(L)))} stock. ${CF?"They are not in your files: type the cost, or confirm that Zoho is right.":"Choose your Purchase Tracker backup and the SANITO Excel to fill most of them."}`:`Every item has a checked cost.`}</div>`;
+    :`<div class="notif" style="cursor:default">${un.length?`${un.length} of ${L.length} items still use the Purchase Rate from Zoho, ${rs(Math.round(v(un)))} of ${rs(Math.round(v(L)))} stock. ${CF||L.some(i=>["tracker","sanito"].includes(i.source))?"They are not in your files: type the cost, or confirm that Zoho is right.":"Choose your Purchase Tracker backup and the SANITO Excel to fill most of them."}`:`Every item has a checked cost.`}</div>`;
   let l=L.filter(i=>s?i.name.toLowerCase().includes(s)||i.code.toLowerCase()===s:csF==="all"||(csF==="extra"?i.source!=="zoho"&&!num(i.extra):csF==="check"?i.source==="zoho"||(CF&&csNew(i)):i.source!=="zoho"));
   if(csF==="check"&&!s&&CF)l.sort((a,b)=>(!!b.n-!!a.n)||0);
   const C="--c:minmax(0,1fr) 90px 130px 120px 130px;--c2:minmax(0,1fr) 80px 110px 100px 110px";
