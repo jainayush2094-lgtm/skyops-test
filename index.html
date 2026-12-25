@@ -272,7 +272,7 @@ const SUPABASE_URL = "https://olocrafxytrdajcejgsm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
 /* ===================================================================== */
 
-const APP_VERSION = "35";
+const APP_VERSION = "36";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const app = $("app");
@@ -874,7 +874,7 @@ async function openOrder(id){
     ${canCorrect?`<button class="btn btn-blue btn-block" onclick="saveCorrections('${o.id}')">Save packed-qty corrections</button><div style="height:8px"></div>`:""}
     ${canDispatch?`<div style="height:8px"></div>
       <button class="btn btn-green btn-block" onclick="markDispatched('${o.id}')">Mark DISPATCHED</button>`:""}
-    ${["PACKED","DISPATCHED"].includes(o.status)&&(booksCan("books_invoice")||booksCan("books_approve"))?`<div style="height:8px"></div><button class="btn ${o.invoice_done?"btn-ghost":"btn-blue"} btn-block" onclick="openBooks('edit/o~${o.id}')">${o.invoice_done?"Open invoice in Books":"Make invoice in Books"}</button><div style="height:8px"></div>`:""}
+    ${o.status==="DISPATCHED"&&(booksCan("books_invoice")||booksCan("books_approve"))?`<div style="height:8px"></div><button class="btn ${o.invoice_done?"btn-ghost":"btn-blue"} btn-block" onclick="openBooks('edit/o~${o.id}')">${o.invoice_done?"Open invoice in Books":"Make invoice in Books"}</button><div style="height:8px"></div>`:""}
     ${o.status==="DISPATCHED"?`<div class="row" style="margin:6px 0 4px"><span class="sub" style="flex:1">Bill to customer</span>${billChip(o,false)}</div>
       ${o.bill_sent?`<div class="sub" style="margin-bottom:6px">Sent by ${esc(pname(o.bill_sent_by))} · ${fmtDT(o.bill_sent_at)}</div>`:""}
       ${isAdmin()?(o.bill_sent
