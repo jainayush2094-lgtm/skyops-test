@@ -140,7 +140,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 <div id="modalHost"></div>
 <script>
 const SUPABASE_URL="https://olocrafxytrdajcejgsm.supabase.co", SUPABASE_ANON_KEY="sb_publishable_XnWCZm9ThJDvK-dDzARxOA_LdVsA11g";
-const BOOKS_VERSION="5.1", LS="skyopstest_";
+const BOOKS_VERSION="5.2", LS="skyopstest_";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), app=$("app");
 let FIRM={inv_name:"Testing & Training",inv_line:"Uttarakhand, India",name:"SKY IMPEX",line:"Rishikesh, Uttarakhand"};
@@ -1139,21 +1139,53 @@ async function vLog(_,ok){
     ${/EDITED$/.test(x.action)?`<div class="m">Before: ${esc(say(x.old))}</div><div class="m">After: ${esc(say(x.new))}</div>`:`<div class="m">${esc(say(/DELETED$/.test(x.action)?x.old:x.new))}</div>`}</span></div>`;}).join("")||`<div class="empty">Nothing yet</div>`}`;
 }
 /* ================= ZOHO IMPORT ================= */
-function importForm(){modal(`<h2>Load Zoho backup</h2><p class="sub" style="font-size:13px;line-height:1.6;margin:8px 0 4px">Choose the ZIP file from Zoho. Customers, invoices, payments, credit notes, active items with their stock, vendors, purchase bills and vendor payments are read. Inactive items, expenses, loans and other accounts are ignored.</p>
+function importForm(){ZF=[];modal(`<h2>Load Zoho data</h2><p class="sub" style="font-size:13px;line-height:1.6;margin:8px 0 4px">Choose the backup ZIP from Zoho, or the CSV files you exported one by one. You can choose many files together. Inactive items, expenses, loans and other accounts are ignored.</p>
   <p class="sub" style="font-size:13px;line-height:1.6">Loading again replaces the earlier Zoho data. Everything made in Books stays, and is counted on top of the new Zoho dues and stock.</p>
-  <label for="zF">Backup ZIP</label><input id="zF" type="file" accept=".zip,application/zip" onchange="readZip(this.files[0])"><div id="zS" role="status" style="margin-top:14px;font-size:13.5px;line-height:1.6"></div>`);}
-let Z=null;
-async function readZip(file){
-  if(!file)return;const st=m=>{if($("zS"))$("zS").innerHTML=m;};st("Reading the file…");
+  <label for="zF">ZIP or CSV files</label><input id="zF" type="file" multiple accept=".zip,.csv,application/zip,text/csv" onchange="readZip([...this.files])"><div id="zS" role="status" style="margin-top:14px;font-size:13.5px;line-height:1.6"></div>`);}
+let Z=null,ZF=[];      // ZF = files read so far: {k,name,rows,zip,at}
+/* [name in the backup, what it is called in Zoho, needed columns, 1 = must have] */
+const ZK=[["Contacts","Customers",["Contact ID","Display Name"],1],["Invoice","Invoices",["Invoice ID","Invoice Number","Invoice Date","Invoice Status","Customer ID","Customer Name","Total","Balance","Item Name","Quantity","Item Price","Item Total"],1],["Customer_Payment","Payments received",["CustomerPayment ID","Payment Number","Date","CustomerID","Amount","Unused Amount","Mode","Invoice Number","Amount Applied to Invoice"],1],
+  ["Credit_Note","Credit notes",["CreditNotes ID","Credit Note Number","Credit Note Date","Credit Note Status","Customer ID","Total","Balance"],0],["Creditnotes_Invoice","Applied credit notes",["Credit Note Number","Invoice Number","Amount"],0],["Refund","Credit note refunds",["Credit Note Number","Amount","Date"],0],
+  ["Item","Items",["Item ID","Item Name","Status","Stock On Hand","Purchase Rate","Item Type"],1],["Vendors","Vendors",["Contact ID","Display Name"],1],["Bill","Bills",["Bill ID","Bill Number","Bill Date","Bill Status","Vendor Name","Total","Balance","Item Total"],1],["Vendor_Payment","Payments made",["VendorPayment ID","Payment Number","Date","Vendor Name","Amount","Unused Amount","Bill ID","Bill Amount"],1]];
+/* which export is this? Decided by its columns, because the file names can be anything */
+function zKind(h,name,rows){const c=x=>h.includes(x);
+  if(c("CustomerPayment ID"))return"Customer_Payment";if(c("VendorPayment ID"))return"Vendor_Payment";if(c("CreditNotes ID"))return"Credit_Note";if(c("Invoice ID")&&c("Invoice Number")&&c("Invoice Date"))return"Invoice";if(c("Bill ID")&&c("Bill Number"))return"Bill";
+  if(c("Credit Note Number")&&c("Invoice Number"))return"Creditnotes_Invoice";if(c("Credit Note Number")&&h.some(x=>/refund/i.test(x)))return"Refund";if(c("Item ID")&&c("Item Name"))return"Item";
+  if(c("Contact ID")&&(c("Display Name")||c("Contact Name"))){const t=String(rows[0]?.["Contact Type"]||"").toLowerCase();return t==="vendor"?"Vendors":t==="customer"?"Contacts":/vendor/i.test(name)?"Vendors":/customer|contact/i.test(name)?"Contacts":"?";}return null;}
+async function readZip(files){
+  files=Array.isArray(files)?files:files?[files]:[];if(!files.length)return;const st=m=>{if($("zS"))$("zS").innerHTML=m;};st("Reading the files…");Z=null;
   try{
-    await Promise.all([lib(CDN+"jszip/3.10.1/jszip.min.js"),lib(CDN+"PapaParse/5.4.1/papaparse.min.js")]);
-    let zip;try{zip=await JSZip.loadAsync(file);}catch(e){throw new Error(/encrypt/i.test(e.message)?"This ZIP has a password. Open it on your computer, make a new ZIP of the files without a password, and choose that.":"This is not a readable ZIP file.");}
-    const get=async(n,need)=>{const f=Object.values(zip.files).find(x=>!x.dir&&x.name.split("/").pop().toLowerCase()===n.toLowerCase()+".csv");if(!f){if(need)throw new Error(n+".csv is missing in this ZIP.");return[];}
-      const r=Papa.parse((await f.async("string")).replace(/^\uFEFF/,""),{header:true,skipEmptyLines:"greedy"});return r.data;};
-    const [C,I,P,K,KI,R,A,IT,V,BL,VP]=await Promise.all([get("Contacts",1),get("Invoice",1),get("Customer_Payment",1),get("Credit_Note"),get("Creditnotes_Invoice"),get("Refund"),get("Activity Logs"),get("Item",1),get("Vendors",1),get("Bill",1),get("Vendor_Payment",1)]);
-    st("Checking the numbers…");Z={...prepare(C,I,P,K,KI,R,A),...prepareStock(IT,V,BL,VP)};
-    const w=Z.when;st(`<div class="card" style="margin:0"><b>${Z.party.length}</b> customers<br><b>${Z.invoice.length}</b> invoices, up to ${fmtD(Z.last)}<br><b>${Z.payment.length}</b> payments<br><b>${Z.credit.length}</b> credit notes and refunds<br>Total dues in Zoho: <b>${rs(Z.dues)}</b><br><br><b>${Z.item.length}</b> active items, ${Z.off} inactive items left out<br><b>${Z.vendor.length}</b> vendors, <b>${Z.bill.length}</b> purchase bills, <b>${Z.vpay.length}</b> vendor payments</div>
-      <label for="zW">When was this backup made?</label><input id="zW" type="datetime-local" value="${w}"><div class="sub" style="margin-top:5px">SkyOps payments ticked "Entered in Zoho" before this time are treated as already included, so nothing is counted twice.</div>
+    await lib(CDN+"PapaParse/5.4.1/papaparse.min.js");const parse=t=>Papa.parse(t.replace(/^\uFEFF/,""),{header:true,skipEmptyLines:"greedy",transformHeader:h=>h.trim()}).data,skip=[];
+    for(const f of files){
+      if(/\.xlsx?$/i.test(f.name))throw new Error(f.name+" is an Excel file. In Zoho, choose CSV as the export file format.");
+      if(/\.csv$/i.test(f.name)){const rows=parse(await f.text()),h=Object.keys(rows[0]||{}),k=rows.length?zKind(h,f.name,rows):null;if(!k){skip.push(f.name);continue;}
+        ZF=ZF.filter(x=>x.name!==f.name);ZF.push({k,name:f.name,rows,at:f.lastModified});continue;}
+      await lib(CDN+"jszip/3.10.1/jszip.min.js");let zip;try{zip=await JSZip.loadAsync(f);}catch(e){throw new Error(/encrypt/i.test(e.message)?"This ZIP has a password. Open it on your computer, make a new ZIP of the files without a password, and choose that.":f.name+" is not a readable ZIP file.");}
+      ZF=ZF.filter(x=>!x.zip);for(const n of [...ZK.map(x=>x[0]),"Activity Logs"]){const e=Object.values(zip.files).find(x=>!x.dir&&x.name.split("/").pop().toLowerCase()===n.toLowerCase()+".csv");if(e)ZF.push({k:n,name:f.name,rows:parse(await e.async("string")),zip:1});}
+    }
+    // customers and vendors look alike: the customers are the ones on the invoices
+    const cust=new Set(ZF.filter(x=>x.k==="Invoice").flatMap(x=>x.rows.map(r=>r["Customer ID"])));ZF.forEach(x=>{if(x.k==="?"&&cust.size)x.k=x.rows.some(r=>cust.has(r["Contact ID"]))?"Contacts":"Vendors";});
+    zShow(skip);
+  }catch(e){Z=null;st(`<span style="color:var(--red)">${esc(nice(e))}</span>`);}
+}
+function zShow(skip){
+  const own=ZF.some(x=>!x.zip),pick=k=>{const a=ZF.filter(x=>x.k===k&&!x.zip);return a.length?a:ZF.filter(x=>x.k===k);},get=k=>pick(k).flatMap(x=>x.rows);let miss=0;
+  const cn=get("Credit_Note").length,need=(k,m)=>m||(k==="Creditnotes_Invoice"&&cn);
+  const list=!own?"":`<div class="card" style="margin:0 0 14px">${ZK.map(([k,l,,m])=>{const a=pick(k),old=a.length&&a[0].zip;if(!a.length&&need(k,m))miss++;return `<div class="row" style="padding:3px 0"><span style="flex:1">${l}</span>${a.length?`<b style="font-weight:600;color:var(${old?"--amber":"--green"})">${get(k).length} rows${a.length>1?`, ${a.length} files`:""}${old?", from the older ZIP":""}</b>`:`<b style="font-weight:600;color:var(${need(k,m)?"--red":"--muted"})">${need(k,m)?"Missing":"None"}</b>`}</div>`;}).join("")}</div>`;
+  const foot=`${skip?.length?`<div class="sub" style="margin-bottom:10px">Not needed, left out: ${skip.map(esc).join(", ")}</div>`:""}`,st=m=>{$("zS").innerHTML=list+foot+m;};
+  try{
+    if(miss){if(!own)throw new Error(ZK.filter(x=>x[3]&&!pick(x[0]).length).map(x=>x[0]+".csv").join(", ")+" is missing in this ZIP.");st(`<b>Choose the missing file${miss>1?"s":""} above.</b> The files already read are kept.`);return;}
+    ZK.forEach(([k,l,c])=>{const r=get(k);if(!r.length)return;const no=c.filter(x=>!(x in r[0]));if(no.length)throw new Error(`The ${l} file has no column "${no.join('", "')}". Export it again from Zoho without an export template, so that all fields come.`);
+      const id=c[0];if(/ ID$/.test(id)&&r.some(x=>/e\+/i.test(String(x[id]))))throw new Error(`The ${l} file was opened and saved in Excel, which spoils the Zoho numbers. Download it again and choose it without opening it.`);
+      if(r.length>=25000&&pick(k).some(x=>!x.zip&&x.rows.length>=25000))throw new Error(`The ${l} file has 25,000 rows, which is Zoho's limit, so some may be left out. Export it in two parts by date and choose both.`);});
+    // the same record in two files (dates that overlap) is taken once
+    const once1=k=>{const id=ZK.find(x=>x[0]===k)[2][0],seen=new Set();return pick(k).flatMap(f=>{const mine=new Set(f.rows.map(r=>r[id])),out=f.rows.filter(r=>!seen.has(r[id]));mine.forEach(i=>seen.add(i));return out;});},app=(()=>{const a=pick("Creditnotes_Invoice");return a.length>1?[...new Map(a.flatMap(f=>f.rows).map(r=>[JSON.stringify(r),r])).values()]:get("Creditnotes_Invoice");})();
+    st("Checking the numbers…");const P=once1("Customer_Payment"),A=own?[]:get("Activity Logs");
+    Z={...prepare(once1("Contacts"),once1("Invoice"),P,once1("Credit_Note"),app,get("Refund"),A),...prepareStock(once1("Item"),once1("Vendors"),once1("Bill"),once1("Vendor_Payment"))};
+    if(own){const t=Math.min(...ZF.filter(x=>!x.zip).map(x=>x.at||Date.now()));Z.when=new Date(t+19800000).toISOString().slice(0,16);}
+    const old=own&&ZK.some(x=>pick(x[0])[0]?.zip);
+    st(`${old?`<div class="notif notif-red" style="cursor:default">Some files are from the older ZIP. Dues or stock may not match today's Zoho.</div>`:""}<div class="card" style="margin:0"><b>${Z.party.length}</b> customers<br><b>${Z.invoice.length}</b> invoices, up to ${fmtD(Z.last)}<br><b>${Z.payment.length}</b> payments<br><b>${Z.credit.length}</b> credit notes and refunds<br>Total dues in Zoho: <b>${rs(Z.dues)}</b><br><br><b>${Z.item.length}</b> active items, ${Z.off} inactive items left out<br><b>${Z.vendor.length}</b> vendors, <b>${Z.bill.length}</b> purchase bills, <b>${Z.vpay.length}</b> vendor payments</div>
+      <label for="zW">When was this data taken from Zoho?</label><input id="zW" type="datetime-local" value="${Z.when}"><div class="sub" style="margin-top:5px">Orders dispatched and SkyOps payments ticked "Entered in Zoho" before this time are treated as already included, so nothing is counted twice.</div>
       <button class="btn btn-green btn-block" style="margin-top:16px" id="zGo" onclick="sendZoho()">Load into Books</button>`);
   }catch(e){Z=null;st(`<span style="color:var(--red)">${esc(nice(e))}</span>`);}
 }
@@ -1195,7 +1227,7 @@ function prepareStock(IT,V,BL,VP){
   return {item,vendor,bill,vpay,off:IT.length-on.length};
 }
 const sendZoho=()=>once(async()=>{
-  const w=$("zW").value;if(!w){toast("Enter when the backup was made");return;}$("zGo").disabled=true;$("zF").disabled=true;
+  const w=$("zW").value;if(!w){toast("Enter when the data was taken");return;}$("zGo").disabled=true;$("zF").disabled=true;
   const bar=document.createElement("div");bar.style.marginTop="12px";$("zS").appendChild(bar);const kinds=["party","invoice","payment","credit","item","vendor","bill","vpay"],total=kinds.reduce((a,k)=>a+Z[k].length,0);let sent=0;
   try{await rpc("books_import_begin");
     for(const k of kinds)for(let i=0;i<Z[k].length;i+=200){await rpc("books_import_put",{p_kind:k,p_rows:Z[k].slice(i,i+200)});sent+=Math.min(200,Z[k].length-i);bar.textContent=`Uploading ${Math.round(100*sent/total)}%. Keep this page open.`;}
